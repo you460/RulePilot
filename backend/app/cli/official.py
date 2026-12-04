@@ -1,0 +1,34 @@
+"""Read only pinned public sources; execute the original official hash bytes."""
+import json
+from types import ModuleType
+from pathlib import Path
+from .runtime import ROOT, BuildError, read_bytes, sha
+
+PINS = {
+    "01_规则包/基础规则版本.jsonl": "7a443749514be3cf71db5469249a587d25bcc4ff4097dd4b0310968c25ab4289",
+    "01_规则包/规则总则.md": "2068ae055d2dd745e05de8bf41975babe59612c2dbd7e95d4bf9d4dbd94a86f1",
+    "01_规则包/规则口径补充说明.md": "9827b79b0bfd600b2b9f086ab541cdc58bc89de6226b3befe3bb1d156d3bf7df",
+    "02_协议与评分/校验工具/artifact_hash.py": "cd2d7b1a3671582a2cc48b2e1e6eeaa2b3977349ecaf36c92433775b52330b18",
+}
+HASH_PATH = "02_协议与评分/校验工具/artifact_hash.py"
+
+def official_root():
+    config = json.loads(read_bytes(ROOT / "docs/a1-official-files.json"))
+    return Path(config["official_root"])
+
+def sources():
+    root = official_root()
+    result = {}
+    for name, expected in PINS.items():
+        data = read_bytes(root / name)
+        if sha(data) != expected:
+            raise BuildError("official_source_changed", name)
+        result[name] = data
+    return result
+
+def hash_tool(data):
+    if sha(data) != PINS[HASH_PATH]:
+        raise BuildError("official_hash_tool_changed")
+    module = ModuleType("rulepilot_cli1_official_hash")
+    exec(compile(data, HASH_PATH, "exec"), module.__dict__)
+    return module

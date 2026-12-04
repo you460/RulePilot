@@ -1,0 +1,8 @@
+{
+  "docs/RulePilot_O2协议适配与架构设计方案.md": "8cee44afdb84617058e0903a8ec163537a0058d4b512d4e5876f5483c57b6256",
+  "backend/app/main.py": "a91cd13a34834006e7319a33b654ad02f9195ea5baeb9d5b245184f663ca092a",
+  "backend/app/api/health.py": "43843454f9c1081ec03147067542b4d919774a8994d45abf4c6a9e685d7eaa70",
+  "frontend/src/main.jsx": "af1d3aa84fd0fd885f08b79cff64c89fc93ba763841c29f2bba311b393dafa50",
+  "frontend/src/style.css": "69cb9eceea857eb283e904492f67148accb05f55de2b4214168e907fa29c2aa0",
+  "tests/test_health.py": "732ade621ca5ba36ad6caa51b3c4e6e564f82633ba0a51da65b2d70bc70aeb75"
+}
