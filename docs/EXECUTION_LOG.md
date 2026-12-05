@@ -160,3 +160,7 @@ F03 历史图片联合复测从 152/173 提升至 172/173，20 项过度不确�
 ## 2026-12-05 · 工作台与本地交付
 
 工作台已在本地提交 5970248 接入进阶规则原文追溯。前端 280 项测试、两项批次测试及生产构建通过。本地交付入口封装该提交和 F03 已验证产物，读回核对 62 个版本、64 项公开审核、3 项标注及完整清单的 609 个文件。[交付说明](../scripts/local-delivery/README.md) · [交付记录](../runtime/release-main-12/delivery.json)
+
+## 2026-12-05 · BUILD-PERF-MAIN-11
+
+锁定文件读取按照句柄实际长度分配缓冲。主控完成 62 条目重建、331 项业务输出对比和本机干净目录抽验。[核验收据](../runtime/build-perf-main-11/verification.json) · [部署收据](../runtime/build-perf-main-11/bootstrap/evidence/verification.json)

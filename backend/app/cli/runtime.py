@@ -249,9 +249,14 @@ def locked_file(path, limit=MAX_BYTES, directories=None):
         actual = os.fstat(stream.fileno())
         if (actual.st_dev, actual.st_ino) != (s.st_dev, s.st_ino) or actual.st_file_attributes & 0x400:
             raise BuildError("file_identity_changed")
-        data = stream.read(limit + 1)
+        if actual.st_size > limit:
+            raise BuildError("file_size_limit")
+        # Size comes from the locked handle. Allow one extra byte to detect growth.
+        data = stream.read(actual.st_size + 1)
         if len(data) > limit:
             raise BuildError("file_size_limit")
+        if len(data) != actual.st_size:
+            raise BuildError("file_changed")
         yield data
         end = os.fstat(stream.fileno())
         if (end.st_size, end.st_mtime_ns, end.st_ino) != (actual.st_size, actual.st_mtime_ns, actual.st_ino):

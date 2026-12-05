@@ -214,7 +214,7 @@
     },
     "backend/app/cli/runtime.py": {
       "role": "business_fingerprint",
-      "sha256": "f74d9c268d6b296cb86e217fe5db9d47fc7de3ce01d3b846629f57a3d72bdbbd"
+      "sha256": "362cff96d4c9b1e94f876c2e89b7b3899b73ba337c9b635ef20005e2a06d94f0"
     },
     "backend/app/cli/official.py": {
       "role": "business_fingerprint",
