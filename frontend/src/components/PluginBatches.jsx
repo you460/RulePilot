@@ -4,6 +4,14 @@ import {API_BASE_URL} from '../api.js';
 const endpoint=API_BASE_URL+'/plugin-batches';
 const names={quality:'结论质量',evidence:'证据依据'};
 const states={complete:'完成',disabled:'已禁用',error:'失败'};
+const choicesKey='rulepilot.plugin-choices.v1';
+function storedChoices() {
+  try {
+    const saved=JSON.parse(window.localStorage.getItem(choicesKey) || '{}');
+    return Object.fromEntries(Object.entries(saved).filter(([id,value])=>
+      Object.hasOwn(names,id) && typeof value==='boolean'));
+  } catch { return {}; }
+}
 async function read(url,options) {
   const response=await fetch(url,options);
   const data=await response.json();
@@ -12,11 +20,17 @@ async function read(url,options) {
 }
 
 export default function PluginBatches({batchId}) {
-  const [catalog,setCatalog]=useState(null),[enabled,setEnabled]=useState({});
+  const [catalog,setCatalog]=useState(null),[enabled,setEnabled]=useState(storedChoices);
   const [batch,setBatch]=useState(null),[lookup,setLookup]=useState(batchId || '');
   const [error,setError]=useState(''),[busy,setBusy]=useState(false);
   const [revision,reload]=useState(0);
   const pending=useRef(false);
+  function choose(id,value) {
+    setEnabled({...enabled,[id]:value});
+    try {
+      window.localStorage.setItem(choicesKey,JSON.stringify({...storedChoices(),[id]:value}));
+    } catch { setError('本次选择已生效，但浏览器无法保存插件设置。'); }
+  }
   useEffect(()=>{
     let active=true;
     read(endpoint).then(data=>{if(active){
@@ -68,7 +82,7 @@ export default function PluginBatches({batchId}) {
     {catalog && <><p>登记数据集：{catalog.dataset}</p>
       <fieldset disabled={busy}><legend>本次启用的插件</legend>
         {catalog.plugins.map(p=><label key={p.plugin_id}><input type="checkbox" checked={!!enabled[p.plugin_id]}
-          disabled={!p.available} onChange={e=>setEnabled({...enabled,[p.plugin_id]:e.target.checked})}/>
+          disabled={!p.available} onChange={e=>choose(p.plugin_id,e.target.checked)}/>
           {names[p.plugin_id]} · {p.plugin_id} {p.plugin_version}{p.available?'':' · 登记已禁用'}</label>)}</fieldset>
       <button disabled={busy} onClick={run}>{busy?'评估中…':'运行本批次'}</button></>}
     <form onSubmit={open}><label>查询批次 ID <input value={lookup} onChange={e=>setLookup(e.target.value)}/></label>

@@ -109,6 +109,16 @@ def prediction(task, facts, artifact_version, trace_id):
         from app.rules.r030 import evaluate as evaluator
     if task["rule_id"] == "R019":
         from app.rules.r019 import evaluate as evaluator
+    if task["rule_id"] == "R037":
+        from app.rules.r037 import evaluate as evaluator
+    if task["rule_id"] == "R038":
+        from app.rules.r038 import evaluate as evaluator
+    if task["rule_id"] == "R039":
+        from app.rules.r039 import evaluate as evaluator
+    if task["rule_id"] == "R040":
+        from app.rules.r040 import evaluate as evaluator
+    if task["rule_id"] == "R042":
+        from app.rules.r042 import evaluate as evaluator
     if task["rule_id"] == "R031":
         from app.rules.r031 import evaluate as evaluator
     if task["rule_id"] == "R032":
@@ -187,6 +197,10 @@ def inspect_task(task, job, trace, artifact_version):
         if condition(task["metadata"]) is not None:
             trace["facts"] = []
             return prediction(task, [], artifact_version, trace["trace_id"])
+    if task["rule_id"] in {"R037", "R038", "R039"}:
+        from .f07_units import inspect_page as reader
+    if task["rule_id"] in {"R040", "R042"}:
+        from .f07_parts import inspect_page as reader
     if task["rule_id"] in {"R031", "R032", "R036"}:
         from .f06_warn import inspect_page as reader
     if task["rule_id"] in {"R033", "R034"}:
