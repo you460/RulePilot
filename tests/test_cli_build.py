@@ -247,9 +247,10 @@ def test_fresh_probe_does_not_reuse_parent_monkeypatch(built):
     assert answer["loaded_modules"]["app.rules.b001"] == descriptor["files"]["project/backend/app/rules/b001.py"]
     assert answer["probe_only"] is True
 
-def test_iterate_not_implemented(capsys):
-    assert main(["iterate", "--input", "unused.jsonl"]) == 2
-    assert "not_implemented_in_cli1" in capsys.readouterr().err
+def test_iterate_requires_four_arguments():
+    with pytest.raises(SystemExit) as exc:
+        main(["iterate", "--input", "unused.jsonl"])
+    assert exc.value.code == 2
 
 def test_cli_requires_arguments():
     with pytest.raises(SystemExit) as exc:
@@ -302,7 +303,7 @@ m.probe({})
     assert b"preloaded_dependency_forbidden" in p.stderr
 
 @pytest.mark.parametrize("key, bad, code", [
-    ("rule_id", "R001", "invalid_manifest_entry"),
+    ("rule_id", "R061", "invalid_manifest_entry"),
     ("rule_version", "9.0", "invalid_manifest_entry"),
     ("artifact_version", "wrong-artifact", "artifact_content_mismatch"),
 ])
@@ -330,5 +331,8 @@ def test_cli_load_matches_both_registered_thresholds(built, inputs, capsys):
         assert desc["threshold_mm"] == threshold
         assert desc["executor_id"] == result["executor_id"]
     with pytest.raises(BuildError, match="unsupported_rule_or_version"):
+        load_build(out, config=inputs[2], expected_root_sha256=receipt.root_sha256,
+                   rule_id="R061", version="3.0")
+    with pytest.raises(BuildError, match="version_not_in_build"):
         load_build(out, config=inputs[2], expected_root_sha256=receipt.root_sha256,
                    rule_id="R001", version="3.0")

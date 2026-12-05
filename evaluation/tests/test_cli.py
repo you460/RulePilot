@@ -178,8 +178,14 @@ def test_other_commands_with_eval_files_exclusively_locked(files,tmp_path):
         ann=command(["annotate","--input",tasks/"tasks.jsonl","--targets",targets,"--artifacts",tmp_path/"build",
                      "--out",dest/"annotations.jsonl"],env={**os.environ,"RULEPILOT_BUILD_RECEIPT":str(receipt)})
         assert ann.returncode==0 and json.loads(ann.stdout)["annotations"]==0,ann.stderr
-        result=command(["iterate","--input","unused.jsonl"])
-        assert result.returncode==2 and json.loads(result.stderr)["error"]=="not_implemented_in_cli1"
+        feedback = tmp_path / "feedback.json"
+        put(feedback, dict(schema_version="1.3.1", feedback_id="isolation",
+                           base_artifact_sha256=json.loads(b.stdout)["root_sha256"], items=[]))
+        result = command(["iterate", "--base", tmp_path/"build", "--feedback", feedback,
+                          "--input", tasks/"tasks.jsonl", "--out", tmp_path/"candidate"],
+                         env={**os.environ, "RULEPILOT_BUILD_RECEIPT":str(receipt)})
+        assert result.returncode == 0, result.stderr
+        assert json.loads(result.stdout)["action"] == "no_change"
     assert list(map(sha,files))==before
     put(tmp_path/"isolation.json",dict(eval_input_hashes=before,exclusive_read_denied=3,build_exit=b.returncode,
         infer_exit=0,load_exit=load.returncode,annotate_empty_targets_exit=ann.returncode,iterate_exit=result.returncode,artifact_version=record["artifact_version"]))

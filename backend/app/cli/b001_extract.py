@@ -106,6 +106,9 @@ def page_facts(material, ocr, context, inspection=None):
 
     def field(name):
         matches = fields.get(name, [])
+        if name == "model" and not matches and inspection.get("absent_model_bbox"):
+            record["field_sources"][name] = [dict(source, bbox=inspection["absent_model_bbox"])]
+            return dict(status="absent", value=None)
         if len(matches) != 1:
             return dict(status="unknown", value=None)
         entry = matches[0]
@@ -133,7 +136,7 @@ def page_facts(material, ocr, context, inspection=None):
                       carrier=carrier, printed_or_pasted=True if carrier=="outer_package" else None,
                       attachment=state, connection_visible={"attached":True,"detached":False}.get(state),
                       connection_source=connection)
-        regions = [dict(source,bbox=geometry[k]) for k in ("package_bbox","label_bbox","relation_bbox","caption_bbox") if k in geometry]
+        regions = [dict(source,bbox=geometry[k]) for k in ("package_bbox","label_bbox","relation_bbox","caption_bbox","model_bbox","number_bbox") if k in geometry]
         if carrier=="outer_package":
             regions.append(dict(source,bbox=geometry["package_caption_bbox"]))
         if regions:
@@ -151,7 +154,31 @@ def page_facts(material, ocr, context, inspection=None):
     return page, group, record, fields
 
 
-def extract(task, input_root, output_root, observations, *, annotation_pages=()):
+def simulated_front_label(material, context, ocr, inspection):
+    """Interpret a single closed field label on a corroborated simulated package front."""
+    geometry = inspection.get("geometry", {})
+    if (material["role"] != "package_photos" or context.get("source_type") != "photo"
+            or context.get("face_id") != "front" or context.get("is_standard_front_view") is not True
+            or geometry.get("basis") != "no_separate_package_outline" or not inspection.get("complete")
+            or inspection.get("voided") != "no"):
+        return
+    heading = inspection["heading_bbox"]
+    if not any(b == heading and re.match(r"^(?:包装资料|包装标签)/正面(?:档案|$)", compact(t))
+               for t, b in lines_by_row(ocr)):
+        return
+    frame = inspection["frame_bbox"]
+    lines = [(text, box) for text, box in lines_by_row(ocr) if encloses(frame, box)]
+    fields = read_fields(ocr)
+    if (len(lines) != 2 or set(fields) != {"model", "material_number"}
+            or {tuple(box) for _, box in lines} != {tuple(v[0]["bbox"]) for v in fields.values()}):
+        return
+    # complete already requires corroborated page/crop values and explained page ink.
+    geometry.update(carrier="outer_package", basis="single_field_label_on_simulated_package_front",
+                    package_caption_bbox=heading, model_bbox=fields["model"][0]["bbox"],
+                    number_bbox=fields["material_number"][0]["bbox"])
+
+
+def extract(task, input_root, output_root, observations, *, annotation_pages=(), review_evidence=False):
     facts = dict(materials=[], labels=[], certificates=[])
     for material in task["materials"]:
         observation = dict(material=material)
@@ -173,17 +200,18 @@ def extract(task, input_root, output_root, observations, *, annotation_pages=())
         if not isinstance(context, dict):
             raise ExtractionFailure("invalid_material_context", material)
         rows = pixel_rows(ocr)
-        inspection = inspect_record(data, material, ocr, rows)
+        inspection = inspect_record(data, material, ocr, rows, review_evidence=review_evidence)
         if inspection.get("geometry",{}).get("surface_boundary"):
             aligned = reread_surface_coordinates(data,material,ocr,inspection)
             if aligned is not None:
                 aligned_ocr = dict(ocr,lines=aligned)
-                updated = inspect_record(data,material,aligned_ocr,rows)
+                updated = inspect_record(data, material, aligned_ocr, rows, review_evidence=review_evidence)
                 if updated.get("geometry",{}).get("surface_boundary")==inspection["geometry"]["surface_boundary"]:
                     observation["original_ocr_lines"] = ocr["lines"]
                     ocr = observation["ocr"] = aligned_ocr
                     inspection = updated
                     inspection["coordinate_basis"] = "page_reread_with_local_model_corroboration"
+        simulated_front_label(material, context, ocr, inspection)
         if (material["material_id"], material["page_index"]) in annotation_pages:
             from .annotation_lines import observe_lines
             observation["annotation_lines"] = observe_lines(ocr, inspection, rows)
@@ -606,7 +634,30 @@ def unaccounted_ink(rows, ocr, frame, second, geometry, joint_ink):
     return remaining, bbox
 
 
-def inspect_record(data, material, ocr, rows=None):
+def blank_around_number(rows, frame, number_box):
+    """Inspect the visible card interior outside its independently read number line."""
+    left, top, right, bottom = frame
+    x0, y0, x1, y1 = number_box
+    # Reserve the printed outline and antialiasing margin. Require whitespace
+    # around the line and enough room to inspect at least one more text line.
+    left, top, right, bottom = left + 5, top + 5, right - 5, bottom - 5
+    if not (left < x0 - 3 < x1 + 3 < right and top < y0 - 3 < y1 + 3 < bottom):
+        return False
+    if max(y0 - top, bottom - y1) < y1 - y0:
+        return False
+    stock = rows[top][left]
+    if stock < 224:
+        return False
+    pixel = bytes([stock])
+    for y in range(top, bottom):
+        strips = (rows[y][left:right],) if y < y0-3 or y >= y1+3 else (
+            rows[y][left:x0-3], rows[y][x1+3:right])
+        if any(strip.strip(pixel) for strip in strips):
+            return False
+    return True
+
+
+def inspect_record(data, material, ocr, rows=None, *, review_evidence=False):
     if rows is None:
         rows = pixel_rows(ocr)
     w,h = ocr["width"], ocr["height"]
@@ -678,4 +729,10 @@ def inspect_record(data, material, ocr, rows=None):
     elif not first_marks and not second_marks and agreed and len(secondary)==len(inside):
         result.update(voided="no", status_bbox=box, basis="closed_record_two_reads_and_explained_page_ink")
     result["complete"] = bool(agreed and result["voided"]!="unknown")
+    if (review_evidence and kind == "package" and set(fields) == set(local) == {"material_number"}
+            and len(inside) == len(secondary) == 1 and not first_marks and not second_marks
+            and result["readings"].get("material_number", {}).get("value")
+            and blank_around_number(rows, frame, pixels(fields["material_number"][0]["bbox"], w, h))):
+        result.update(complete=True, voided="no", status_bbox=box, absent_model_bbox=box,
+                      basis="closed_number_only_label_with_verified_blank_interior")
     return result

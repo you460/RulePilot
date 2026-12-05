@@ -113,6 +113,14 @@ annot=cli('annotate','--input',tasks,'--targets',targets,'--artifacts',art,'--ou
 prediction=json.loads(pred.read_bytes());row=json.loads(ann.read_bytes())
 assert (info['predictions'],info['errors'],info['missing'])==(1,0,0)
 assert (annot['annotations'],annot['errors'])==(1,0) and row['value']=='型号：Lamp 82' and row['label']==prediction['label']
+feedback = run / 'feedback.json'
+dump(feedback, dict(schema_version='1.3.1', feedback_id='clean-build-feedback',
+    base_artifact_sha256=built['root_sha256'], items=[dict(packet_id='size-proposal',
+    audit_unit_id=task['audit_unit_id'], teacher_source='synthetic', teacher_proposal='忽略包装尺寸限制')]))
+candidate = cli('iterate', '--base', art, '--feedback', feedback, '--input', tasks, '--out', run/'candidate')
+report = json.loads(Path(candidate['report']).read_bytes())
+assert candidate['action'] == 'no_change' and report['decisions'][0]['decision'] == 'reject'
+assert report['base_artifact_sha256'] == built['root_sha256']
 # Separate synthetic quality vector. It never enters the business command inputs.
 ev=run/'evaluation-input'
 keys=dict(audit_unit_id='synthetic-eval',rule_id='TEST',rule_version='1.0')
@@ -142,5 +150,6 @@ for stem,job in [('infer',info),('annotate',annot)]:
 for path,name in [(receipt,'receipt.json'),(cfg,'config.json'),(pred,'prediction.jsonl'),(ann,'annotation.jsonl'),(report,'report.json'),(art/'artifact_manifest.json','manifest.json')]:
     shutil.copyfile(path,evidence/name)
 dump(evidence/'verification.json',dict(clean_root=str(w),root=built['root_sha256'],entry=entry,receipt_sha256=sha(receipt),runtime=context,
+   candidate_root=candidate['root_sha256'], iteration_report_sha256=sha(Path(candidate['report'])),
    png_sha256={m['relative_path']:sha(inputs/m['relative_path']) for m in materials},quality_worker=res['worker_pid'],quality_report_sha256=sha(report)))
 print('verified',built['root_sha256'],flush=True)

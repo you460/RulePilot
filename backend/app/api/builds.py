@@ -12,7 +12,7 @@ from uuid import UUID, uuid5
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict
 from app.cli import official
-from app.cli.runtime import ROOT, safe_path
+from app.cli.runtime import ARTIFACT_KEYS, ROOT, safe_path
 
 
 def local_workbench(request: Request):
@@ -76,6 +76,10 @@ def status(job_id: UUID):
 
 @router.post("", status_code=200)
 def start(body: BuildInput):
+    return start_job(body)
+
+
+def start_job(body):
     for parent in (ROOT / "runtime", JOBS.parent, JOBS):
         parent.mkdir(exist_ok=True)
         safe_path(parent)
@@ -94,7 +98,8 @@ def start(body: BuildInput):
         if not (directory / "job.json").exists():
             raise HTTPException(409, "该键已被占用，尚无可查询记录；请保留该键再查询")
         existing = status(body.request_id)
-        if existing.get("retry_of") != parent_id:
+        if (existing.get("retry_of") != parent_id or existing["rule_id"] != body.rule_id
+                or existing["rule_version"] != body.rule_version):
             raise HTTPException(409, "请求键已关联其他任务")
         return existing
     out = directory / "build"
@@ -141,7 +146,7 @@ def start(body: BuildInput):
         if (receipt["status"] != "complete" or receipt["reused"] is not False or Path(receipt["path"]) != out
                 or entry["rule_id"] != body.rule_id or entry["rule_version"] != body.rule_version
                 or entry["path"] != f"engine/{body.rule_id}/{body.rule_version}"
-                or receipt["artifact_versions"] != [[body.rule_version, entry["artifact_version"]]]
+                or receipt["artifact_versions"] != [[ARTIFACT_KEYS[body.rule_id, body.rule_version], entry["artifact_version"]]]
                 or receipt["root_sha256"] != tool.tree_digest(out)
                 or entry["sha256"] != tool.path_digest(out / entry["path"])):
             raise ValueError("新建产物与清单或收据不匹配")

@@ -25,11 +25,9 @@ def main(argv=None):
     for option in ("--plugin", "--inputs", "--outputs", "--references", "--out"):
         evaluation.add_argument(option, required=True)
     iterate = subs.add_parser("iterate")
-    iterate.add_argument("remaining", nargs=argparse.REMAINDER)
+    for option in ("--base", "--feedback", "--input", "--out"):
+        iterate.add_argument(option, required=True)
     args, unknown = parser.parse_known_args(argv)
-    if args.command == "iterate":
-        print(json.dumps({"error": "not_implemented_in_cli1", "command": args.command}), file=sys.stderr)
-        return 2
     if unknown:
         parser.error("unrecognized arguments: " + " ".join(unknown))
     if args.command == "evaluate":
@@ -47,6 +45,11 @@ def main(argv=None):
     from .runtime import ARTIFACT_KEYS, BuildError
     from app.protocol.errors import ProtocolError
     try:
+        if args.command == "iterate":
+            from .iterate import iterate
+            result = iterate(args.base, args.feedback, args.input, args.out)
+            print(json.dumps(result, ensure_ascii=True))
+            return 0
         if args.command == "annotate":
             from .annotate import annotate
             result = annotate(args.input, args.targets, args.artifacts, args.out)

@@ -1,14 +1,20 @@
 # RulePilot 规则覆盖台账
 
-## 当前截面 · 2026-12-05 · SINGLE-RULE-BRANCH-07
+## 当前截面 · 2026-12-05 · F05 主线集成
 
-**60 条进阶规则中，20 条已登记 3.0 执行器，并有正式图片推理记录。F01、F02 各覆盖 6/6，F03–F10 各覆盖 1/6。** 原截面有 13 条单建记录；SINGLE-RULE-REPLAY-07 为其余 7 条补齐单建与显式加载。20 条现均有单建、加载和材料观察依据。其余 40 条可导入原文，执行能力未证实。B001 两版另计。
+**60 条进阶规则中，35 条已登记 3.0 执行器并有正式图片推理记录。F01 至 F05 各覆盖 6/6，F06 至 F10 各覆盖 1/6。** B001 两个版本另计，尚缺 25 条进阶规则。
+
+37 条目整包包含 B001 双版和 35 条进阶规则。F05 新增五条逐条单建、加载，整包专项 53/53，另有 9 个声明及缺图边界通过。原 R026 的 10 个专项输出与封存结果一致。公开审核 63/64，标注 3/3。[F05 整包验收](work-orders/F05-MAIN-INTEGRATION-03.md)
+
+F04 集成时 32 条目同包构建。F04 新增五条显式加载成功，39 项自造对照全部符合预期。公开审核 63/64、公开标注 3/3，与上一候选逐项比较，结论及证据相同。[F04 集成验收](work-orders/F04-MAIN-INTEGRATION-02.md)
+
+上一轮 F03 的 27 个登记版本同包构建。F03 的 173 个自造图片单元全部执行完成，预测版本、源图摘要、任务及材料页逐条回查。152 个单元标签符合预期，另 21 个应能判断的单元给出 ambiguous，未见错误的确定结论。147 个既有单元的业务输出、字段事实和材料观察均与封存记录相同。R018 的 26 个单元与先前实验逐项比较，结论、适用性及两个字段状态均无差异，[其中 5 个本可判断的单元仍为 ambiguous](../runtime/f03-main-integration-01/quality.json)。[整包收据](../runtime/f03-main-integration-01/full/trust/build.json) · [观察复核](../runtime/f03-main-integration-01/observation-comparison.json)
 
 ### 公开集与构建范围
 
 按原始 audit_unit_id 去重，64 个公开单元中 B001 3.0、3.1 各 10 个，进阶 44 个。进阶每族有一个公开代表，其中 R050 有 8 个单元，其余九个代表各 4 个。专项预测、PUBLIC-64 首轮和复跑分别对回同一组 ID；同一 ID 只计一次。[公开输入](../../O2_AI商品审核官_资料包/03_公开开发集/inputs/audit_inputs.jsonl) · [两轮逐组核验](../runtime/public-64-replay-01/863a03cf-37cf-4458-a7d1-eab2bbc0a389/verification.json)
 
-PUBLIC-64 使用同一根摘要 `12f469c7a91f393fbd86b1d5b12f660490fe637ceb07ba1949a3c6b4a72bf469`，12 个条目包括 B001 两版和 10 个进阶代表。两轮各 64 条、93 个材料观察；缺失、多余、重复、无效及执行错误均为 0。两轮间以及与当时历史封存对比，标签、适用性、理由、证据均无业务差异。其余 10 个已实现 ID 的图片执行证据来自各自专项。本轮按清单核对预测版本；公开开发集真值未读取，当前构建的审核正确率及正式得分未知。历史 B001 评分只归属下方历史截面注明的构建。
+PUBLIC-64 使用同一根摘要 `12f469c7a91f393fbd86b1d5b12f660490fe637ceb07ba1949a3c6b4a72bf469`，12 个条目包括 B001 两版和 10 个进阶代表。两轮各 64 条、93 个材料观察；缺失、多余、重复、无效及执行错误均为 0。两轮间以及与当时历史封存对比，标签、适用性、理由、证据均无业务差异。该次封存时另有 10 个已实现 ID 的图片执行证据来自各自专项。该次 PUBLIC-64 复跑仅核对版本、结构和一致性。后续公开质量另见[成绩单](PUBLIC_QUALITY_BASELINE_2026-12-05.md)。历史 B001 评分只归属下方历史截面注明的构建。
 
 ### 逐规则核对
 
@@ -30,24 +36,24 @@ PUBLIC-64 使用同一根摘要 `12f469c7a91f393fbd86b1d5b12f660490fe637ceb07ba1
 | R010 | F02 | [evaluate](../backend/app/rules/r010.py) | 3.0 | 单建 / 已加载 | 8/8 | 4/4 | [清单](../runtime/adv-r010-public-01/release/build/artifact_manifest.json) · [命令](../runtime/adv-r010-public-01/release/commands.jsonl) · [轨迹](../runtime/adv-r010-public-01/release/synthetic/out/predictions.jsonl.d95eac44e4974d5bb4a1f2ffee6ac783.trace.json) · [公开](../runtime/adv-r010-public-01/release/public/out/predictions.jsonl) |
 | R011 | F02 | [evaluate](../backend/app/rules/r011.py) | 3.0 | 单建 / 已加载 | 11/11 | 0/0 | [清单](../runtime/adv-f02-identity-02/verified/build/artifact_manifest.json) · [命令](../runtime/adv-f02-identity-02/verified/commands.jsonl) · [轨迹](../runtime/adv-f02-identity-02/verified/out/predictions.jsonl.9f892f09ed0d40fc863fcb1c71307628.trace.json) · [单建](../runtime/single-rule-replay-07/R011/build/artifact_manifest.json) · [三分支](../runtime/single-rule-branch-07/R011/verification.json) |
 | R012 | F02 | [evaluate](../backend/app/rules/r012.py) | 3.0 | 单建 / 已加载 | 10/10 | 0/0 | [清单](../runtime/adv-f02-identity-02/verified/build/artifact_manifest.json) · [命令](../runtime/adv-f02-identity-02/verified/commands.jsonl) · [轨迹](../runtime/adv-f02-identity-02/verified/out/predictions.jsonl.9f892f09ed0d40fc863fcb1c71307628.trace.json) · [单建](../runtime/single-rule-replay-07/R012/build/artifact_manifest.json) · [三分支](../runtime/single-rule-branch-07/R012/verification.json) |
-| R013 | F03 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
+| R013 | F03 | [evaluate](../backend/app/rules/r013.py) | 3.0 | 单建 / 已加载 | 22/22 | 0/0 | [单建收据](../runtime/f03-main-integration-01/R013/trust/build.json) · [加载](../runtime/f03-main-integration-01/R013/load.stdout) · [单建图片推理](../runtime/f03-main-integration-01/R013/infer.stdout) · [整包样本对照](../runtime/f03-main-integration-01/quality.json) |
 | R014 | F03 | [evaluate](../backend/app/rules/r014.py) | 3.0 | 单建 / 已加载 | 11/11 | 4/4 | [清单](../runtime/adv-r014-public-01/release/build/artifact_manifest.json) · [命令](../runtime/adv-r014-public-01/release/commands.jsonl) · [轨迹](../runtime/adv-r014-public-01/release/synthetic/out/predictions.jsonl.605e9cef60b14b72b0ead276e06ab640.trace.json) · [公开](../runtime/adv-r014-public-01/release/public/out/predictions.jsonl) |
-| R015 | F03 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R016 | F03 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R017 | F03 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R018 | F03 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R019 | F04 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R020 | F04 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
+| R015 | F03 | [evaluate](../backend/app/rules/r015.py) | 3.0 | 单建 / 已加载 | 21/21 | 0/0 | [单建收据](../runtime/f03-main-integration-01/R015/trust/build.json) · [加载](../runtime/f03-main-integration-01/R015/load.stdout) · [单建图片推理](../runtime/f03-main-integration-01/R015/infer.stdout) · [整包样本对照](../runtime/f03-main-integration-01/quality.json) |
+| R016 | F03 | [evaluate](../backend/app/rules/r016.py) | 3.0 | 单建 / 已加载 | 71/71 | 0/0 | [单建收据](../runtime/f03-main-integration-01/R016/trust/build.json) · [加载](../runtime/f03-main-integration-01/R016/load.stdout) · [单建图片推理](../runtime/f03-main-integration-01/R016/infer.stdout) · [整包样本对照](../runtime/f03-main-integration-01/quality.json) |
+| R017 | F03 | [evaluate](../backend/app/rules/r017.py) | 3.0 | 单建 / 已加载 | 32/32 | 0/0 | [单建收据](../runtime/f03-main-integration-01/R017/trust/build.json) · [加载](../runtime/f03-main-integration-01/R017/load.stdout) · [单建图片推理](../runtime/f03-main-integration-01/R017/infer.stdout) · [整包样本对照](../runtime/f03-main-integration-01/quality.json) |
+| R018 | F03 | [evaluate](../backend/app/rules/r018.py) | 3.0 | 单建 / 已加载 | 26/26 | 0/0 | [单建收据](../runtime/f03-main-integration-01/R018/trust/build.json) · [加载](../runtime/f03-main-integration-01/R018/load.stdout) · [单建图片推理](../runtime/f03-main-integration-01/R018/infer.stdout) · [整包样本对照](../runtime/f03-main-integration-01/quality.json) |
+| R019 | F04 | [evaluate](../backend/app/rules/r019.py) | 3.0 | 单建 / 整包已加载 | 8/8 | 0/0 | [加载](../runtime/f04-main-integration-02/R019.stdout) · [图片核验](../runtime/f04-main-integration-02/verification.json) |
+| R020 | F04 | [evaluate](../backend/app/rules/r020.py) | 3.0 | 单建 / 整包已加载 | 9/9 | 0/0 | [加载](../runtime/f04-main-integration-02/R020.stdout) · [图片核验](../runtime/f04-main-integration-02/verification.json) |
 | R021 | F04 | [evaluate](../backend/app/rules/r021.py) | 3.0 | 单建 / 已加载 | 8/8 | 4/4 | [清单](../runtime/adv-r021-public-01/release/build/artifact_manifest.json) · [命令](../runtime/adv-r021-public-01/release/commands.jsonl) · [轨迹](../runtime/adv-r021-public-01/release/synthetic/out/predictions.jsonl.a9b54e9cf6714dc48f6a8bdc05d9b84c.trace.json) · [公开](../runtime/adv-r021-public-01/release/public/out/predictions.jsonl) |
-| R022 | F04 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R023 | F04 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R024 | F04 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R025 | F05 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
+| R022 | F04 | [evaluate](../backend/app/rules/r022.py) | 3.0 | 单建 / 整包已加载 | 7/7 | 0/0 | [加载](../runtime/f04-main-integration-02/R022.stdout) · [图片核验](../runtime/f04-main-integration-02/verification.json) |
+| R023 | F04 | [evaluate](../backend/app/rules/r023.py) | 3.0 | 单建 / 整包已加载 | 9/9 | 0/0 | [加载](../runtime/f04-main-integration-02/R023.stdout) · [图片核验](../runtime/f04-main-integration-02/verification.json) |
+| R024 | F04 | [evaluate](../backend/app/rules/r024.py) | 3.0 | 单建 / 整包已加载 | 6/6 | 0/0 | [加载](../runtime/f04-main-integration-02/R024.stdout) · [图片核验](../runtime/f04-main-integration-02/verification.json) |
+| R025 | F05 | [evaluate](../backend/app/rules/r025.py) | 3.0 | 单建 / 已加载 | 6/9 | 0/0 | [单建加载](../runtime/f05-main-integration-03/single/R025/load.stdout) · [整包核验](../runtime/f05-main-integration-03/verification.json) |
 | R026 | F05 | [evaluate](../backend/app/rules/r026.py) | 3.0 | 单建 / 已加载 | 10/10 | 4/4 | [清单](../runtime/adv-r026-public-01/release/build/artifact_manifest.json) · [命令](../runtime/adv-r026-public-01/release/commands.jsonl) · [轨迹](../runtime/adv-r026-public-01/release/synthetic/out/predictions.jsonl.bae0c1809d4942dba4f0e18ea1942f0a.trace.json) · [公开](../runtime/adv-r026-public-01/release/public/out/predictions.jsonl) |
-| R027 | F05 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R028 | F05 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R029 | F05 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R030 | F05 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
+| R027 | F05 | [evaluate](../backend/app/rules/r027.py) | 3.0 | 单建 / 已加载 | 9/9 | 0/0 | [单建加载](../runtime/f05-main-integration-03/single/R027/load.stdout) · [整包核验](../runtime/f05-main-integration-03/verification.json) |
+| R028 | F05 | [evaluate](../backend/app/rules/r028.py) | 3.0 | 单建 / 已加载 | 12/16 | 0/0 | [单建加载](../runtime/f05-main-integration-03/single/R028/load.stdout) · [整包核验](../runtime/f05-main-integration-03/verification.json) |
+| R029 | F05 | [evaluate](../backend/app/rules/r029.py) | 3.0 | 单建 / 已加载 | 9/9 | 0/0 | [单建加载](../runtime/f05-main-integration-03/single/R029/load.stdout) · [整包核验](../runtime/f05-main-integration-03/verification.json) |
+| R030 | F05 | [evaluate](../backend/app/rules/r030.py) | 3.0 | 单建 / 已加载 | 10/10 | 0/0 | [单建加载](../runtime/f05-main-integration-03/single/R030/load.stdout) · [整包核验](../runtime/f05-main-integration-03/verification.json) |
 | R031 | F06 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
 | R032 | F06 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
 | R033 | F06 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
@@ -102,21 +108,21 @@ PUBLIC-64 使用同一根摘要 `12f469c7a91f393fbd86b1d5b12f660490fe637ceb07ba1
 |---|---:|---:|---|---:|
 | F01 实拍证据完整性 | 6 | 6 | R005 | 4 |
 | F02 商品身份与型号 | 6 | 6 | R010 | 4 |
-| F03 字段完整性与格式 | 6 | 1 | R014 | 4 |
-| F04 标签位置与载体 | 6 | 1 | R021 | 4 |
-| F05 图形与视觉关系 | 6 | 1 | R026 | 4 |
+| F03 字段完整性与格式 | 6 | 6 | R014 | 4 |
+| F04 标签位置与载体 | 6 | 6 | R021 | 4 |
+| F05 图形与视觉关系 | 6 | 6 | R026 | 4 |
 | F06 警示与说明内容 | 6 | 1 | R035 | 4 |
 | F07 参数与数值关系 | 6 | 1 | R041 | 4 |
 | F08 证明文件结构与时效 | 6 | 1 | R048 | 4 |
 | F09 跨材料关系核验 | 6 | 1 | R050 | 8 |
 | F10 适用条件与规则边界 | 6 | 1 | R060 | 4 |
-| 合计 | 60 | 20 | 10 个 ID | 44 |
+| 合计 | 60 | 35 | 10 个 ID | 44 |
 
-下一族缺口为 **F03 字段完整性与格式**。R014 已有专项与公开 4 行；R013（练习材料编号格式）、R015（整件数量格式）、R016（支持地址协议格式）、R017（日期区间有序）、R018（双语字段成对）均无公开单元，尚缺判定实现、登记和自造图片端到端验收。
+F06 至 F10 各有 5 条尚待接入，合计 25 条。F03、F04 和 F05 各自新增的五条都没有对应公开开发单元，其专项运行记录来自自造材料。
 
 ### 全登记构建与发布回归
 
-发布回归截面一次尝试 16 个已登记的 3.0 条目（B001 加 15 条进阶），两次均在 verify_precommit 失败。扣除事后写入的失败标记，每次 129 个文件、2,213,049 字节，触发 128 个文件的上限。后来 F02 专项收齐 21 个 3.0 条目时再次触发相同错误，现场有 169 个待核验文件。两次截面的全登记尝试均未包含 B001 3.1，也没有可作为成功全包的收据。PUBLIC-64 的 12 条目成功记录仍可复查。容量方案待负责人决定。[16 条目两次计数](../runtime/release-regression-01/r007-diagnosis.json) · [21 条目构建输入](../runtime/adv-f02-identity-02/reg-tmp/test_r007_verified_first_run0/release/trust/mixed.jsonl) · [失败标记](../runtime/adv-f02-identity-02/reg-tmp/test_r007_verified_first_run0/release/mixed/BUILD_FAILED.json)
+发布回归截面一次尝试 16 个已登记的 3.0 条目（B001 加 15 条进阶），两次均在 verify_precommit 失败。扣除事后写入的失败标记，每次 129 个文件、2,213,049 字节，触发 128 个文件的上限。后来 F02 专项收齐 21 个 3.0 条目时再次触发相同错误，现场有 169 个待核验文件。两次截面的全登记尝试均未包含 B001 3.1，也没有可作为成功全包的收据。PUBLIC-64 的 12 条目成功记录仍可复查。这些现场属于容量修复前的版本。方案 A 已完成 22 组合验证，F03、F04、F05 集成依次构建了 27、32 和 37 个条目。[16 条目两次计数](../runtime/release-regression-01/r007-diagnosis.json) · [21 条目构建输入](../runtime/adv-f02-identity-02/reg-tmp/test_r007_verified_first_run0/release/trust/mixed.jsonl) · [失败标记](../runtime/adv-f02-identity-02/reg-tmp/test_r007_verified_first_run0/release/mixed/BUILD_FAILED.json)
 
 整库回归去重 1171 项，1162 通过、7 失败、2 跳过。7 个失败中，1 项是上述 16 条目混建，5 项因 junction 或硬链接夹具创建失败而无法核验对应保护，1 项为目录拒读 ACL 未产生预期异常，单独复跑仍失败。2 个跳过项分别缺符号链接权限和另一类重解析点夹具。不能据此判定 7 条业务规则失败，亦不能将这次回归计作后来新增规则的验收。[首次回归与复跑](../runtime/release-regression-01/交接.md) · [去重统计](../runtime/release-regression-01/summary.json)
 

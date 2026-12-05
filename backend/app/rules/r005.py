@@ -88,7 +88,7 @@ def evaluate(task, facts):
                       "applicable" if blocked else "unknown")
     if blocked:
         return result("pass", "clear_corresponding_view", "另一视图显示同名无遮挡字段，两图同标签内的另一业务标识一致。")
-    return result("pass", "rule_not_applicable", "主视图目标值清晰可读，未触发遮挡补图要求。", "not_applicable")
+    return result("pass", "clear_primary_field", "主视图目标值可见且清晰，已完成遮挡检查，无须补图。")
 
 
 def readiness():

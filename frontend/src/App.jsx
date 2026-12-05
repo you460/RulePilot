@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import ResultCompare from './components/ResultCompare.jsx';
 import PluginBatches from './components/PluginBatches.jsx';
 import SingleBuild from './components/SingleBuild.jsx';
+import RuleBatches from './components/RuleBatches.jsx';
+import ReleaseSelection from './components/ReleaseSelection.jsx';
 import RuleImport from './components/RuleImport.jsx';
 import EvidenceBrowser from './components/EvidenceBrowser.jsx';
 import ServiceStatus from './components/ServiceStatus.jsx';
@@ -21,7 +23,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', change);
   }, []);
   useEffect(() => { titleRef.current?.focus(); }, [route.page, route.id]);
-  const titles = { compare:'结果对比', plugins:'评估插件', build: '单条规则构建', rules: '进阶规则库', evidence: '正式预测证据', home: '人工事实审核工作台', new: '新建审核任务',
+  const titles = { releases:'版本发布', batches:'进阶构建批次', compare:'结果对比', plugins:'评估插件', build: '单条规则构建', rules: '进阶规则库', evidence: '正式预测证据', home: '人工事实审核工作台', new: '新建审核任务',
     audit: '审核任务详情', run: '运行结果', 'not-found': '页面地址无效' };
   function openRun(event) {
     event.preventDefault();
@@ -32,7 +34,7 @@ export default function App() {
     <a className="skip-link" href="#content" onClick={event => { event.preventDefault(); titleRef.current?.focus(); }}>跳到主要内容</a>
     <header className="topbar">
       <a className="brand" href="#/audits"><span className="brand-mark">RP</span>RulePilot</a>
-      <span className="mode">{['compare','plugins'].includes(route.page) ? '本机评估' : route.page === 'build' ? '本机 CLI 构建' : route.page === 'evidence' ? '正式 infer 输出' : route.page === 'rules' ? '本地规则原文' : '人工事实输入 · MANUAL'}</span>
+      <span className="mode">{['compare','plugins','releases'].includes(route.page) ? '本机评估与发布' : ['build','batches'].includes(route.page) ? '本机 CLI 构建' : route.page === 'evidence' ? '正式 infer 输出' : route.page === 'rules' ? '本地规则原文' : '人工事实输入 · MANUAL'}</span>
     </header>
     {route.page !== 'rules' && <ServiceStatus/>}
     <div className="workbench">
@@ -42,6 +44,8 @@ export default function App() {
           <a href="#/audits/new" aria-current={route.page === 'new' ? 'page' : undefined}>新建任务页面</a>
           <a href="#/evidence" aria-current={route.page === 'evidence' ? 'page' : undefined}>正式预测证据</a>
           <a href="#/build" aria-current={route.page === 'build' ? 'page' : undefined}>单条规则构建</a>
+          <a href="#/batches" aria-current={route.page === 'batches' ? 'page' : undefined}>进阶构建批次</a>
+          <a href="#/releases" aria-current={route.page === 'releases' ? 'page' : undefined}>版本发布</a>
           <a href="#/compare" aria-current={route.page === 'compare' ? 'page' : undefined}>结果对比</a>
           <a href="#/plugins" aria-current={route.page === 'plugins' ? 'page' : undefined}>评估插件</a>
           <a href="#/rules" aria-current={route.page === 'rules' ? 'page' : undefined}>进阶规则库</a>
@@ -59,11 +63,13 @@ export default function App() {
       <main id="content" className="content">
         <div className="page-heading"><p className="eyebrow">RULEPILOT / 审核工作台 V1</p>
           <h1 ref={titleRef} tabIndex={-1}>{titles[route.page]}</h1>
-          {!['compare','plugins','build','evidence','rules'].includes(route.page) && <p className="muted">人工提供事实，规则执行判断，来源引用保留。</p>}
+          {!['compare','plugins','build','batches','releases','evidence','rules'].includes(route.page) && <p className="muted">人工提供事实，规则执行判断，来源引用保留。</p>}
         </div>
         {route.page === 'compare' && <ResultCompare/>}
         {route.page === 'plugins' && <PluginBatches batchId={route.id}/>}
         {route.page === 'build' && <SingleBuild/>}
+        {route.page === 'batches' && <RuleBatches key={route.id || 'list'} batchId={route.id}/>}
+        {route.page === 'releases' && <ReleaseSelection/>}
         {route.page === 'rules' && <RuleImport/>}
         {route.page === 'evidence' && <EvidenceBrowser/>}
         {route.page === 'home' && <AuditList/>}
@@ -73,6 +79,6 @@ export default function App() {
         {route.page === 'not-found' && <section className="panel"><p>无法识别该页面地址，没有发起业务请求。</p><a href="#/audits">返回任务首页</a></section>}
       </main>
     </div>
-    <footer>RulePilot · {['compare','plugins'].includes(route.page) ? '本机评估' : route.page === 'build' ? '本机 CLI 构建' : route.page === 'rules' ? '本地规则库' : route.page === 'evidence' ? '正式预测证据' : '本机人工审核'}</footer>
+    <footer>RulePilot · {['compare','plugins','releases'].includes(route.page) ? '本机评估与发布' : ['build','batches'].includes(route.page) ? '本机 CLI 构建' : route.page === 'rules' ? '本地规则库' : route.page === 'evidence' ? '正式预测证据' : '本机人工审核'}</footer>
   </div>;
 }

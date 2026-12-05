@@ -66,6 +66,10 @@ def check_images(directory):
         box=[n/(720 if i%2 else 1120) for i,n in enumerate(px)]
         overlap=iou(row["bbox"],box)
         assert overlap>=.5
+        if status == "unreadable":
+            # A complete line includes its visible key to the left of the opaque value.
+            x0, y0, x1, y1 = row["bbox"]
+            assert x0 < box[0] and x1 >= box[2] and y0 <= box[1] and y1 >= box[3]
         measurements.append(dict(annotation_id=row["annotation_id"],known_px=px,predicted=row["bbox"],iou=overlap))
     wrong=dict(rows[0],bbox=rows[1]["bbox"])
     validate_row(wrong,tasks[0],targets[0])

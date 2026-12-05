@@ -6,11 +6,11 @@ function ImportDiagnostics({attempt}) {
   const [filter,setFilter] = useState('all');
   const {name,rows,rules,errors,missing} = attempt;
   const visible = filter==='failed' ? errors : filter==='valid' ? rules : rows;
-  return <section className="panel" aria-label="待修复批次">
-    <h2>待修复批次 · {name}</h2>
-    <p role="alert">本批尚未导入，请修复后重新选择文件。</p>
+  return <section className="panel" aria-label="导入诊断">
+    <h2>导入诊断 · {name}</h2>
+    <p role="alert">{missing.length ? '本批缺少有效成员，请修复后重新选择文件。' : '已导入 60 个有效成员，异常行保留如下。'}</p>
     <p>输入 {rows.length} 行 · 合法 {rules.length} 行 · 失败 {errors.length} 行</p>
-    <p>每个非空输入行计一次。相同 ID 以首次出现行为准，后续行计为重复。</p>
+    <p>每个非空输入行计一次。同一 ID 使用首条有效记录。</p>
     {missing.length>0 && <details><summary>缺少有效规则 {missing.length} 项</summary>
       <p>以下 ID 没有合法记录，缺项单独统计。{missing.join('、')}</p></details>}
     <label>筛选输入行 <select value={filter} onChange={event=>setFilter(event.target.value)}>
@@ -50,14 +50,14 @@ export default function RuleImport() {
       const raw = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
       const result=inspectAdvancedRules(raw);
       if (token!==serial.current) return;
-      if (!result.complete) {
+      if (result.missing.length) {
         setAttempt({...result,name:file.name,token});
         return;
       }
       const rules = result.rules;
       try { saveRules(window.localStorage,file.name,rules); }
       catch { setMessage('无法保存本次规则，请检查浏览器存储后重试。'); return; }
-      setAttempt(null);
+      setAttempt(result.errors.length ? {...result,name:file.name,token} : null);
       setBatch({name:file.name,rules}); setSelected(rules[0].id); setQuery('');
     } catch(e) {
       if (token===serial.current) { setAttempt(null); setMessage(file.name+'：'+e.message+'。请重新选择完整的 UTF-8 进阶规则 JSONL。'); }

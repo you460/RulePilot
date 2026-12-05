@@ -10,13 +10,13 @@ function inspectLine(source, line, firstSeen) {
   if (!ids.includes(id)) return problem('invalid_rule_id', '需要 R001 至 R060 的 rule_id');
   if (firstSeen.has(id))
     return problem('duplicate_id', '重复 ID '+id+'，首次出现在第 '+firstSeen.get(id)+' 行');
-  firstSeen.set(id, line);
   if (typeof record.version !== 'string' || !/^\d+(?:\.\d+)+$/.test(record.version))
     return problem('invalid_version', id+' 缺少有效的规则版本 version');
   for (const key of ['title','rule_text']) {
     if (typeof record[key] !== 'string' || !record[key].trim())
       return problem('missing_'+key, id+' 缺少 '+key);
   }
+  firstSeen.set(id, line);
   return {line, id, version:record.version, title:record.title, text:record.rule_text};
 }
 

@@ -44,11 +44,30 @@ ARTIFACT_KEYS["R002", "3.0"] = "R002/3.0"
 ARTIFACT_KEYS["R006", "3.0"] = "R006/3.0"
 ARTIFACT_KEYS["R003", "3.0"] = "R003/3.0"
 ARTIFACT_KEYS["R060", "3.0"] = "R060/3.0"
+ARTIFACT_KEYS["R013", "3.0"] = "R013/3.0"
+ARTIFACT_KEYS["R015", "3.0"] = "R015/3.0"
+ARTIFACT_KEYS["R016", "3.0"] = "R016/3.0"
+ARTIFACT_KEYS["R017", "3.0"] = "R017/3.0"
+ARTIFACT_KEYS["R018", "3.0"] = "R018/3.0"
+ARTIFACT_KEYS["R019", "3.0"] = "R019/3.0"
+ARTIFACT_KEYS["R020", "3.0"] = "R020/3.0"
+ARTIFACT_KEYS["R022", "3.0"] = "R022/3.0"
+ARTIFACT_KEYS["R023", "3.0"] = "R023/3.0"
+ARTIFACT_KEYS["R024", "3.0"] = "R024/3.0"
+F05_CONTRACTS = {
+    "R025": "list[ShapePage]",
+    "R027": "list[ShapePage]",
+    "R028": "list[MeasurePage]",
+    "R029": "list[ShapePage]",
+    "R030": "list[MeasurePage]",
+}
+for rule in F05_CONTRACTS:
+    ARTIFACT_KEYS[rule, "3.0"] = rule + "/3.0"
 RULE_PAIRS = {key: pair for pair, key in ARTIFACT_KEYS.items()}
 
 
 def executor_description(rule_id, version):
-    if rule_id in {"R005","R010","R014","R021","R026","R035","R041","R048","R009","R011","R012","R001","R004","R002","R006","R003","R050","R060"} and version == "3.0":
+    if (rule_id in F05_CONTRACTS or rule_id in {"R019","R020","R013","R015","R016","R017","R018","R005","R010","R014","R021","R026","R035","R041","R048","R009","R011","R012","R001","R004","R002","R006","R003","R050","R060","R022","R023","R024"}) and version == "3.0":
         return {"rule_id": rule_id, "rule_version": version, "executor_id": f"rulepilot.{rule_id.lower()}.{version}",
                 "entry_point": f"app.rules.{rule_id.lower()}:evaluate"}
     if rule_id in {"R007", "R008"} and version == "3.0":
@@ -70,7 +89,7 @@ PROJECT_FILES = (
     "backend/app/protocol/official.py", "backend/app/protocol/validation.py",
     "docs/a1-official-files.json", "backend/requirements.txt", "backend/requirements.lock.txt",
     "backend/app/cli/__init__.py", "backend/app/cli/__main__.py",
-    "backend/app/cli/infer.py", "backend/app/cli/b001_extract.py", "backend/app/cli/windows_ocr.ps1",
+    "backend/app/cli/infer.py", "backend/app/cli/iterate.py", "backend/app/cli/b001_extract.py", "backend/app/cli/windows_ocr.ps1",
     "backend/app/cli/f02_identity.py", "backend/app/rules/f02_identity.py",
     "backend/app/rules/r009.py", "backend/app/rules/r011.py", "backend/app/rules/r012.py",
     "backend/app/cli/f01_boundary.py", "backend/app/rules/f01_boundary.py",
@@ -78,6 +97,14 @@ PROJECT_FILES = (
     "backend/app/cli/f01_views.py", "backend/app/rules/f01_views.py",
     "backend/app/rules/r002.py", "backend/app/rules/r006.py",
     "backend/app/cli/certificate_pages.py", "backend/app/cli/r003.py", "backend/app/rules/r003.py",
+    "backend/app/cli/r013.py", "backend/app/rules/r013.py",
+    "backend/app/cli/r015.py", "backend/app/rules/r015.py",
+    "backend/app/cli/r016.py", "backend/app/rules/r016.py",
+    "backend/app/cli/r017.py", "backend/app/rules/r017.py",
+    "backend/app/cli/f04_faces.py", "backend/app/rules/f04_faces.py",
+    "backend/app/rules/r019.py", "backend/app/rules/r020.py",
+    "backend/app/cli/r018.py", "backend/app/rules/r018.py",
+    "backend/app/cli/id_geometry.py", "backend/app/cli/count_geometry.py",
     "backend/app/cli/r060.py", "backend/app/rules/r060.py",
     "backend/app/cli/r050.py", "backend/app/rules/r050.py", "backend/app/cli/r050_glyphs.ps1",
     "backend/app/cli/r048.py", "backend/app/rules/r048.py",
@@ -85,6 +112,12 @@ PROJECT_FILES = (
     "backend/app/cli/r035.py", "backend/app/rules/r035.py",
     "backend/app/cli/r026.py", "backend/app/rules/r026.py",
     "backend/app/cli/r005.py", "backend/app/rules/r005.py",
+    "backend/app/cli/f05_shapes.py", "backend/app/rules/f05_shapes.py",
+    "backend/app/cli/f05_measure.py", "backend/app/rules/f05_measure.py",
+    "backend/app/rules/r025.py", "backend/app/rules/r027.py", "backend/app/rules/r028.py",
+    "backend/app/rules/r029.py", "backend/app/rules/r030.py",
+    "backend/app/cli/f04_geometry.py", "backend/app/rules/f04_geometry.py",
+    "backend/app/rules/r022.py", "backend/app/rules/r023.py", "backend/app/rules/r024.py",
     "backend/app/cli/r021.py", "backend/app/rules/r021.py",
     "backend/app/cli/r014.py", "backend/app/rules/r014.py",
     "backend/app/cli/r010.py", "backend/app/rules/r010.py",
@@ -338,8 +371,32 @@ def probe(packet):
             for key, artifact_version in packet["artifacts"].items():
                 rule, version = RULE_PAIRS[key]
                 descriptor = executor_description(rule, version)
-                if rule in {"R005","R010","R014","R021","R026","R035","R041","R048","R009","R011","R012","R001","R004","R002","R006","R003","R050","R060"}:
-                    if rule == "R009":
+                if rule in F05_CONTRACTS or rule in {"R019","R020","R013","R015","R016","R017","R018","R005","R010","R014","R021","R026","R035","R041","R048","R009","R011","R012","R001","R004","R002","R006","R003","R050","R060","R022","R023","R024"}:
+                    if rule == "R025":
+                        from app.rules.r025 import readiness
+                    elif rule == "R027":
+                        from app.rules.r027 import readiness
+                    elif rule == "R028":
+                        from app.rules.r028 import readiness
+                    elif rule == "R029":
+                        from app.rules.r029 import readiness
+                    elif rule == "R030":
+                        from app.rules.r030 import readiness
+                    elif rule == "R013":
+                        from app.rules.r013 import readiness
+                    elif rule == "R015":
+                        from app.rules.r015 import readiness
+                    elif rule == "R016":
+                        from app.rules.r016 import readiness
+                    elif rule == "R017":
+                        from app.rules.r017 import readiness
+                    elif rule == "R019":
+                        from app.rules.r019 import readiness
+                    elif rule == "R020":
+                        from app.rules.r020 import readiness
+                    elif rule == "R018":
+                        from app.rules.r018 import readiness
+                    elif rule == "R009":
                         from app.rules.r009 import readiness
                     elif rule == "R011":
                         from app.rules.r011 import readiness
@@ -369,6 +426,12 @@ def probe(packet):
                         from app.rules.r026 import readiness
                     elif rule == "R005":
                         from app.rules.r005 import readiness
+                    elif rule == "R022":
+                        from app.rules.r022 import readiness
+                    elif rule == "R023":
+                        from app.rules.r023 import readiness
+                    elif rule == "R024":
+                        from app.rules.r024 import readiness
                     elif rule == "R021":
                         from app.rules.r021 import readiness
                     elif rule == "R014":

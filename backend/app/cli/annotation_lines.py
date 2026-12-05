@@ -101,8 +101,10 @@ def observe_lines(ocr, inspection, rows):
         if all(not entry["text"] for entry in entries+detail):
             mask = masked_region(rows,box,crop)
             if mask:
-                observation.update(status="unreadable",value=None,bbox=normalize(mask,width,height),
-                                   basis="field_key_next_to_opaque_rectangle",mask_px=mask)
+                line = [min(box[0], mask[0]), min(box[1], mask[1]),
+                        max(box[2], mask[2]), max(box[3], mask[3])]
+                observation.update(status="unreadable", value=None, bbox=normalize(line, width, height),
+                                   basis="field_key_next_to_opaque_rectangle", mask_px=mask, line_px=line)
             else:
                 observation["failure"] = "value_region_unconfirmed"
             continue

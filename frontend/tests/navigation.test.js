@@ -5,6 +5,8 @@ for (const [hash, expected] of [
   ['', { page: 'home' }], ['#/audits', { page: 'home' }],
   ['#/audits/new', { page: 'new' }], ['#/audits/a1', { page: 'audit', id: 'a1' }],
   ['#/runs/r1', { page: 'run', id: 'r1' }],
+  ['#/batches', { page:'batches' }], ['#/releases', { page:'releases' }],
+  ['#/batches/4ac553be-dc29-45ff-bd0c-8e7ce04d97fc', {page:'batches', id:'4ac553be-dc29-45ff-bd0c-8e7ce04d97fc'}],
 ]) {
   test('hash navigation ' + (hash || 'initial'), () => assert.deepEqual(parseHash(hash), expected));
 }

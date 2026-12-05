@@ -1,6 +1,20 @@
 # F03 联合候选集成评审
 
-**PENDING_APPROVAL · 2026-12-05 · F03-INTEGRATION-REVIEW-01**
+## 主线实施与本机验证 · 2026-12-05
+
+R013、R015、R016、R017 已从本页记录的封存候选接入正式 build/load/infer，保留当前容量及反馈迭代逻辑。R018 加入同一发布：读取任务的 language_mode，核对包装版别标记，分别定位“产品名称”和“Product Name”完整栏位，判断是否非空。区域不清、版本冲突与材料错误分别沿用对应协议状态。单语与条件缺失、同页两栏、跨页日期端点及多图资料的回归入口为[正式测试](../../tests/test_cli_f03_release.py)。
+
+五个新增规则的单条构建、显式加载及图片推理均退出 0。按外部收据重算各单包根与 entry 摘要，并核对 trace、材料字节和实际执行版本，见[五项独立核验](../../runtime/f03-main-integration-01/singles.json)。
+
+27 版本整包的[外部构建收据](../../runtime/f03-main-integration-01/full/trust/build.json)对应四批共 173 个单元。每条均通过 A1 输出校验，实际执行版本与 manifest 对齐，材料观察中的源页可核对到原图摘要。147 项旧数据的判定、证据、字段事实与观察没有回退。R018 的 26 项判断与封存原型逐一相符，其中 5 项仍未确定。173 项中 21 个应能确定的样本输出 ambiguous，未发现错误确定；这批数据均为自造材料。[逐规则验证结果](../../runtime/f03-main-integration-01/quality.json) · [观察对比](../../runtime/f03-main-integration-01/observation-comparison.json)
+
+已在仓库测试中增加单份干净目录启动五条新规则的混构建与图片推理：每条都检查清晰、遮挡或不充分样本，同时检查两个独立标签各缺一端时不会拼成完整日期区间。包含申报语言和标签版别冲突、缺申报条件及明确单语的判定测试。[图片专项](../../runtime/f03-main-integration-01/regression.xml) · [适用性测试](../../runtime/f03-main-integration-01/language.xml)
+
+[干净目录启动](../../runtime/f03-main-integration-01/bootstrap/evidence/verification.json)已按更新后的源码清单重建 B001 3.0，验证 infer、annotate 和独立质量评估。
+
+## 历史候选评审 · 2026-12-05
+
+**评审时状态：PENDING_APPROVAL · F03-INTEGRATION-REVIEW-01**
 
 **建议保留封存候选，先单独审批并验证整包容量方案，再决定四条规则的正常登记。** 当前活动树已有 22 个规则版本，五条小包已证实的路径与全登记构建之间存在可复现的文件数阻断。候选可作为合入基准；它的外部收据只对应指定源码与产物。
 

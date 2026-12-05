@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.builds import router as builds_router
+from app.api.rule_batches import router as rule_batches_router
+from app.api.releases import router as releases_router
 from app.api.plugin_batches import router as plugin_batches_router
 from app.api.result_comparisons import router as comparisons_router
 from app.api.health import router
@@ -18,6 +20,8 @@ app.include_router(router, prefix="/api")
 app.include_router(audits_router, prefix="/api")
 
 app.include_router(builds_router, prefix="/api")
+app.include_router(rule_batches_router, prefix="/api")
+app.include_router(releases_router, prefix="/api")
 
 app.include_router(plugin_batches_router, prefix="/api")
 

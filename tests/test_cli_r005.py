@@ -76,7 +76,7 @@ def run(root, public=False):
                         if ref:
                             assert ref["bbox"] and any(all(e.get(k)==v for k,v in ref.items()) for e in row["evidence"])
                 materials.append(dict(material=m,sha256=obs["sha256"],facts=page))
-            entries.append(dict(unit=t["audit_unit_id"],label=row["label"],reason_code=row["reason_code"],
+            entries.append(dict(unit=t["audit_unit_id"],label=row["label"],applicability=row["applicability"],reason_code=row["reason_code"],
                                 materials=materials,trace_id=row["trace_id"],prediction_sha256=digest(line)))
         files=[rules,config,receipt,trust/"load.json",artifact/"artifact_manifest.json",src,predictions,trace_file]
         seal=dict(loaded=loaded,run=summary,a1_validated=len(entries),entries=entries,
@@ -105,7 +105,9 @@ def run(root, public=False):
     write_lines(images/"tasks.jsonl",tasks)
     for (name,_,_,expected),entry in zip(SCENES,infer(synth),strict=True):
         assert entry["label"]==expected,(name,entry)
-        assert (entry["reason_code"]=="rule_not_applicable")==(name=="clear-main"),(name,entry)
+        assert (entry["reason_code"]=="clear_primary_field")==(name=="clear-main"),(name,entry)
+        if name == "clear-main":
+            assert entry["applicability"] == "applicable"
     if public:
         origin=official_root()/"03_公开开发集/inputs"
         inputs=root/"public/inputs"

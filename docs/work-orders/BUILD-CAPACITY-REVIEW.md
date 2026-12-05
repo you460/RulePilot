@@ -1,6 +1,22 @@
 # BUILD-CAPACITY-REVIEW-01 · 构建容量复核与待审方案
 
-**状态：只读核查完成，实施待负责人批准。** 本单只交付此文。历史失败目录、外部收据、冻结模块、测试、交接清单、另一窗口的快照与活动基线均保持原状。下文的验收项尚未执行。
+## 方案 A 实施记录 · 2026-12-05
+
+本次已在项目源码中实施方案 A。正式 build 将当前 22 个组合一起构建成功，提交前 177 个文件，完成后 178 个文件，新 [22 项外部收据](../../runtime/build-capacity-a-01/receipt-22.json) 的根摘要为 `f9df7ea5e0596258fd880cf193d1c8af750a12b4f8d1275f216388cf0ae63fb8`。前一提交的[同规模失败现场](../../runtime/review-build-dce25da208/artifact/BUILD_FAILED.json)仍可回查。[本次干净目录离线启动](../../runtime/build-capacity-a-01/bootstrap/evidence/verification.json)另行验证了 B001 3.0 和自造评估向量。
+
+实际构建 15、16、21、22 个组合，提交后依次为 122、130、170、178 个文件。四个规模分别用外部根显式加载，再用相同规则和配置重复 build，全部返回 reused=true 且原根相同。[规模、实测字节与根摘要](../../runtime/build-capacity-a-01/scale-summary.json)。
+
+22 个组合[逐项显式加载](../../runtime/build-capacity-a-01/selectors.json)均绑定各自执行器，重复请求[复用同一根](../../runtime/build-capacity-a-01/recheck-22.json)。自造三条混批覆盖 B001 两个版本和 R007；两条 B001 的非目标市场均走不适用分支，R007 从图片确认型号匹配。三条均绑定对应清单条目，[执行错误与缺失均为零](../../runtime/build-capacity-a-01/mixed-result.json)。先前封存的 B001 包在匹配源码副本下重新加载成功，当前源码加载同一旧根被拒，[两次命令结果](../../runtime/build-capacity-a-01/previous-release.json)可核对。
+
+结构夹具实测 62 个组合的 498 文件与 434 个子目录，并在同一进程维持文件锁、逐字节比较和官方哈希核验。62 个真实执行器的整包仍依赖未登记规则的实现。公开审核质量单独计量。
+
+旧 CLI 测试使用 R001 表示未登记规则；当前 R001 已在登记表内。未登记 ID 的反例改用正式范围以外的 R061，并保留“已登记的 R001 在 B001 包中选不到”的断言。更新后的四个版本选择及 manifest 身份用例[复测通过](../../runtime/build-capacity-a-01/selection.xml)。四个[容量专项](../../runtime/build-capacity-a-01/final-struct.xml)覆盖完整结构、持锁哈希核验、字节边界及规则子树范围。
+
+未裁剪的原样 R007 专项通过了 21 个 3.0 组合的混合构建、逐条 load、B001/R007 混推与缺失分支，见[选中版本](../../runtime/build-capacity-a-01/regression/test_r007_verified_first_run0/release/selection.json)。首次[CLI build + R007 回归](../../runtime/build-capacity-a-01/regression.xml)为 45 通过、2 失败，两项均为上述旧 R001 断言。再按修订测试文件重跑相关四项全部通过；本次没有重跑整库。
+
+## 历史调查与方案审批依据
+
+**调查阶段状态：只读核查完成，实施待负责人批准。** 本单只交付此文。历史失败目录、外部收据、冻结模块、测试、交接清单、另一窗口的快照与活动基线均保持原状。下文的验收项尚未执行。
 
 **建议批准方案 A**，保留现有每个规则版本的目录与字节格式，使扫描器先按受信任的已登记规则版本及固定路径模板限定候选树，再按本次构建或加载的精确清单验收。在官方当前 62 个组合的范围内设独立硬上限。继续执行总字节、深度、锁定、全量哈希和失败留痕要求。修改的是明文规定的本地资源与加载边界，需要专项授权。
 

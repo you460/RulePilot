@@ -97,6 +97,26 @@ def inspect_page(data, material, log):
 def prediction(task, facts, artifact_version, trace_id):
     row = {k: task[k] for k in ("audit_unit_id", "rule_id", "rule_version")}
     evaluator = evaluate
+    if task["rule_id"] == "R025":
+        from app.rules.r025 import evaluate as evaluator
+    if task["rule_id"] == "R027":
+        from app.rules.r027 import evaluate as evaluator
+    if task["rule_id"] == "R028":
+        from app.rules.r028 import evaluate as evaluator
+    if task["rule_id"] == "R029":
+        from app.rules.r029 import evaluate as evaluator
+    if task["rule_id"] == "R030":
+        from app.rules.r030 import evaluate as evaluator
+    if task["rule_id"] == "R019":
+        from app.rules.r019 import evaluate as evaluator
+    if task["rule_id"] == "R020":
+        from app.rules.r020 import evaluate as evaluator
+    if task["rule_id"] == "R018":
+        from app.rules.r018 import evaluate as evaluator
+    if task["rule_id"] == "R017":
+        from app.rules.r017 import evaluate as evaluator
+    if task["rule_id"] == "R016":
+        from app.rules.r016 import evaluate as evaluator
     if task["rule_id"] == "R009":
         from app.rules.r009 import evaluate as evaluator
     if task["rule_id"] == "R011":
@@ -115,8 +135,18 @@ def prediction(task, facts, artifact_version, trace_id):
         from app.rules.r003 import evaluate as evaluator
     if task["rule_id"] == "R010":
         from app.rules.r010 import evaluate as evaluator
+    if task["rule_id"] == "R013":
+        from app.rules.r013 import evaluate as evaluator
+    if task["rule_id"] == "R015":
+        from app.rules.r015 import evaluate as evaluator
     if task["rule_id"] == "R014":
         from app.rules.r014 import evaluate as evaluator
+    if task["rule_id"] == "R022":
+        from app.rules.r022 import evaluate as evaluator
+    if task["rule_id"] == "R023":
+        from app.rules.r023 import evaluate as evaluator
+    if task["rule_id"] == "R024":
+        from app.rules.r024 import evaluate as evaluator
     if task["rule_id"] == "R021":
         from app.rules.r021 import evaluate as evaluator
     if task["rule_id"] == "R060":
@@ -139,6 +169,26 @@ def prediction(task, facts, artifact_version, trace_id):
 
 def inspect_task(task, job, trace, artifact_version):
     reader = inspect_page
+    if task["rule_id"] in {"R025", "R028"}:
+        if task["rule_id"] == "R025":
+            from app.rules.r025 import condition
+        else:
+            from app.rules.r028 import condition
+        if condition(task["metadata"]) is not None:
+            trace["facts"] = []
+            return prediction(task, [], artifact_version, trace["trace_id"])
+    if task["rule_id"] in {"R025","R027","R029"}:
+        from .f05_shapes import inspect_page as reader
+    if task["rule_id"] in {"R028","R030"}:
+        from .f05_measure import inspect_page as reader
+    if task["rule_id"] in {"R019", "R020"}:
+        from .f04_faces import inspect_page as reader
+    if task["rule_id"] == "R018":
+        from .r018 import inspect_page as reader
+    if task["rule_id"] == "R017":
+        from .r017 import inspect_page as reader
+    if task["rule_id"] == "R016":
+        from .r016 import inspect_page as reader
     if task["rule_id"] in {"R009","R011","R012"}:
         trace["identity_context"] = dict(task["metadata"])
         if task["rule_id"] == "R009":
@@ -168,8 +218,18 @@ def inspect_task(task, job, trace, artifact_version):
         from .r008 import inspect_page as reader
     if task["rule_id"] == "R010":
         from .r010 import inspect_page as reader
+    if task["rule_id"] == "R013":
+        from .r013 import inspect_page as reader
+    if task["rule_id"] == "R015":
+        from .r015 import inspect_page as reader
     if task["rule_id"] == "R014":
         from .r014 import inspect_page as reader
+    if task["rule_id"] == "R022":
+        from .f04_geometry import inspect_carrier as reader
+    if task["rule_id"] == "R023":
+        from .r021 import inspect_page as reader
+    if task["rule_id"] == "R024":
+        from .f04_geometry import inspect_badge as reader
     if task["rule_id"] == "R021":
         from .r021 import inspect_page as reader
     if task["rule_id"] == "R060":
@@ -195,6 +255,8 @@ def inspect_task(task, job, trace, artifact_version):
         from .r026 import inspect_page as reader
     if task["rule_id"] == "R005":
         from .r005 import inspect_page as reader
+    if task["rule_id"] in {"R022","R023","R024"}:
+        trace["geometry_context"] = dict(task["metadata"])
     facts = []
     for material in task["materials"]:
         log = {"material": material}

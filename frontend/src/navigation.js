@@ -12,6 +12,10 @@ export function parseHash(hash) {
   const batch = /^#\/plugins\/([a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12})$/i.exec(hash);
   if (batch) return { page:'plugins', id:batch[1] };
   if (hash === '#/build') return { page: 'build' };
+  if (hash === '#/releases') return { page: 'releases' };
+  if (hash === '#/batches') return { page: 'batches' };
+  const buildBatch = /^#\/batches\/([a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12})$/i.exec(hash);
+  if (buildBatch) return { page: 'batches', id: buildBatch[1] };
   if (hash === '#/rules') return { page: 'rules' };
   if (hash === '#/evidence') return { page: 'evidence' };
   const match = /^#\/(audits|runs)\/([^/]+)$/.exec(hash);

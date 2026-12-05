@@ -10,7 +10,7 @@ from app.protocol.io import dumps, loads, read_jsonl, write_jsonl
 from app.protocol.validation import validate_semantics
 from app.security.path_policy import PathPolicy, authorize_output, create_output
 from .official import official_root
-from .runtime import ARTIFACT_KEYS, BuildError, MAX_BYTES, read_bytes, safe_path, sha
+from .runtime import ARTIFACT_KEYS, F05_CONTRACTS, BuildError, MAX_BYTES, read_bytes, safe_path, sha
 
 
 def tasks_from(data):
@@ -56,12 +56,13 @@ def execute_tasks(job, versions):
             continue
         started = perf_counter()
         try:
-            if task["rule_id"] in {"R005", "R007", "R008", "R010", "R014", "R021", "R026", "R035", "R041", "R048", "R009", "R011", "R012", "R001", "R004", "R002", "R006", "R003", "R050", "R060"}:
+            if task["rule_id"] in F05_CONTRACTS or task["rule_id"] in {"R019", "R020", "R013", "R015", "R016", "R017", "R018", "R005", "R007", "R008", "R010", "R014", "R021", "R026", "R035", "R041", "R048", "R009", "R011", "R012", "R001", "R004", "R002", "R006", "R003", "R050", "R060","R022","R023","R024"}:
                 from .r007 import inspect_task
                 row = inspect_task(task, job, trace, versions[key])
             else:
+                options = {"review_evidence": True} if version in job.get("b001_review_versions", ()) else {}
                 facts = extract(task, Path(job["input"]).parent, job["output_root"], trace["observations"],
-                            annotation_pages=selected[task["audit_unit_id"]] if selected is not None else ())
+                            annotation_pages=selected[task["audit_unit_id"]] if selected is not None else (), **options)
                 report = evaluate(task, facts, versions, trace["trace_id"])
                 trace["facts"] = facts
                 diagnostic = asdict(report)
@@ -89,9 +90,9 @@ def write_result(policy, name, data):
         stream.write(data)
 
 
-def verified_batch(input_file, artifacts, out, targets_file=None):
+def verified_batch(input_file, artifacts, out, targets_file=None, *, receipt_path=None):
     from .build import run_verified_build
-    selected = os.environ.get("RULEPILOT_BUILD_RECEIPT")
+    selected = receipt_path or os.environ.get("RULEPILOT_BUILD_RECEIPT")
     if not selected:
         raise BuildError("trusted_build_receipt_required")
     receipt_path = safe_path(selected)

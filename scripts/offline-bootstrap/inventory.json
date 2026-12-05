@@ -58,15 +58,15 @@
     },
     "backend/app/cli/__main__.py": {
       "role": "business_fingerprint",
-      "sha256": "1207bd773528dd88fea8e09fa91d657250797d91c8350a53b2b4573f3169ffc7"
+      "sha256": "cc58dac3f8bf07321d0648d2bcdd23add35f89e61207e2c7c7945de494643a1f"
     },
     "backend/app/cli/infer.py": {
       "role": "business_fingerprint",
-      "sha256": "67eae49c260cf05de1041da1f2695a49b88a5500ba15a721656785ea74e3b5d1"
+      "sha256": "7a301b4429781458c3533ce63c1770db92074ad0b595317fd8a616e0d2b20d2d"
     },
     "backend/app/cli/b001_extract.py": {
       "role": "business_fingerprint",
-      "sha256": "26a344be4a40f728aabbda33b6dd457109bf263f579482ab6ffe2212e61cb934"
+      "sha256": "0fd5ae1282d8768be7fd95c1b9f782195d8592118b85f691cf3d40f95d22adf5"
     },
     "backend/app/cli/windows_ocr.ps1": {
       "role": "business_fingerprint",
@@ -158,7 +158,7 @@
     },
     "backend/app/rules/r005.py": {
       "role": "business_fingerprint",
-      "sha256": "104c129ddbd4aedf36ff630de6b46219d0ddbfdeee1918d8e94086bca590758b"
+      "sha256": "a34cd63ff6d54c707e915675af2064c7c3cd25b71e26c4a01415d1f1ace9289b"
     },
     "backend/app/cli/r021.py": {
       "role": "business_fingerprint",
@@ -190,7 +190,7 @@
     },
     "backend/app/cli/r007.py": {
       "role": "business_fingerprint",
-      "sha256": "35c565e485bf2e7bea3994e54b2eb07c496ca46c6d609ba322225bfa1f81ba20"
+      "sha256": "c0dd282c5b4ca8e9befadb69bdd36af50e9130aaa2ac2652d958946fe4db9d19"
     },
     "backend/app/rules/advanced_f02.py": {
       "role": "business_fingerprint",
@@ -202,7 +202,7 @@
     },
     "backend/app/cli/annotation_lines.py": {
       "role": "business_fingerprint",
-      "sha256": "4c95789b1821b21330443abae87a0edc11469baffb3257e1a009043385d04056"
+      "sha256": "5b75b0309acb57ca5b7e462645b4428cb3b3fc88073d1298cadae96ef97e73af"
     },
     "backend/app/security/__init__.py": {
       "role": "business_fingerprint",
@@ -214,15 +214,15 @@
     },
     "backend/app/cli/runtime.py": {
       "role": "business_fingerprint",
-      "sha256": "f09d2ad243b6c2c08f08c608e5352b9ca8d98b8a167236d016d93e1af1a83102"
+      "sha256": "d23a8b5cdfd1d6c39e43957aba4f62a30ae01dd84846c799e1b2a89aa40d781a"
     },
     "backend/app/cli/official.py": {
       "role": "business_fingerprint",
-      "sha256": "cf8e5fe69e1f2d8d1f24d040bffb1b03c8e1b4b13c7f1b42aa6667bf45cb4781"
+      "sha256": "423cbce15b467ee2f465bb4fc5701cce0c90e439db82995cbf5ed825eb87bdfe"
     },
     "backend/app/cli/build.py": {
       "role": "business_fingerprint",
-      "sha256": "2379894d2e98c87e2c439db66ecccc715022dce6b55048b7901f397e611c5723"
+      "sha256": "5f3903571432d54f879c36a6a033331c7573d9277710dc1f180b5bc63dca9222"
     },
     "backend/app/evaluation.py": {
       "role": "quality",
@@ -283,6 +283,130 @@
     "backend/app/rules/r004.py": {
       "role": "business_fingerprint",
       "sha256": "e7d25e9567bdd5e0bdbd821334668ac19f9ecdc9f8be709a5cdc474457a4ab5b"
+    },
+    "backend/app/cli/iterate.py": {
+      "role": "business_fingerprint",
+      "sha256": "e79b95d7c05e08f955b310829fc212c311124dd18c003376d040887d8fd2f937"
+    },
+    "backend/app/cli/r013.py": {
+      "role": "business_fingerprint",
+      "sha256": "9838b67a4cf5473c36c7f342b0238693fc76f456e82a04c7ca5eb5cce3bb4a71"
+    },
+    "backend/app/rules/r013.py": {
+      "role": "business_fingerprint",
+      "sha256": "630b3ca1b7d9f36e43aa51b85979b03f8a4b328075c3cb0140b0df9cc032271c"
+    },
+    "backend/app/cli/r015.py": {
+      "role": "business_fingerprint",
+      "sha256": "d1f09f31b8f1332c8ee2167959f39be5af9344b9cc91d741128fdab3217575a6"
+    },
+    "backend/app/rules/r015.py": {
+      "role": "business_fingerprint",
+      "sha256": "801168f4a734c6b799ae442438b81ed4d706a433fd4ca5ea33d2e461c430f3d8"
+    },
+    "backend/app/cli/r016.py": {
+      "role": "business_fingerprint",
+      "sha256": "200207753fa77e6d211e6142ecaf839ee8110f5023509832ce129e7efc2172d1"
+    },
+    "backend/app/rules/r016.py": {
+      "role": "business_fingerprint",
+      "sha256": "17292121c95b6c6ac0c797e04ecdd9db403257ba6438d0d18dd15dfcb32568f3"
+    },
+    "backend/app/cli/r017.py": {
+      "role": "business_fingerprint",
+      "sha256": "04eb1403064c28238a901316f926e345493a98a27f91061d38e2a104c911a4d2"
+    },
+    "backend/app/rules/r017.py": {
+      "role": "business_fingerprint",
+      "sha256": "6709f01397b596703eaa46197c42bcea2e013f90b2b4a5a833a3a81c15bad491"
+    },
+    "backend/app/cli/r018.py": {
+      "role": "business_fingerprint",
+      "sha256": "f47f05671f7002dd915fc607b65a6a3e5ca6a36d069938233ae19517b94c51f9"
+    },
+    "backend/app/rules/r018.py": {
+      "role": "business_fingerprint",
+      "sha256": "967bb676f1a44008e09c5678758639c029bb1e94db60bbf71736af55aba75328"
+    },
+    "backend/app/cli/id_geometry.py": {
+      "role": "business_fingerprint",
+      "sha256": "ecae71f4932a5afab3273ee25d34fd7ec6e8552a361501a7b3468ad7bb102f54"
+    },
+    "backend/app/cli/count_geometry.py": {
+      "role": "business_fingerprint",
+      "sha256": "ecae71f4932a5afab3273ee25d34fd7ec6e8552a361501a7b3468ad7bb102f54"
+    },
+    "backend/app/cli/f04_faces.py": {
+      "role": "business_fingerprint",
+      "sha256": "c2e5f469c07bfc3184140d80bca107ef010caabaf261a247ee929a528a5567c4"
+    },
+    "backend/app/rules/f04_faces.py": {
+      "role": "business_fingerprint",
+      "sha256": "2c34cf95327ceb7c791dd83b4b7d256e46d0039e9c05cd58f0797a26a1f5846b"
+    },
+    "backend/app/rules/r019.py": {
+      "role": "business_fingerprint",
+      "sha256": "6089f9a83fd6309332c48eacac7e4fc66220a161cc4560c49d824057eca2ed56"
+    },
+    "backend/app/rules/r020.py": {
+      "role": "business_fingerprint",
+      "sha256": "011fb99a12ae22b9417a631fae43e14d6166f872edadc3b4bc5d2d12f3dfa2e5"
+    },
+    "backend/app/cli/f04_geometry.py": {
+      "role": "business_fingerprint",
+      "sha256": "d9e72bac8a37aa28b3cfa06d750d62a042c443eb31cafd72034b7f26aadaae24"
+    },
+    "backend/app/rules/f04_geometry.py": {
+      "role": "business_fingerprint",
+      "sha256": "6230c0e49a43bd4fbbe478fab52398cfc7a86cb80b1e2be6a6f39c351eb2542b"
+    },
+    "backend/app/rules/r022.py": {
+      "role": "business_fingerprint",
+      "sha256": "67d7749a3c26768c5fc5c264da3f9b7ba81d4f9e29a14932c1160a1daf89b2ea"
+    },
+    "backend/app/rules/r023.py": {
+      "role": "business_fingerprint",
+      "sha256": "4ce726205b1e64d31c0aad03a3d6267f74cdb15df89d5bc7559866f7ee9d5139"
+    },
+    "backend/app/rules/r024.py": {
+      "role": "business_fingerprint",
+      "sha256": "34ef2b844801e6c6a531f1f781309f53ad294c7ff99641b033ab066ac4d20c6d"
+    },
+    "backend/app/cli/f05_shapes.py": {
+      "role": "business_fingerprint",
+      "sha256": "ec5f77615c4f8045ed2fbb95239edfe01908ef6e710513064acf24a46689a72f"
+    },
+    "backend/app/rules/f05_shapes.py": {
+      "role": "business_fingerprint",
+      "sha256": "c543d5e046bd430251cf159befa8ca5f98a1794be6e7d3b79ca37aaa53e3cfcb"
+    },
+    "backend/app/cli/f05_measure.py": {
+      "role": "business_fingerprint",
+      "sha256": "60c92eb7fa2be712f9c37c36b32bf1eae031b28fe52994ee4298a8f0e0c2658a"
+    },
+    "backend/app/rules/f05_measure.py": {
+      "role": "business_fingerprint",
+      "sha256": "3ada16c5e3dd5a8c4f46ff78378102524edd4857189cb4f13772351f78f8f61b"
+    },
+    "backend/app/rules/r025.py": {
+      "role": "business_fingerprint",
+      "sha256": "bc1f9dfd5500e53ceff1bfa9077e72ee6c3f8b7a5fcb6c793a1841aeea1219c2"
+    },
+    "backend/app/rules/r027.py": {
+      "role": "business_fingerprint",
+      "sha256": "b4b3284e6fcd2729c71071977d4baa201d2b69200ecf665202559050fc680ab0"
+    },
+    "backend/app/rules/r028.py": {
+      "role": "business_fingerprint",
+      "sha256": "77d92e87c75ea93129590a580f6882c98891a52744041ba3f3dc5388550811f9"
+    },
+    "backend/app/rules/r029.py": {
+      "role": "business_fingerprint",
+      "sha256": "a93b8227fd539ebcb58ea8937c041bb5c0aa72d52dd4573dfe982cbcf8d417a5"
+    },
+    "backend/app/rules/r030.py": {
+      "role": "business_fingerprint",
+      "sha256": "7eaf282f5a0fb365126f5bb43ea32bc13ba98ab0bbd639c0f1f280a7228f1460"
     }
   },
   "official": {
@@ -294,6 +418,7 @@
     "02_协议与评分/output.schema.json": "993cbfcdbf813ff00bb2b4b2ba2940a4addd62bbd77abddfc5e25e417941e19b",
     "02_协议与评分/annotation.schema.json": "e4e30bdb18e97934cf55fd59fbccd14ed34a0de729b76a7297f2efd0f7b182e0",
     "02_协议与评分/annotation_task.schema.json": "0f9e9ba5dbd0cf6bcd70ae14aba144431a629892d067c0b291b9bd48f3fbdaa2",
+    "02_协议与评分/feedback.schema.json": "ff2f891c83868fed34c5dcd41e3be89b24f67211ea442b36b16e899769431385",
     "02_协议与评分/校验工具/artifact_hash.py": "cd2d7b1a3671582a2cc48b2e1e6eeaa2b3977349ecaf36c92433775b52330b18",
     "02_协议与评分/校验工具/contracts.py": "125a3e2df13ff35984e2ef1bb48e8210b32069692366bf691e65f17c5866d391",
     "02_协议与评分/校验工具/quality.py": "8b55e99f32ac8c47952dbdcf3ecdad5c10b3f3ee2808f562e563089470ceeba4",

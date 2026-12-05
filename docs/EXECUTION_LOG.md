@@ -84,3 +84,51 @@
 - 离线启动清单覆盖 71 个项目文件（含 65 个构建指纹）和 12 个官方文件。在干净副本执行 README 中的启动检查，B001 3.0 构建、infer、annotate 及使用自造真值的 quality evaluate 均退出 0。[本机验证收据](../runtime/gh-b23b1aac-bootstrap/evidence/verification.json)
 - R010 首次复跑发现 evidence 在新检出仓库中缺少临时文件父目录。修复目录初始化后，在第二份新导出副本运行 `python -B -m pytest -q -p no:cacheprovider evaluation/tests/test_evidence_r010.py`，1 项通过。5 张图片、任务和预测均对回封存摘要，测试覆盖原始 15 条证据和 5 组反例。[夹具摘要](../evaluation/tests/fixtures/r010/sha256.json) · [本机结果](../runtime/gh-c16bb857-r010/test_sealed_predictions_and_co0/checks.json)
 - 本机现有前端依赖下，在 frontend 运行 `node --test tests/*.test.js`，275 通过、0 失败、0 跳过。本次仅做交接专项，整库回归仍以对应历史记录为准。
+
+## BUILD-CAPACITY-REVIEW-01 与 PUBLIC-QUALITY-BASELINE-01 · 2026-12-05
+
+两线从 Git 提交 `f57e3a9` 起步。容量改动在活动源码中实施，公开质量基线在 Git 导出的独立副本运行。官方资料包仅作输入，使用本机现有 Python、Windows OCR 与官方离线评分器。
+
+- **公开质量。** 选 12 个公开任务所需版本构建一次，64 个唯一单元正式推理一次，另跑 3 个标注目标。核对外部收据、清单、各条目、版本和源页以后封存，再由独立进程读取公开参考。联合正确 56/64（B001 两版各 7/10，进阶 42/44），微平均 Q 为 0.866346。无缺失、无无效、无执行错误。标注联合通过 1/3。分规则数据与八个错例见[公开成绩单](PUBLIC_QUALITY_BASELINE_2026-12-05.md)。
+- **整包复核。** 修复前 22 个规则版本在预提交时已有 177 个文件，超过原 128 文件上限。修复后生成 178 文件的完整产物，22 项显式加载核对真实执行器。新整包根 `f9df7ea5e0596258fd880cf193d1c8af750a12b4f8d1275f216388cf0ae63fb8`。同一套 64 条任务和 3 个标注目标用新包复跑，全部业务字段一致，全部新预测均匹配新包清单版本。[逐条加载](../runtime/build-capacity-a-01/selectors.json) · [公开集前后比较及摘要](../runtime/public-quality-f57e3a9-mx9ulx2e/full-package-check/comparison.json) · [容量专项](work-orders/BUILD-CAPACITY-REVIEW.md)。
+
+## ITERATE-BASE / NOCHANGE / CHANGE 与 B001 材料复核 · 2026-12-05
+
+从容量修复后的工作区启动，本机锁定含两种提取模式的同一份源码、22 个执行组合和固定依赖。修复任务、反馈及边界图片为自造。官方公开参考仅在基线及候选输出封存后用于独立评估。正式命令和收据路径见[本轮实施与验证](work-orders/ITERATE-DESIGN-DRAFT.md)。
+
+- 两个 B001 版本分别采纳同图可核实的建议，从作废状态未知变为确认型号缺失。另各有 1 条建议被拒绝或待澄清。两次独立运行产生 179 份完全相同的文件，新根为 `5440b63f3bbc4f6da7377c083841cd725fb40c36c20cda7b576de002c176b2e8`。[决定与证据](../runtime/iterate-b001-verified-mx9w7qrq/candidate/iteration_report.json) · [确定性复核](../runtime/iterate-b001-verified-mx9w7qrq/determinism.json)。
+- 公开审核联合正确由 56/64 提至 58/64，公开微平均 Q 由 0.866346 提至 0.899760。公开样例新增联合错误 0；标注 1/3。10 条自造边界对照业务输出无差异。切回基线收据后，两条修复任务重现原预测、版本和根。[完整成绩及回滚](../runtime/iterate-b001-verified-mx9w7qrq/scores.json)。
+- 首次专项发现构建收据内的元组不能进入严格 JSON，以及配置加载早于原产物布局校验。修订后重新锁定生产字节并重建基线。最终 iterate 与容量专项共 12 项通过；干净部署的原 B001 构建、推理、标注及 quality 评估通过。[专项结果](../runtime/iterate-b001-verified-mx9w7qrq/iterate-tests.xml) · [启动验证](../runtime/iterate-b001-verified-mx9w7qrq/bootstrap/evidence/verification.json)。
+- 在评估数据被独占锁定时，五类入口中的业务侧 build、load、infer、annotate 以及正式 no_change iterate 均完成，评分输入摘要保持一致。[隔离测试](../runtime/iterate-b001-verified-mx9w7qrq/eval-isolation.xml)。
+
+## B001-CARRIER-RECHECK-01 · 2026-12-05
+
+核对四个公开错例、每例一张包装页和一张配套证明页，以及 B001 3.0/3.1 第 2 项。四项申报最长边都是 150 mm，分别超过 100/80 mm 门槛，均须确认标签印制或粘贴在外包装上。包装页白框内可读型号和材料编号；页标题为“包装资料 / 正面”，同一大框内还有运输记录。各自的证明页使用相似的资料外框与字段框。现有可见内容可以定位字段，标签与包装面的关系仍缺少可单独核实的依据。总则认可模拟实拍角色及可见几何。此处待厘清的是资料页白框是否有约定的载体含义。
+
+| 官方示例 | 版本 | 包装原图（均为源页 1） | 公开讲解 |
+|---|---|---|
+| 1 | 3.0 | [ua9df5148](../../O2_AI商品审核官_资料包/03_公开开发集/inputs/assets/s150bf7006660a226550fbfe13b9ed6a8/f7aadf5715813b4428ce08d7f36288421.png) | 全部要求满足 |
+| 2 | 3.1 | [u30afcc84](../../O2_AI商品审核官_资料包/03_公开开发集/inputs/assets/s1de09620c4950c59be598982b341de7f/f1996ea8c256def5b851ce041cb51064d.png) | 全部要求满足 |
+| 13 | 3.0 | [u1e7f62eb](../../O2_AI商品审核官_资料包/03_公开开发集/inputs/assets/s6a46ea1d4548765fd687c27ce8236002/f7181f3a0596a682a1514bdccb85e7969.png) | 审核日等于截止日，闭区间包含端点 |
+| 14 | 3.1 | [udd7ef1fe](../../O2_AI商品审核官_资料包/03_公开开发集/inputs/assets/s39f2c6fc3b64836e3dfb0bf4be04377e/f882a11fac3de1753c86d1f9cb1c91e60.png) | 审核日等于截止日，闭区间包含端点 |
+
+同一候选用正式 infer 复跑上述四项及五个既有自造载体对照。九项均产出有效行，执行错误、缺失均为 0。公开四项均为 ambiguous / label_carrier；独立包装面内粘贴和印制两例通过；字段框位于面外、仅有资料页边界、边界遮挡三例保持不确定。[逐项字段、区域及复跑命令](../runtime/b001-carrier-recheck-mx9wnued/verification.json)。
+
+保留原提取策略；公开参考的四个 pass 继续计作错例。本轮未重跑全部 64 项，最近一次完整成绩为 58/64。建议向组织方澄清：在 150 mm 的模拟包装正面，若只给出含两个字段的白框，是否足以视为标签印制或粘贴在外包装上？若足以，哪些可观察条件可区分包装表面与普通资料页？
+
+## 第一轮三窗口集成 · 2026-12-05
+
+- F03 的五个新增执行器逐个构建、显式加载，并用真实图片执行。合并后 27 个版本组成同一构建。173 个 F03 自造样本中 152 个标签符合预期，其余 21 个输出不确定。[F03 集成与逐项收据](work-orders/F03-INTEGRATION-REVIEW.md)
+- R005 清晰主视图现输出 pass/applicable。B001 对模拟包装正面同框证据采用限定解释，另修正遮挡区标注。上一轮候选 58/64，本轮基线 61/64，本轮候选 63/64；三项标注联合通过。14 个载体控制通过，10 个自造保护输入两版业务输出相同。[依据、限制及逐项比较](work-orders/QUALITY-ROUND-01.md)
+- 浏览器可定位两个坏行并保留 60 个有效成员。API 真实构建 R005 后重启服务，重复请求未新增任务，随后续跑 R010。独立失败样例验证幂等重试、中断待核实及损坏隔离。[浏览器](../runtime/round-one-ui/browser-result.json) · [重启前后](../runtime/round-one-workbench/batch.json) · [工作台专项](../runtime/round-one-workbench/pytest.xml)
+- 本机发布演练使用 2 个独立构造且有预期的反馈输入和 64 个有公开标签的回归输入。基线与候选反馈联合正确由 0/2 到 2/2，公开回归由 61/64 到 63/64，无新增联合错误。基线→候选→基线的选择均在独立产品进程中绑定实际运行根，候选和回滚分别复测了 infer 与 annotate。[逐次结果及选择修订号](../runtime/round-one-workbench/version-selection.json)
+- 清洁目录验收发现离线安装清单缺少 feedback.schema.json，已按固定摘要补齐，并把真实 no_change 反馈路径加入默认部署检查。全新目录中的五类命令通过。[干净启动](../runtime/round-one-five-commands/evidence/verification.json)
+- Chrome 中实际点击激活、刷新、回滚及再次刷新，页面与持久化选择一致。最终为基线、修订号 4。本机前端 279 项测试通过且生产构建成功，工作台 19 项专项通过。[浏览器切换](../runtime/round-one-ui/browser-selection.json) · [工作台最终专项](../runtime/round-one-workbench/verified-pytest.xml)
+
+## 2026-12-05 · F04-MAIN-INTEGRATION-02
+
+两组候选合入本地工作区，整包 32 个条目，五条新增规则显式加载成功。F04 对照 39/39，公开审核 63/64、标注 3/3，与上轮候选的公开业务结果相同。R060 实验造成一项新增误拒，保留原实现。进阶覆盖更新为 30/60。[F04 集成验收](work-orders/F04-MAIN-INTEGRATION-02.md)
+
+## 2026-12-05 · F05-MAIN-INTEGRATION-03
+
+37 条目整包包含 B001 双版和 35 条进阶规则。F05 新增五条逐条单建、加载，整包专项 53/53，另有 9 个声明及缺图边界通过。原 R026 的 10 个专项输出与封存结果一致。公开审核 63/64，标注 3/3。公开结果与上一候选一致，进阶规则覆盖 35/60。[F05 整包验收](work-orders/F05-MAIN-INTEGRATION-03.md)
