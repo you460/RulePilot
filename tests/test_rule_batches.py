@@ -13,7 +13,10 @@ from app.api import builds, rule_batches as batches
 def test_batch_recovery_and_real_build(tmp_path, monkeypatch):
     monkeypatch.setattr(builds, "JOBS", tmp_path / "ui/jobs")
     key = uuid4()
-    original = batches.create(key)
+    # Exercise unavailable-member behavior even when the current release covers all 60.
+    with monkeypatch.context() as local:
+        local.delitem(batches.runtime.ARTIFACT_KEYS, ("R060", "3.0"))
+        original = batches.create(key)
     members = {m["rule"]: m for m in original["members"]}
     assert set(members) == {f"R{i:03}" for i in range(1, 61)}
     assert original == batches.create(key)

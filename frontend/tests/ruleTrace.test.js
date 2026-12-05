@@ -10,6 +10,13 @@ function file(path,obj) {
 const entry = {...prediction,path:'engine/B001/3.0',sha256:'bad'};
 const manifest = entries => file('artifact_manifest.json',{entries});
 
+test('进阶规则按指定版本读取清单', async()=>{
+  for (const rule_id of ['R001','R057','R060'])
+    await assert.rejects(verifyTrace([manifest([])],null,{...prediction,rule_id}),/缺少指定版本或有重复/);
+  for (const [rule_id,rule_version] of [['R000','3.0'],['R061','3.0'],['R057','3.1']])
+    await assert.rejects(verifyTrace([manifest([])],null,{...prediction,rule_id,rule_version}),/无法核对此规则或版本/);
+});
+
 test('版本缺失、重复和其他构建的同版本均拒绝', async()=>{
   for (const entries of [[],[entry,entry],[{...entry,rule_version:'3.1'}]])
     await assert.rejects(verifyTrace([manifest(entries)],null,prediction),/缺少指定版本或有重复/);

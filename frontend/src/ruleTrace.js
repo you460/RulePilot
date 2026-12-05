@@ -18,7 +18,9 @@ const digest = obj => sha(utf8.encode(canonical(obj)));
 
 export async function verifyTrace(files, receipt, prediction) {
   const { rule_id: id, rule_version: version, artifact_version: artifact } = prediction;
-  if (id !== 'B001' || !['3.0','3.1'].includes(version)) fail('当前仅支持 B001 3.0 和 3.1 的构建格式');
+  const advanced = /^R(?:00[1-9]|0[1-5][0-9]|060)$/.test(id) && version === '3.0';
+  if (!advanced && !(id === 'B001' && ['3.0','3.1'].includes(version))) fail('无法核对此规则或版本的构建格式');
+  const receiptKey = advanced ? id + '/' + version : version;
   const paths = new Map();
   for (const file of files) {
     const parts = file.webkitRelativePath.split('/');
@@ -60,7 +62,7 @@ export async function verifyTrace(files, receipt, prediction) {
     try { r = JSON.parse(await receipt.text()); } catch { fail('外部收据无法解析'); }
     if (r?.status !== 'complete' || r.root_sha256 !== root ||
         !Array.isArray(r.artifact_versions) || !r.artifact_versions.some(pair =>
-          Array.isArray(pair) && pair[0] === version && pair[1] === artifact)) fail('外部收据与目录根摘要或版本不符');
+          Array.isArray(pair) && pair[0] === receiptKey && pair[1] === artifact)) fail('外部收据与目录根摘要或版本不符');
   }
   const {artifact_version, protocol_version, binding_format, config_sha256,
     runtime_sha256, source_record_sha256, ...descriptor} = executor;
@@ -68,7 +70,7 @@ export async function verifyTrace(files, receipt, prediction) {
     rule:record, official_sources:info.official_sources};
   if (binding_format !== 2 || artifact_version !== artifact || descriptor.rule_id !== id ||
       descriptor.rule_version !== version || record.rule_id !== id || record.version !== version ||
-      artifact !== 'cli1-b001-' + version + '-' + await digest(identity) ||
+      artifact !== 'cli1-' + id.toLowerCase() + '-' + version + '-' + await digest(identity) ||
       config_sha256 !== await digest(config) || runtime_sha256 !== await digest(runtime))
     fail('规则记录、执行器或重算的产物版本不符');
   if (typeof record.rule_text !== 'string' || !record.rule_text.trim() || sop.rule_id !== id ||
