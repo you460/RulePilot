@@ -1,8 +1,10 @@
 # RulePilot 规则覆盖台账
 
-## 当前截面 · 2026-12-05 · F09 主线集成
+## 当前截面 · 2026-12-05 · F10 主线集成
 
-**60 条进阶规则中，55 条已登记 3.0 执行器并有正式图片推理记录。F01 至 F09 各覆盖 6/6，F10 覆盖 1/6。** B001 两个版本另计，尚缺 5 条进阶规则。
+**60 条进阶规则均已登记并完成正式推理，F01 至 F10 各 6/6。** B001 两个版本另计。
+
+全部 60 条进阶规则及 B001 两版已同包构建。F10 专项 63/63，独立复测 14/14；公开审核 63/64，标注 3/3。[F10 整包验收](work-orders/F10-MAIN-INTEGRATION-08.md)
 
 F09 新增五条均经单建、加载和图片推理验证。57 条目整包专项 57/57，主控独立版式 13/13。R050 的 19 个专项和 8 个公开单元均保持原有业务输出。公开审核 63/64，标注 3/3。[F09 整包验收](work-orders/F09-MAIN-INTEGRATION-07.md)
 
@@ -86,11 +88,11 @@ PUBLIC-64 使用同一根摘要 `12f469c7a91f393fbd86b1d5b12f660490fe637ceb07ba1
 | R052 | F09 | [evaluate](../backend/app/rules/r052.py) | 3.0 | 单建 / 已加载 | 13/13 | 0/0 | [核验](../runtime/f09-main-accepted-07/verification.json) |
 | R053 | F09 | [evaluate](../backend/app/rules/r053.py) | 3.0 | 单建 / 已加载 | 11/11 | 0/0 | [核验](../runtime/f09-main-accepted-07/verification.json) |
 | R054 | F09 | [evaluate](../backend/app/rules/r054.py) | 3.0 | 单建 / 已加载 | 9/9 | 0/0 | [核验](../runtime/f09-main-accepted-07/verification.json) |
-| R055 | F10 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R056 | F10 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R057 | F10 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R058 | F10 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R059 | F10 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
+| R055 | F10 | [evaluate](../backend/app/rules/r055.py) | 3.0 | 单建 / 已加载 | 4/9 | 0/0 | [核验](../runtime/f10-main-integration-08/verification.json) |
+| R056 | F10 | [evaluate](../backend/app/rules/r056.py) | 3.0 | 单建 / 已加载 | 6/15 | 0/0 | [核验](../runtime/f10-main-integration-08/verification.json) |
+| R057 | F10 | [evaluate](../backend/app/rules/r057.py) | 3.0 | 单建 / 已加载 | 12/13 | 0/0 | [核验](../runtime/f10-main-integration-08/verification.json) |
+| R058 | F10 | [evaluate](../backend/app/rules/r058.py) | 3.0 | 单建 / 已加载 | 14/15 | 0/0 | [核验](../runtime/f10-main-integration-08/verification.json) |
+| R059 | F10 | [evaluate](../backend/app/rules/r059.py) | 3.0 | 单建 / 已加载 | 6/11 | 0/0 | [核验](../runtime/f10-main-integration-08/verification.json) |
 | R060 | F10 | [evaluate](../backend/app/rules/r060.py) | 3.0 | 单建 / 已加载 | 12/14 | 4/4 | [清单](../runtime/adv-r060-public-01/release/build/artifact_manifest.json) · [命令](../runtime/adv-r060-public-01/release/commands.jsonl) · [轨迹](../runtime/adv-r060-public-01/release/synthetic/out/predictions.jsonl.8c50f73afd714eca83df00f8617b8e17.trace.json) · [公开](../runtime/adv-r060-public-01/release/public/out/predictions.jsonl) |
 
 ### 七条单建产物的完整自造分支复跑
@@ -123,10 +125,10 @@ PUBLIC-64 使用同一根摘要 `12f469c7a91f393fbd86b1d5b12f660490fe637ceb07ba1
 | F07 参数与数值关系 | 6 | 6 | R041 | 4 |
 | F08 证明文件结构与时效 | 6 | 6 | R048 | 4 |
 | F09 跨材料关系核验 | 6 | 6 | R050 | 8 |
-| F10 适用条件与规则边界 | 6 | 1 | R060 | 4 |
-| 合计 | 60 | 55 | 10 个 ID | 44 |
+| F10 适用条件与规则边界 | 6 | 6 | R060 | 4 |
+| 合计 | 60 | 60 | 10 个 ID | 44 |
 
-F10 尚有 5 条待接入。F03 至 F09 各自新增的五条都没有对应公开开发单元，其专项运行记录来自自造材料。
+F03 至 F10 各自新增的五条都没有对应公开开发单元，其专项运行记录来自自造材料。
 
 ### 全登记构建与发布回归
 
