@@ -172,3 +172,7 @@ F03 历史图片联合复测从 152/173 提升至 172/173，20 项过度不确�
 后续复核：从提交 `b4fa389` 导出源码，在本机独立目录重建 62 条目，得到相同产物根。331 项业务输出逐项一致，公开审核联合正确 63/64，标注 3/3；新交付包 610 个受清单约束的文件全部校验通过。离线启动检查及 quality、evidence 两个插件实跑通过，B001 规则矩阵 166 项通过。目录 ACL 原断言在 Windows 本机临时目录、原生编码下复跑通过且无警告。历史路径红项中其余 5 项本轮未复验。[331 项核对](../runtime/release-main-15/full/verification.json) · [干净目录收据](../runtime/release-main-15/clean/evidence/verification.json) · [ACL 复验](../runtime/release-main-15/acl-native-locale.xml)
 
 工作台批量构建、重试、插件、导出以及 F02 和 R007 组合专项 60 项通过。R007 隔离候选冻结后，第二批 15 单中基线与候选均仅正确转人工 4 单，未增加确定案例的命中。主控保留原业务版本，保存独立题包、结果和图册。[60 项收据](../runtime/release-main-15/workbench.xml) · [盲测与收据归档](../runtime/release-main-15/RulePilot-盲测与收据.zip)
+
+## 2026-12-05 · VISION-PILOT-17
+
+完成经授权的 12 次 DeepSeek 视觉请求。首批 8 单与 2 单独立确认分别封存。裁决在本机，离线复算确认组两个结果，除本地耗时外所有字段一致。默认基线在确认组的批次失败保留原记录；R047 的首页限定已在试点适配器纠正。[评估](VISION_PILOT_17.md) · [回放入口](../evaluation/vision_pilot/README.md)
