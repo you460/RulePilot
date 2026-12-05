@@ -1,10 +1,12 @@
 # RulePilot 规则覆盖台账
 
-## 当前截面 · 2026-12-05 · F05 主线集成
+## 当前截面 · 2026-12-05 · F06 主线集成
 
-**60 条进阶规则中，35 条已登记 3.0 执行器并有正式图片推理记录。F01 至 F05 各覆盖 6/6，F06 至 F10 各覆盖 1/6。** B001 两个版本另计，尚缺 25 条进阶规则。
+**60 条进阶规则中，40 条已登记 3.0 执行器并有正式图片推理记录。F01 至 F06 各覆盖 6/6，F07 至 F10 各覆盖 1/6。** B001 两个版本另计，尚缺 20 条进阶规则。
 
-37 条目整包包含 B001 双版和 35 条进阶规则。F05 新增五条逐条单建、加载，整包专项 53/53，另有 9 个声明及缺图边界通过。原 R026 的 10 个专项输出与封存结果一致。公开审核 63/64，标注 3/3。[F05 整包验收](work-orders/F05-MAIN-INTEGRATION-03.md)
+F06 新增五条均完成单建、加载和整包推理。本组专项 49/49，主控独立版式 9/9。37 条目扩为 42 条目。R035 既有专项 12 项及公开审核和标注逐项对照，业务输出与先前一致。公开审核联合正确 63/64，公开标注 3/3。[F06 验收与交付演练](work-orders/F06-MAIN-INTEGRATION-04.md)
+
+上一轮 37 条目整包包含 B001 双版和 35 条进阶规则。F05 新增五条逐条单建、加载，整包专项 53/53，另有 9 个声明及缺图边界通过。原 R026 的 10 个专项输出与封存结果一致。公开审核 63/64，标注 3/3。[F05 整包验收](work-orders/F05-MAIN-INTEGRATION-03.md)
 
 F04 集成时 32 条目同包构建。F04 新增五条显式加载成功，39 项自造对照全部符合预期。公开审核 63/64、公开标注 3/3，与上一候选逐项比较，结论及证据相同。[F04 集成验收](work-orders/F04-MAIN-INTEGRATION-02.md)
 
@@ -54,12 +56,12 @@ PUBLIC-64 使用同一根摘要 `12f469c7a91f393fbd86b1d5b12f660490fe637ceb07ba1
 | R028 | F05 | [evaluate](../backend/app/rules/r028.py) | 3.0 | 单建 / 已加载 | 12/16 | 0/0 | [单建加载](../runtime/f05-main-integration-03/single/R028/load.stdout) · [整包核验](../runtime/f05-main-integration-03/verification.json) |
 | R029 | F05 | [evaluate](../backend/app/rules/r029.py) | 3.0 | 单建 / 已加载 | 9/9 | 0/0 | [单建加载](../runtime/f05-main-integration-03/single/R029/load.stdout) · [整包核验](../runtime/f05-main-integration-03/verification.json) |
 | R030 | F05 | [evaluate](../backend/app/rules/r030.py) | 3.0 | 单建 / 已加载 | 10/10 | 0/0 | [单建加载](../runtime/f05-main-integration-03/single/R030/load.stdout) · [整包核验](../runtime/f05-main-integration-03/verification.json) |
-| R031 | F06 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R032 | F06 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R033 | F06 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R034 | F06 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
+| R031 | F06 | [evaluate](../backend/app/rules/r031.py) | 3.0 | 单建 / 已加载 | 7/7 | 0/0 | [核验](../runtime/f06-main-integration-04/verification.json) |
+| R032 | F06 | [evaluate](../backend/app/rules/r032.py) | 3.0 | 单建 / 已加载 | 9/9 | 0/0 | [核验](../runtime/f06-main-integration-04/verification.json) |
+| R033 | F06 | [evaluate](../backend/app/rules/r033.py) | 3.0 | 单建 / 已加载 | 13/13 | 0/0 | [核验](../runtime/f06-main-integration-04/verification.json) |
+| R034 | F06 | [evaluate](../backend/app/rules/r034.py) | 3.0 | 单建 / 已加载 | 9/13 | 0/0 | [核验](../runtime/f06-main-integration-04/verification.json) |
 | R035 | F06 | [evaluate](../backend/app/rules/r035.py) | 3.0 | 单建 / 已加载 | 12/12 | 4/4 | [清单](../runtime/adv-r035-public-01/release/build/artifact_manifest.json) · [命令](../runtime/adv-r035-public-01/release/commands.jsonl) · [轨迹](../runtime/adv-r035-public-01/release/synthetic/out/predictions.jsonl.019e5f1351ca494b9b50e886aa2b93ab.trace.json) · [公开](../runtime/adv-r035-public-01/release/public/out/predictions.jsonl) |
-| R036 | F06 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
+| R036 | F06 | [evaluate](../backend/app/rules/r036.py) | 3.0 | 单建 / 已加载 | 7/7 | 0/0 | [核验](../runtime/f06-main-integration-04/verification.json) |
 | R037 | F07 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
 | R038 | F07 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
 | R039 | F07 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
@@ -111,14 +113,14 @@ PUBLIC-64 使用同一根摘要 `12f469c7a91f393fbd86b1d5b12f660490fe637ceb07ba1
 | F03 字段完整性与格式 | 6 | 6 | R014 | 4 |
 | F04 标签位置与载体 | 6 | 6 | R021 | 4 |
 | F05 图形与视觉关系 | 6 | 6 | R026 | 4 |
-| F06 警示与说明内容 | 6 | 1 | R035 | 4 |
+| F06 警示与说明内容 | 6 | 6 | R035 | 4 |
 | F07 参数与数值关系 | 6 | 1 | R041 | 4 |
 | F08 证明文件结构与时效 | 6 | 1 | R048 | 4 |
 | F09 跨材料关系核验 | 6 | 1 | R050 | 8 |
 | F10 适用条件与规则边界 | 6 | 1 | R060 | 4 |
-| 合计 | 60 | 35 | 10 个 ID | 44 |
+| 合计 | 60 | 40 | 10 个 ID | 44 |
 
-F06 至 F10 各有 5 条尚待接入，合计 25 条。F03、F04 和 F05 各自新增的五条都没有对应公开开发单元，其专项运行记录来自自造材料。
+F07 至 F10 各有 5 条尚待接入，合计 20 条。F03 至 F06 各自新增的五条都没有对应公开开发单元，其专项运行记录来自自造材料。
 
 ### 全登记构建与发布回归
 

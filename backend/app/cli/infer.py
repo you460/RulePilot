@@ -10,7 +10,7 @@ from app.protocol.io import dumps, loads, read_jsonl, write_jsonl
 from app.protocol.validation import validate_semantics
 from app.security.path_policy import PathPolicy, authorize_output, create_output
 from .official import official_root
-from .runtime import ARTIFACT_KEYS, F05_CONTRACTS, BuildError, MAX_BYTES, read_bytes, safe_path, sha
+from .runtime import ARTIFACT_KEYS, RULE_FACTS_CONTRACTS, BuildError, MAX_BYTES, read_bytes, safe_path, sha
 
 
 def tasks_from(data):
@@ -56,7 +56,7 @@ def execute_tasks(job, versions):
             continue
         started = perf_counter()
         try:
-            if task["rule_id"] in F05_CONTRACTS or task["rule_id"] in {"R019", "R020", "R013", "R015", "R016", "R017", "R018", "R005", "R007", "R008", "R010", "R014", "R021", "R026", "R035", "R041", "R048", "R009", "R011", "R012", "R001", "R004", "R002", "R006", "R003", "R050", "R060","R022","R023","R024"}:
+            if task["rule_id"] in RULE_FACTS_CONTRACTS or task["rule_id"] in {"R019", "R020", "R013", "R015", "R016", "R017", "R018", "R005", "R007", "R008", "R010", "R014", "R021", "R026", "R035", "R041", "R048", "R009", "R011", "R012", "R001", "R004", "R002", "R006", "R003", "R050", "R060","R022","R023","R024"}:
                 from .r007 import inspect_task
                 row = inspect_task(task, job, trace, versions[key])
             else:

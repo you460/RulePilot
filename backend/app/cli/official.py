@@ -2,7 +2,7 @@
 import json
 from types import ModuleType
 from pathlib import Path
-from .runtime import ROOT, F05_CONTRACTS, BuildError, read_bytes, sha
+from .runtime import ROOT, RULE_FACTS_CONTRACTS, BuildError, read_bytes, sha
 
 RULE_FILES = {"B001": "01_规则包/基础规则版本.jsonl", "R007": "01_规则包/进阶规则60条.jsonl"}
 RULE_FILES["R008"] = RULE_FILES["R007"]
@@ -30,7 +30,7 @@ RULE_FILES["R060"] = RULE_FILES["R007"]
 RULE_FILES["R022"] = RULE_FILES["R007"]
 RULE_FILES["R023"] = RULE_FILES["R007"]
 RULE_FILES["R024"] = RULE_FILES["R007"]
-for rule in F05_CONTRACTS:
+for rule in RULE_FACTS_CONTRACTS:
     RULE_FILES[rule] = RULE_FILES["R007"]
 PINS = {
     RULE_FILES["R007"]: "99c5fa34d548065a2b0740d25f7af27ec294ecf6768b0a4a786e0764a58b8f2a",

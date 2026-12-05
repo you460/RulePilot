@@ -54,20 +54,25 @@ ARTIFACT_KEYS["R020", "3.0"] = "R020/3.0"
 ARTIFACT_KEYS["R022", "3.0"] = "R022/3.0"
 ARTIFACT_KEYS["R023", "3.0"] = "R023/3.0"
 ARTIFACT_KEYS["R024", "3.0"] = "R024/3.0"
-F05_CONTRACTS = {
+RULE_FACTS_CONTRACTS = {
+    "R031": "list[WarningPage]",
+    "R032": "list[WarningPage]",
+    "R033": "list[StepPage]",
+    "R034": "list[StepPage]",
+    "R036": "list[WarningPage]",
     "R025": "list[ShapePage]",
     "R027": "list[ShapePage]",
     "R028": "list[MeasurePage]",
     "R029": "list[ShapePage]",
     "R030": "list[MeasurePage]",
 }
-for rule in F05_CONTRACTS:
+for rule in RULE_FACTS_CONTRACTS:
     ARTIFACT_KEYS[rule, "3.0"] = rule + "/3.0"
 RULE_PAIRS = {key: pair for pair, key in ARTIFACT_KEYS.items()}
 
 
 def executor_description(rule_id, version):
-    if (rule_id in F05_CONTRACTS or rule_id in {"R019","R020","R013","R015","R016","R017","R018","R005","R010","R014","R021","R026","R035","R041","R048","R009","R011","R012","R001","R004","R002","R006","R003","R050","R060","R022","R023","R024"}) and version == "3.0":
+    if (rule_id in RULE_FACTS_CONTRACTS or rule_id in {"R019","R020","R013","R015","R016","R017","R018","R005","R010","R014","R021","R026","R035","R041","R048","R009","R011","R012","R001","R004","R002","R006","R003","R050","R060","R022","R023","R024"}) and version == "3.0":
         return {"rule_id": rule_id, "rule_version": version, "executor_id": f"rulepilot.{rule_id.lower()}.{version}",
                 "entry_point": f"app.rules.{rule_id.lower()}:evaluate"}
     if rule_id in {"R007", "R008"} and version == "3.0":
@@ -112,6 +117,9 @@ PROJECT_FILES = (
     "backend/app/cli/r035.py", "backend/app/rules/r035.py",
     "backend/app/cli/r026.py", "backend/app/rules/r026.py",
     "backend/app/cli/r005.py", "backend/app/rules/r005.py",
+    "backend/app/cli/f06_steps.py", "backend/app/rules/f06_steps.py",
+    "backend/app/cli/f06_warn.py", "backend/app/rules/f06_warn.py",
+    "backend/app/rules/r031.py", "backend/app/rules/r032.py", "backend/app/rules/r033.py", "backend/app/rules/r034.py", "backend/app/rules/r036.py",
     "backend/app/cli/f05_shapes.py", "backend/app/rules/f05_shapes.py",
     "backend/app/cli/f05_measure.py", "backend/app/rules/f05_measure.py",
     "backend/app/rules/r025.py", "backend/app/rules/r027.py", "backend/app/rules/r028.py",
@@ -371,9 +379,19 @@ def probe(packet):
             for key, artifact_version in packet["artifacts"].items():
                 rule, version = RULE_PAIRS[key]
                 descriptor = executor_description(rule, version)
-                if rule in F05_CONTRACTS or rule in {"R019","R020","R013","R015","R016","R017","R018","R005","R010","R014","R021","R026","R035","R041","R048","R009","R011","R012","R001","R004","R002","R006","R003","R050","R060","R022","R023","R024"}:
+                if rule in RULE_FACTS_CONTRACTS or rule in {"R019","R020","R013","R015","R016","R017","R018","R005","R010","R014","R021","R026","R035","R041","R048","R009","R011","R012","R001","R004","R002","R006","R003","R050","R060","R022","R023","R024"}:
                     if rule == "R025":
                         from app.rules.r025 import readiness
+                    elif rule == "R031":
+                        from app.rules.r031 import readiness
+                    elif rule == "R032":
+                        from app.rules.r032 import readiness
+                    elif rule == "R033":
+                        from app.rules.r033 import readiness
+                    elif rule == "R034":
+                        from app.rules.r034 import readiness
+                    elif rule == "R036":
+                        from app.rules.r036 import readiness
                     elif rule == "R027":
                         from app.rules.r027 import readiness
                     elif rule == "R028":

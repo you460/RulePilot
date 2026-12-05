@@ -10,7 +10,7 @@ import stat
 
 from app.protocol.io import loads, read_jsonl
 from . import official
-from .runtime import (ARTIFACT_KEYS, F05_CONTRACTS, RULE_PAIRS, BuildError, DirectoryLocks, capture_runtime, read_bytes,
+from .runtime import (ARTIFACT_KEYS, RULE_FACTS_CONTRACTS, RULE_PAIRS, BuildError, DirectoryLocks, capture_runtime, read_bytes,
                       locked_file, safe_path, verify_runtime, executor_description)
 
 @dataclass(frozen=True)
@@ -115,7 +115,7 @@ def _plan(chosen, config, runtime, public, tool):
             "source_authority": "rules/record.json",
             "execution": descriptor["entry_point"]})
         files[prefix + "policy/policy.json"] = encode({
-            "profile": config["profile"], "facts_contract": F05_CONTRACTS[rule] if rule in F05_CONTRACTS else "B001Facts" if rule == "B001" else ("list[FacePage]" if rule in {"R019", "R020"} else "list[PackageFields]" if rule == "R010" else "list[IdField]" if rule=="R013" else "list[CountField]" if rule=="R015" else "list[AddressField]" if rule=="R016" else "list[DateLabel]" if rule=="R017" else "list[BilingualPage]" if rule=="R018" else "list[BatchField]" if rule == "R014" else "list[CarrierPage]" if rule == "R022" else "list[BadgePage]" if rule == "R024" else "list[LabelPage]" if rule in {"R021","R023"} else "list[IdentityPage]" if rule in {"R009","R011","R012"} else "list[Scene]" if rule in {"R001","R004"} else "list[View]" if rule in {"R002","R006"} else "list[CertificatePage]" if rule == "R003" else "list[Placement]" if rule == "R060" else "list[ComponentTable]" if rule == "R050" else "list[CertificateDates]" if rule == "R048" else "list[WeightPage]" if rule == "R041" else "list[LanguagePage]" if rule == "R035" else "list[Mark]" if rule == "R026" else "list[PackageView]" if rule == "R005" else "list[Observation]"),
+            "profile": config["profile"], "facts_contract": RULE_FACTS_CONTRACTS[rule] if rule in RULE_FACTS_CONTRACTS else "B001Facts" if rule == "B001" else ("list[FacePage]" if rule in {"R019", "R020"} else "list[PackageFields]" if rule == "R010" else "list[IdField]" if rule=="R013" else "list[CountField]" if rule=="R015" else "list[AddressField]" if rule=="R016" else "list[DateLabel]" if rule=="R017" else "list[BilingualPage]" if rule=="R018" else "list[BatchField]" if rule == "R014" else "list[CarrierPage]" if rule == "R022" else "list[BadgePage]" if rule == "R024" else "list[LabelPage]" if rule in {"R021","R023"} else "list[IdentityPage]" if rule in {"R009","R011","R012"} else "list[Scene]" if rule in {"R001","R004"} else "list[View]" if rule in {"R002","R006"} else "list[CertificatePage]" if rule == "R003" else "list[Placement]" if rule == "R060" else "list[ComponentTable]" if rule == "R050" else "list[CertificateDates]" if rule == "R048" else "list[WeightPage]" if rule == "R041" else "list[LanguagePage]" if rule == "R035" else "list[Mark]" if rule == "R026" else "list[PackageView]" if rule == "R005" else "list[Observation]"),
             "fact_input": "local Windows OCR zh-Hans-CN",
             "dependency_policy": "exact installed payload and verified source bytes",
             "failure_policy": "fail closed; no implicit fallback",
