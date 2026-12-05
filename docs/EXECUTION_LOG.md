@@ -168,3 +168,7 @@ F03 历史图片联合复测从 152/173 提升至 172/173，20 项过度不确�
 ## 2026-12-05 · RELEASE-MAIN-15
 
 全量迭代从 499 文件基线生成 500 文件候选，审核 60 行进阶台账及条目摘要，双版配置另行验证无变化候选的活动推理和回滚。对冻结版本运行独立十类整单，联合正确 1/30。两个来源的本机 HTTP 健康检查经独立端口通过；对原整库的 6 个路径红项保留现状，其中一个目录 ACL 断言仍需核实。主控的构建容量、迭代、版本选择专项 18 项通过。[完整产物](../runtime/release-fullroot-15/HANDOFF.md) · [任务单](work-orders/RELEASE-MAIN-15.md) · [整单分析](WHOLE_CASE_BLIND_15.md)
+
+后续复核：从提交 `b4fa389` 导出源码，在本机独立目录重建 62 条目，得到相同产物根。331 项业务输出逐项一致，公开审核联合正确 63/64，标注 3/3；新交付包 610 个受清单约束的文件全部校验通过。离线启动检查及 quality、evidence 两个插件实跑通过，B001 规则矩阵 166 项通过。目录 ACL 原断言在 Windows 本机临时目录、原生编码下复跑通过且无警告。历史路径红项中其余 5 项本轮未复验。[331 项核对](../runtime/release-main-15/full/verification.json) · [干净目录收据](../runtime/release-main-15/clean/evidence/verification.json) · [ACL 复验](../runtime/release-main-15/acl-native-locale.xml)
+
+工作台批量构建、重试、插件、导出以及 F02 和 R007 组合专项 60 项通过。R007 隔离候选冻结后，第二批 15 单中基线与候选均仅正确转人工 4 单，未增加确定案例的命中。主控保留原业务版本，保存独立题包、结果和图册。[60 项收据](../runtime/release-main-15/workbench.xml) · [盲测与收据归档](../runtime/release-main-15/RulePilot-盲测与收据.zip)
