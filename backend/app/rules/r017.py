@@ -9,7 +9,7 @@ QUOTE = "标签同时给出“启用日”和“截止日”时，两者须为�
 class Endpoint(StrictModel):
     field: str
     source: Source
-    state: Literal["read","absent","occluded","unknown"]
+    state: Literal["read","absent","occluded","unknown","invalid_separator"]
     raw: str | None = None
     basis: str
 
@@ -29,6 +29,8 @@ def evaluate(task, pages):
                 raise ValueError("endpoint outside source")
             states.append(f.state)
             evidence.append(dict(f.source.model_dump(exclude_none=True),fact=f.field+"："+f.basis+(("，图上读数 "+f.raw) if f.raw else ""),rule_quote=QUOTE))
+            if f.state=="invalid_separator":
+                decisions.append(("reject","date_format_invalid","两个数字组之间可定位过长横划，与 YYYY-MM-DD 的短横格式不符。"))
             if f.state=="read":
                 if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}",f.raw or ""):
                     decisions.append(("reject","date_format_invalid","可核对的日期字段不符合总则 YYYY-MM-DD 格式。"))

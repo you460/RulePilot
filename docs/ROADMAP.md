@@ -2,7 +2,7 @@
 
 ## 2026-12-05 · F10 完成后的方向
 
-优先复测 F03 的 21 项保守判断，随后以干净目录复现整包和工作台关键操作。[F10 整包验收](work-orders/F10-MAIN-INTEGRATION-08.md)
+F03 的 21 项保守判断已复测，20 项得到纠正。接下来验证干净目录交付和工作台关键操作。[F03 质量复验](work-orders/F03-MAIN-QUALITY-09.md)[F10 整包验收](work-orders/F10-MAIN-INTEGRATION-08.md)
 
 ## 历史计划 · F09 完成后的方向
 

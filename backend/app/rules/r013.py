@@ -11,6 +11,7 @@ class IdField(StrictModel):
     source: Source
     value: str | None
     basis: str
+    invalid_structure: bool = False
 
 
 def classify(value):
@@ -33,7 +34,10 @@ def evaluate(task, facts):
         item = dict(field.source.model_dump(exclude_none=True),fact=fact,rule_quote=QUOTE)
         if item not in evidence:
             evidence.append(item)
-        decisions.append(classify(field.value))
+        if field.invalid_structure:
+            decisions.append(("reject","id_format","原图已确认编号存在与规定格式不符的字符或内部空格。"))
+        else:
+            decisions.append(classify(field.value))
     label,code,reason = min(decisions or [classify(None)],key=lambda d: ("reject","ambiguous","pass").index(d[0]))
     return dict(label=label,applicability="applicable",reason_code=code,reason=reason,evidence=evidence)
 

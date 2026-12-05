@@ -5,6 +5,7 @@ import unicodedata
 from app.rules.r015 import CountField
 from .b001_extract import normalize, pixel_rows, recognize
 from .count_geometry import align_text, anchors, contains, expand, frames, ink_bbox, occlusion, tokens, union
+from .r050 import decode
 from .r014 import separator
 from .r041 import glyphs
 
@@ -47,6 +48,29 @@ def inspect_page(data, material, log):
     for o,k in [(page,1),(double,2)]:
         ws=sorted([v for v in tokens(o,k) if contains(expand(lane,1),v['box'])],key=lambda a:a['box'][0])
         if not ws or not contains(expand(union([v['box'] for v in ws]),4),ink):
+            # A short numeric token may disappear in either whole-page read.
+            # The only ink in this fully bounded lane must decode as bare digits.
+            crop=[max(lane[0],ink[0]-ch),lane[1],min(lane[2],ink[2]+ch),lane[3]]
+            local=recognize(data,material,crop)
+            local_text="".join(w["text"] for w in tokens(local,2))
+            glyph_log=[]
+            decoded=decode(rows,ink,[],glyph_log)
+            log.update(local_number=local_text,digit_templates=glyph_log)
+            region_reads=[local_text]
+            for bitmap,scale in ((page,1),(double,2)):
+                words=[v for v in tokens(bitmap,scale) if contains(expand(lane,1),v["box"])]
+                if words and contains(expand(union([v["box"] for v in words]),4),ink):
+                    region_reads.append("".join(v["text"] for v in sorted(words,key=lambda word:word["box"][0])))
+            if not decoded:
+                boxes=[b for b,_ in glyphs(rows,expand(ink,4))]
+                symbols=[decode(rows,b,[],glyph_log) for b in boxes]
+                if symbols and all(s and s.isascii() and s.isdigit() for s in symbols):
+                    body=max(bb[3]-bb[1] for bb in boxes)
+                    if all(b[0]-a[2]<=body*(.46 if "1" in symbols[i:i+2] else .30)
+                           for i,(a,b) in enumerate(zip(boxes,boxes[1:]))):
+                        decoded="".join(symbols)
+            if decoded and decoded.isascii() and decoded.isdigit() and decoded in region_reads:
+                return result("整个字段墨迹由独立模板与完整区域读数核实为纯数字，未见单位。",ink,decoded)
             return result('整页两尺度未完整读取值区',ink)
         if any(b['box'][0]-a['box'][2]>ch*.8 for a,b in zip(ws,ws[1:])):
             return result('同行有分离的读数，字段归属不明',ink)

@@ -290,15 +290,15 @@
     },
     "backend/app/cli/r013.py": {
       "role": "business_fingerprint",
-      "sha256": "9838b67a4cf5473c36c7f342b0238693fc76f456e82a04c7ca5eb5cce3bb4a71"
+      "sha256": "849109a81456eba08104496c6e613af5960ec98557cb647ca69ea569fc79d320"
     },
     "backend/app/rules/r013.py": {
       "role": "business_fingerprint",
-      "sha256": "630b3ca1b7d9f36e43aa51b85979b03f8a4b328075c3cb0140b0df9cc032271c"
+      "sha256": "70405b7640ec3546409e018e03ae7b815cfb69041d3f688dbe343393050514dd"
     },
     "backend/app/cli/r015.py": {
       "role": "business_fingerprint",
-      "sha256": "d1f09f31b8f1332c8ee2167959f39be5af9344b9cc91d741128fdab3217575a6"
+      "sha256": "4c71d709a7c6d758a9d82a6a98feb53cee18fc7cbb641508c2fc916efd31df19"
     },
     "backend/app/rules/r015.py": {
       "role": "business_fingerprint",
@@ -306,7 +306,7 @@
     },
     "backend/app/cli/r016.py": {
       "role": "business_fingerprint",
-      "sha256": "200207753fa77e6d211e6142ecaf839ee8110f5023509832ce129e7efc2172d1"
+      "sha256": "0cbcc5710cd7089445625c071aab9198c07e8b4cb0ddf2c2985cc7f67e5654d4"
     },
     "backend/app/rules/r016.py": {
       "role": "business_fingerprint",
@@ -314,15 +314,15 @@
     },
     "backend/app/cli/r017.py": {
       "role": "business_fingerprint",
-      "sha256": "04eb1403064c28238a901316f926e345493a98a27f91061d38e2a104c911a4d2"
+      "sha256": "0bcf137a02617a4e5a6768009a0a4a82613dbe83506dfc381e93fdcfd78677ae"
     },
     "backend/app/rules/r017.py": {
       "role": "business_fingerprint",
-      "sha256": "6709f01397b596703eaa46197c42bcea2e013f90b2b4a5a833a3a81c15bad491"
+      "sha256": "11f361fb1b67e752effd875a467f6fd7b6365e23f189eef019993505fb14a420"
     },
     "backend/app/cli/r018.py": {
       "role": "business_fingerprint",
-      "sha256": "f47f05671f7002dd915fc607b65a6a3e5ca6a36d069938233ae19517b94c51f9"
+      "sha256": "c6d6a2f3b05c8a08b3ea171a0736b5c76e0cea18a9fee8f6ffcee625b6e4b90a"
     },
     "backend/app/rules/r018.py": {
       "role": "business_fingerprint",

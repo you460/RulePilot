@@ -301,6 +301,177 @@ def field_table(rows, enlarged, cap):
         return None
     return label, package, peers
 
+def same_print(rows, first, second):
+    """Compare two already localized glyphs, including aspect and foreground shape."""
+    boxes=[ink_bbox(rows,b,155) for b in (first,second)]
+    if not all(boxes):
+        return False
+    masks=[]
+    ratios=[]
+    for l,t,r,b in boxes:
+        if min(r-l,b-t)<10:
+            return False
+        ratios.append((r-l)/(b-t))
+        masks.append({(x,y) for y in range(28) for x in range(28)
+                      if rows[t+int((y+.5)*(b-t)/28)][l+int((x+.5)*(r-l)/28)]<155})
+    return abs(ratios[0]/ratios[1]-1)<.12 and len(masks[0]&masks[1])>.78*len(masks[0]|masks[1])
+
+
+def confirmed_header(rows,native,enlarged,titles):
+    """Pair exact native header with its disputed glyph printed again in the label."""
+    heads=anchors(native,1,'包装正面')
+    if len(heads)!=1 or len(titles)!=1:
+        return []
+    head=heads[0]
+    original=tokens(native,1)
+    cells=[v for v in original if contains(head,v['box'])]
+    peers=[v for v in original if contains(expand(titles[0],4),v['box'])]
+    enlarged_cells=[v for v in tokens(enlarged,2) if contains(expand(head,3),v['box'])]
+    if [c['text'] for c in cells]!=list('包装正面') or len(enlarged_cells)!=4:
+        return []
+    changed=[i for i in range(4) if cells[i]['text']!=enlarged_cells[i]['text']]
+    if len(changed)!=1 or changed[0] not in (0,1):
+        return []
+    i=changed[0]
+    copies=[v for v in peers if v['text']==cells[i]['text']]
+    if len(copies)!=1 or not all(meet(a['box'],b['box']) for a,b in zip(cells,enlarged_cells)):
+        return []
+    return [head] if same_print(rows,cells[i]['box'],copies[0]['box']) else []
+
+
+def isolated_code(rows,code,lane,label):
+    """Require a uniform square module grid, bright quiet area and otherwise blank value lane."""
+    x,y,r,b=code
+    side=r-x
+    if side!=b-y or not contains(lane,code):
+        return False
+    for cells in range(21,178,4):
+        if side%cells or side//cells<2:
+            continue
+        n=side//cells
+        if not contains(label,expand(code,2*n)):
+            continue
+        if not all(all(max(line[i:i+n])<=128 for line in rows[j:j+n]) or
+                   all(min(line[i:i+n])>=240 for line in rows[j:j+n])
+                   for j in range(y,b,n) for i in range(x,r,n)):
+            continue
+        for left,top,right,bottom in (lane,expand(code,2*n)):
+            if any(min((line[left:x]+line[r:right]) if y<=j<b else line[left:right],default=255)<240
+                   for j,line in enumerate(rows[top:bottom],top)):
+                break
+        else:
+            return True
+    return False
+
+
+def printed_separator(rows,ink):
+    """Distinguish a two-dot colon from a baseline period before the slash run."""
+    from .r026 import components, bounds
+    l,t,r,b=ink
+    band=[row[l:r] for row in rows[t:b]]
+    height=b-t
+    parts=sorted(((bounds(spans),spans) for spans in components(band,re.compile(rb'[\x00-\x91]+'))),
+                 key=lambda item:item[0][0])
+    slashes=[]
+    for i,(bb,spans) in enumerate(parts):
+        x,y,right,bottom=bb
+        if bottom-y<.60*height or not .20<(right-x)/(bottom-y)<.85 or len(spans)!=bottom-y:
+            continue
+        centers=[(a+c)/2 for _,a,c in spans]
+        if not all(a>=b-.5 for a,b in zip(centers,centers[1:])) or centers[0]-centers[-1]<.19*height:
+            continue
+        if max(c-a for _,a,c in spans)>.29*height:
+            continue
+        slashes.append(i)
+    if not slashes:
+        return None
+    first=slashes[0]
+    count=1
+    while first+count in slashes:
+        count+=1
+    if first<2 or count<2:
+        return None
+    dots=sorted([parts[first-2][0],parts[first-1][0]],key=lambda bb:bb[1])
+    a,z=dots
+    def small_dot(bb):
+        return (.045*height<=bb[2]-bb[0]<=.25*height and .045*height<=bb[3]-bb[1]<=.25*height
+                and .55<(bb[2]-bb[0])/(bb[3]-bb[1])<1.8)
+    if not all(map(small_dot,dots)):
+        previous=parts[first-2][0]
+        point=parts[first-1][0]
+        if (small_dot(point) and previous[3]-previous[1]>.43*height
+                and abs(point[3]-previous[3])<.11*height
+                and 0<=point[0]-previous[2]<.30*height
+                and -.12*height<parts[first][0][0]-point[2]<.36*height
+                and all(min(row[point[0]:point[2]])>190 for row in band[previous[1]:point[1]-1])):
+            return dict(mark='.',mark_px=[point[0]+l,point[1]+t,point[2]+l,point[3]+t],slashes=count)
+        return None
+    if abs(a[0]+a[2]-z[0]-z[2])>.12*height or not .12*height<z[1]-a[3]<.65*height:
+        return None
+    if not -.12*height<parts[first][0][0]-z[2]<.36*height:
+        return None
+    return dict(mark=':',mark_px=[l+min(a[0],z[0]),t+a[1],l+max(a[2],z[2]),t+z[3]],slashes=count)
+
+
+def verified_line(data,material,rows,ink,native,enlarged):
+    """Re-read one ink line. Never bridge independent addresses or erase a printed space."""
+    x,y,r,b=ink
+    height=b-y
+    proof=printed_separator(rows,ink)
+    if not proof or height<12:
+        return None
+    pad=max(8,height//2)
+    region=[max(0,x-pad),max(0,y-pad),min(len(rows[0]),r+pad),min(len(rows),b+pad)]
+    crop=recognize(data,material,region)
+    local=tokens(crop,2)
+    for word in local:
+        l,t,right,bottom=word['box']
+        word['box']=[l+region[0],t+region[1],right+region[0],bottom+region[1]]
+    votes={}
+    for words in (native,enlarged,local):
+        words=sorted(words,key=lambda w:w['box'][0])
+        if not words or not contains(expand(union([v['box'] for v in words]),5),ink):
+            continue
+        literal=''.join(v['text'] for v in words)
+        mark=r'[:：•]' if proof['mark']==':' else r'\.'
+        match=re.fullmatch(r'([A-Za-z]+)'+mark+r'(/+)([A-Za-z0-9._~/?#=+%&-]*)',literal)
+        if not match or len(match[2])!=proof['slashes']:
+            continue
+        literal=match[1]+proof['mark']+match[2]+match[3]
+        votes.setdefault(literal,[]).append(words)
+    accepted=[(v,seqs) for v,seqs in votes.items() if len(seqs)>=2]
+    if len(accepted)!=1:
+        return None
+    literal,seqs=accepted[0]
+    occupied=bytes(any(line[col]<175 for line in rows[y:b]) for col in range(x,r))
+    gaps=[(x+m.start(),x+m.end()) for m in re.finditer(b'\x00+',occupied)]
+    gaps.sort(key=lambda gap:gap[1]-gap[0],reverse=True)
+    if gaps and gaps[0][1]-gaps[0][0]>.24*height:
+        left,right=gaps[0]
+        width=right-left
+        if not .29*height<=width<=.92*height or any(z-a>min(.23*height,width*.53) for a,z in gaps[1:]):
+            return None
+        splits=[]
+        for words in seqs:
+            offset=0
+            for prev,nxt in zip(words,words[1:]):
+                offset+=len(prev['text'])
+                if abs(prev['box'][2]-left)<=3 and abs(nxt['box'][0]-right)<=3:
+                    splits.append(offset)
+        if len(splits)<2 or len(set(splits))!=1 or not 0<splits[0]<literal.index(proof['mark']):
+            return None
+        pos=splits[0]
+        literal=literal[:pos]+' '+literal[pos:]
+        proof['printed_space_px']=[left,right]
+    # A positive address needs at least one intact OCR transcription. Several
+    # segmentations that only agree after joining are insufficient for a pass.
+    if re.match(r'https://[^/?#]',literal) and not any(len(words)==1 for words in seqs):
+        return None
+    return dict(literal=literal,geometry=proof,region=region,local=local)
+
+
+
+
 def inspect(data,material):
 
     o=recognize(data,material);rows=pixel_rows(o);h=len(rows);w=len(rows[0])
@@ -311,6 +482,10 @@ def inspect(data,material):
 
     caps=anchors(s,2,'支持地址');packages=anchors(s,2,'包装正面');titles=anchors(s,2,'包装标签')
 
+    if not packages:
+        packages=confirmed_header(rows,o,s,titles)
+        if packages:
+            log["repeated_header_glyph"]=packages
     log.update(caption_candidates=caps,package_marks=packages,label_marks=titles)
 
     if len(caps)!=1:return unknown('支持地址栏名不唯一或不可读')
@@ -342,7 +517,9 @@ def inspect(data,material):
 
     syms=qr_region(rows,label);log['qr_geometry']=syms
 
-    if any(meet(q,lane) for q in syms):return unknown('码形与取值带相交')
+    overlapping=[q for q in syms if meet(q,lane)]
+    code_only=len(overlapping)==1 and isolated_code(rows,overlapping[0],lane,label)
+    if overlapping and not code_only:return unknown('码形与取值带相交，未能确认独立纯码区域')
 
     def lane_read(ocr,scale):
 
@@ -399,6 +576,13 @@ def inspect(data,material):
 
     if residual:return unknown('标签内另有未归属印迹，不能确认字段范围')
 
+    if code_only:
+        code=overlapping[0]
+        if any(not (code[0] <= (v['box'][0]+v['box'][2])/2 < code[2]
+                    and code[1] <= (v['box'][1]+v['box'][3])/2 < code[3]) for v in a+b):
+            return unknown('二维码外存在未确认读数')
+        log.update(state='blank',basis=['三处定位图案与方格布局可见；完整栏内除二维码外底色连续明亮。'])
+        return log
     if ink is None:
 
         # Require uniformly bright paper throughout the lane, not just no OCR words.
@@ -417,6 +601,13 @@ def inspect(data,material):
 
         log.update(state='occluded',occlusion=patch,basis=['取值带存在有界不透明斜纹，底层文字不可确认']);return log
 
+    def reread(why):
+        checked=verified_line(data,material,rows,ink,a,b)
+        if not checked:
+            return unknown(why)
+        log.update(state='text',text=checked['literal'],text_bbox=ink,local_confirmation=checked,
+                   basis=['完整地址行经原尺度、放大或局部复读；核对前缀分隔标点、斜线数和内部字距。'])
+        return log
     split = corroborate_split(rows, a, b, ink, s)
     if split:
         log["confirmed_split"] = split
@@ -425,14 +616,14 @@ def inspect(data,material):
         other = union([piece["box"] for piece in b])
     else:
         if len(a)!=1 or len(b)!=1:
-            return unknown('取值带无唯一的双读单段；存在分词、缺读或同排多段')
+            return reread('取值带无唯一的双读单段；存在分词、缺读或同排多段')
         literal=a[0]['text'];box=a[0]['box'];other=b[0]['box']
         if not literal or literal!=b[0]['text'] or any(c.isspace() for c in literal):
-            return unknown('两次原文字面不一致，或一个词框内仍有分段')
+            return reread('两次原文字面不一致，或一个词框内仍有分段')
 
     if not contains(expand(box,4),ink) or not contains(expand(other,4),ink):
 
-        return unknown('同排墨迹未被两次单段词框完整覆盖')
+        return reread('同排墨迹未被两次单段词框完整覆盖')
 
     x,y,r,bot=ink
 
@@ -444,7 +635,7 @@ def inspect(data,material):
 
     if gap>max(3,(bot-y)*.45):
 
-        return unknown('词框内有过宽空隙，无法归作单个连续值')
+        return reread('词框内有过宽空隙，无法归作单个连续值')
 
     log.update(state='text',text=literal,text_bbox=box,
 

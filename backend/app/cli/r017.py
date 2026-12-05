@@ -28,6 +28,14 @@ def read_value(rows, lane, reads, log):
         # Do not concatenate separated digit tokens. Keep the full OCR words in the trace.
         numeric=[num for w in words for num in re.findall(r"[0-9]+",w["text"])]
         groups.append(numeric)
+    reconciled=groups[0]!=groups[1] or len(groups[0])!=3
+    if reconciled:
+        # One scale may segment a month into two OCR tokens. Reconcile only
+        # when both separator positions agree, then check every source glyph.
+        parsed=[re.fullmatch(r"([0-9]+)[一./—–-]([0-9]+)[一./—–-]([0-9]+)",
+                             "".join(w["text"] for w in words)) for words in reads]
+        if all(parsed) and parsed[0].groups()==parsed[1].groups():
+            groups=[list(m.groups()) for m in parsed]
     if groups[0]!=groups[1] or len(groups[0])!=3:
         return unknown()
     x,y,r,b=ink
@@ -44,6 +52,18 @@ def read_value(rows, lane, reads, log):
     gaps=[l-h for (_,h),(l,_) in zip(spans,spans[1:])]
     signs=[separator(strip,spans[i],min(ys),height) for i in sep_ids]
     log.update(digit_groups=groups[0],glyph_spans=[[x+l,x+h] for l,h in spans],separator_shapes=signs,ink_height=height,gaps=gaps)
+    # A split OCR token cannot establish whether a broad physical gap was whitespace.
+    if reconciled and max(gaps)>.40*height:
+        return unknown()
+    if max(gaps)<=max(median(gaps)*2+2,height*.35) and signs==[None,None]:
+        def long_bar(i):
+            left,right=spans[i]
+            levels=[j for j,row in enumerate(strip) if min(row[left:right])<145]
+            return (right-left>=1.05*height and 1<=len(levels)<=.25*height and
+                    .28<=(median(levels)-min(ys))/height<=.72 and
+                    all(sum(v<145 for v in strip[j][left:right])>=.88*(right-left) for j in levels))
+        if all(long_bar(i) for i in sep_ids):
+            return "invalid_separator",None,ink,"双读数字组之间两根连续长横划的宽度均超过数字高度，与半角短横字形不符"
     if not all(signs) or max(gaps)>max(median(gaps)*2+2,height*.35):
         return unknown()
     return "read",a+signs[0]+c+signs[1]+e,ink,"两尺度年份、月份、日数字组相符；原图逐字形核对两个分隔符和字距"
