@@ -1,4 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
+import ResultCompare from './components/ResultCompare.jsx';
+import PluginBatches from './components/PluginBatches.jsx';
+import SingleBuild from './components/SingleBuild.jsx';
+import RuleImport from './components/RuleImport.jsx';
+import EvidenceBrowser from './components/EvidenceBrowser.jsx';
 import ServiceStatus from './components/ServiceStatus.jsx';
 import AuditList from './components/AuditList.jsx';
 import AuditWorkspace from './components/AuditWorkspace.jsx';
@@ -16,7 +21,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', change);
   }, []);
   useEffect(() => { titleRef.current?.focus(); }, [route.page, route.id]);
-  const titles = { home: '人工事实审核工作台', new: '新建审核任务',
+  const titles = { compare:'结果对比', plugins:'评估插件', build: '单条规则构建', rules: '进阶规则库', evidence: '正式预测证据', home: '人工事实审核工作台', new: '新建审核任务',
     audit: '审核任务详情', run: '运行结果', 'not-found': '页面地址无效' };
   function openRun(event) {
     event.preventDefault();
@@ -27,37 +32,47 @@ export default function App() {
     <a className="skip-link" href="#content" onClick={event => { event.preventDefault(); titleRef.current?.focus(); }}>跳到主要内容</a>
     <header className="topbar">
       <a className="brand" href="#/audits"><span className="brand-mark">RP</span>RulePilot</a>
-      <span className="mode">人工事实输入 · MANUAL</span>
+      <span className="mode">{['compare','plugins'].includes(route.page) ? '本机评估' : route.page === 'build' ? '本机 CLI 构建' : route.page === 'evidence' ? '正式 infer 输出' : route.page === 'rules' ? '本地规则原文' : '人工事实输入 · MANUAL'}</span>
     </header>
-    <ServiceStatus/>
+    {route.page !== 'rules' && <ServiceStatus/>}
     <div className="workbench">
       <aside className="sidebar">
         <nav aria-label="审核工作台导航">
           <a href="#/audits" aria-current={route.page === 'home' ? 'page' : undefined}>审核任务首页</a>
           <a href="#/audits/new" aria-current={route.page === 'new' ? 'page' : undefined}>新建任务页面</a>
+          <a href="#/evidence" aria-current={route.page === 'evidence' ? 'page' : undefined}>正式预测证据</a>
+          <a href="#/build" aria-current={route.page === 'build' ? 'page' : undefined}>单条规则构建</a>
+          <a href="#/compare" aria-current={route.page === 'compare' ? 'page' : undefined}>结果对比</a>
+          <a href="#/plugins" aria-current={route.page === 'plugins' ? 'page' : undefined}>评估插件</a>
+          <a href="#/rules" aria-current={route.page === 'rules' ? 'page' : undefined}>进阶规则库</a>
         </nav>
         <form onSubmit={openRun} className="run-lookup">
           <label htmlFor="run-id">已知运行 ID</label>
           <input id="run-id" value={runId} onChange={event => setRunId(event.target.value)}
             maxLength={256} required aria-describedby="run-help run-error"/>
-          <small id="run-help">仅打开结果页面；本阶段不请求运行数据。</small>
+          <small id="run-help">输入运行 ID 可查看已保存的结果。</small>
           <button type="submit">打开运行结果页</button>
           <p id="run-error" role="alert">{error}</p>
         </form>
-        <p className="muted">当前没有图片识别、上传或预览功能。</p>
+        
       </aside>
       <main id="content" className="content">
         <div className="page-heading"><p className="eyebrow">RULEPILOT / 审核工作台 V1</p>
           <h1 ref={titleRef} tabIndex={-1}>{titles[route.page]}</h1>
-          <p className="muted">人工提供事实，规则执行判断，来源引用保留。</p>
+          {!['compare','plugins','build','evidence','rules'].includes(route.page) && <p className="muted">人工提供事实，规则执行判断，来源引用保留。</p>}
         </div>
-        {route.page === 'home' && <><AuditList/><AuditResult/></>}
+        {route.page === 'compare' && <ResultCompare/>}
+        {route.page === 'plugins' && <PluginBatches batchId={route.id}/>}
+        {route.page === 'build' && <SingleBuild/>}
+        {route.page === 'rules' && <RuleImport/>}
+        {route.page === 'evidence' && <EvidenceBrowser/>}
+        {route.page === 'home' && <AuditList/>}
         {route.page === 'new' && <AuditWorkspace/>}
         {route.page === 'audit' && <AuditWorkspace auditId={route.id}/>}
         {route.page === 'run' && <AuditResult runId={route.id}/>}
         {route.page === 'not-found' && <section className="panel"><p>无法识别该页面地址，没有发起业务请求。</p><a href="#/audits">返回任务首页</a></section>}
       </main>
     </div>
-    <footer>人工事实任务创建已开放 / 本阶段不执行审核、不加载审核结果</footer>
+    <footer>RulePilot · {['compare','plugins'].includes(route.page) ? '本机评估' : route.page === 'build' ? '本机 CLI 构建' : route.page === 'rules' ? '本地规则库' : route.page === 'evidence' ? '正式预测证据' : '本机人工审核'}</footer>
   </div>;
 }

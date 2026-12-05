@@ -1,46 +1,48 @@
 # RulePilot
 
-面向 SHEIN AI 创新挑战赛 O2 的商品合规审核系统。当前仅实现开发工作台与健康接口，尚未接入模型或实现商品审核。
+RulePilot 为 SHEIN AI 创新挑战赛 O2 审核商品材料。系统从材料中提取带页码和区域的事实，用指定版本的规则生成审核结论，并提供标注、评估和人工复核工作台。
 
-## 技术栈与环境
+## 两人协作从这里开始
 
-Windows 11 / PowerShell；Python 3.12.14 + FastAPI + Uvicorn；React + Vite（JavaScript）；Node.js 24.22.3、npm 11.19.1。
+- [核心架构方案 V1.2](docs/RulePilot_O2协议适配与架构设计方案.md) 说明系统要交付什么，以及审核、证据和规则版本如何关联。
+- [项目状态](docs/PROJECT_STATE.md) 汇总当前实现、验证范围和阻塞项。[规则覆盖台账](docs/RULE_COVERAGE.md) 按规则列出依据。
+- [会话执行约束](AGENTS.md) 说明怎样接手任务。[执行日志](docs/EXECUTION_LOG.md) 保留每次验证的范围。历史日志中的 `runtime/` 链接指向执行者本机留存的产物。
 
-项目根目录：`C:\Users\lenovo\Desktop\RulePilot`。后端所有 Python 命令使用项目 `.venv`。
+## 本机环境
 
-## 安装依赖
-
-在项目根目录执行：
-```powershell
-& .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
-Set-Location frontend
-& 'C:\Program Files\nodejs\npm.cmd' ci
-```
-
-## 启动后端（独立 PowerShell）
+已使用 Windows 11、Python 3.12.14、Node.js 24、PowerShell 7 和 Windows PowerShell。图片识读依赖 Windows 简体中文 OCR（zh-Hans-CN）。从项目根目录执行以下命令可建立 Python 环境并安装锁定依赖。npm.cmd 需要在 PATH 中。
 
 ```powershell
-Set-Location C:\Users\lenovo\Desktop\RulePilot\backend
-& ..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+py -3.12 -m venv .venv
+& ./.venv/Scripts/python.exe -m pip install -r backend/requirements.lock.txt
+npm.cmd --prefix frontend ci
 ```
 
-## 启动前端（另一 PowerShell）
+## 第一次离线验证
+
+自行取得官方 O2 资料包，下面假设它和仓库位于同一父目录。[启动检查](scripts/offline-bootstrap/check.py) 按[文件清单](scripts/offline-bootstrap/inventory.json) 验证源码和官方协议文件，只在新建的本地运行目录配置官方路径。它使用自造图片和自造评估真值，依次验证 B001 3.0 的构建、推理、标注和 quality 插件。控制台会打印证据目录。
 
 ```powershell
-Set-Location C:\Users\lenovo\Desktop\RulePilot\frontend
-& 'C:\Program Files\nodejs\npm.cmd' run dev
+$official = (Resolve-Path '../O2_AI商品审核官_资料包').Path
+& ./.venv/Scripts/python.exe -B -X utf8 ./scripts/offline-bootstrap/check.py --official $official
+if ($LASTEXITCODE -ne 0) { throw '离线检查失败，请查看控制台诊断。' }
 ```
 
-访问前端：http://localhost:5173 。健康接口：http://127.0.0.1:8000/api/health 。API 文档：http://127.0.0.1:8000/docs 。前端直接请求 8000 端口；后端 CORS 允许 localhost:5173 和 127.0.0.1:5173。
+直接从源码启动的协议模块使用 [A1 官方文件清单](docs/a1-official-files.json) 中的本机路径。上述启动检查支持为部署副本指定资料位置。整包构建限制及尚待批准的设计见项目状态。
 
-## 验证
+## 启动工作台
 
-后端运行后，在根目录执行 `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`。在 frontend 目录执行 `npm run build` 检查生产构建。停止服务使用对应终端的 Ctrl+C。
+从仓库根目录打开两个 PowerShell 窗口。第一个窗口启动后端。
 
-官方资料位置见 docs/official-materials.md；不复制到源码目录，不修改原始资料。未配置模型 API 或密钥。
+```powershell
+Set-Location backend
+& ../.venv/Scripts/python.exe -m uvicorn app.main:app --reload --port 8000
+```
 
-## 架构基线
+第二个窗口启动前端。
 
-正式架构基线：**V1.2**，负责人已审查通过。
-文档位置：[RulePilot_O2协议适配与架构设计方案](docs/RulePilot_O2协议适配与架构设计方案.md)。
-状态：**架构审查通过，阶段 A 待单独授权**。下一阶段范围见基线文档第 9.1 节；当前不自动启动实施。
+```powershell
+npm.cmd --prefix frontend run dev
+```
+
+打开 [工作台](http://localhost:5173)。后端提供[健康检查](http://127.0.0.1:8000/api/health)和 [API 文档](http://127.0.0.1:8000/docs)。可从仓库根目录执行 `npm.cmd --prefix frontend run build` 检查前端构建。

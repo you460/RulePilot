@@ -1,13 +1,18 @@
-import React from 'react';
+import React, { useCallback } from 'react';
+import { api } from '../api.js';
+import { routeFor } from '../navigation.js';
+import LoadPanel from './LoadPanel.jsx';
 
 export default function AuditResult({ runId }) {
-  return <section className="panel" aria-labelledby="result-title">
-    <div className="panel-heading"><h2 id="result-title">审核结果</h2><span className="tag">未加载结果</span></div>
-    {runId && <p>运行 ID：<code>{runId}</code></p>}
-    <p className="empty">{runId ? '运行结果页面已定位；本阶段尚未请求或展示该运行数据。' : '当前没有已加载的运行结果。'}</p>
-    <p className="muted">未加载不等于未审核，也不代表通过、拒绝或执行失败。</p>
-    <div className="result-slots" aria-label="后续结果展示区域">
-      <span>执行状态与结论</span><span>规则理由与 Finding</span><span>人工事实与来源引用</span>
-    </div>
-  </section>;
+  const load = useCallback(signal => api.getRun(runId, { signal }), [runId]);
+  return <LoadPanel key={runId} title={'审核结果 · ' + runId} load={load}>{run => {
+    const p = run.prediction;
+    return <><p><strong>{run.label ?? '无结论'}</strong> · {run.execution_status} · {p.rule_id} {p.rule_version}</p>
+      <p>{p.reason_code}　{p.reason}</p>
+      <p>事实来源：人工录入<br/>版本来源：{run.artifact_origin}（内部开发版本）<br/><code>{run.artifact_version}</code></p>
+      <h3>材料证据</h3>{p.evidence?.length ? <ul>{p.evidence.map((e, i) =>
+        <li key={i}><strong>{e.material_id} · 第 {e.page_index} 页</strong> {e.fact}
+          {e.bbox && <code> [{e.bbox.join(', ')}]</code>}</li>)}</ul> : <p>此次运行没有材料引用。</p>}
+      <a href={routeFor('audit', run.audit_id)}>返回任务详情</a></>;
+  }}</LoadPanel>;
 }

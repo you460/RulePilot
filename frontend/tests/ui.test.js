@@ -32,7 +32,7 @@ test('all source JS and JSX parse without writing generated code', () => {
   }
 });
 for (const [hash, title, detail] of [
-  ['#/audits', '人工事实审核工作台', '没有加载历史任务数据'],
+  ['#/audits', '人工事实审核工作台', '正在加载'],
   ['#/audits/new', '新建审核任务', '尚未创建服务端任务'],
   ['#/audits/a1', '审核任务详情', 'a1'],
   ['#/runs/r1', '运行结果', 'r1'],

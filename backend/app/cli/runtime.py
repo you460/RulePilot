@@ -22,7 +22,38 @@ EXECUTORS = {("B001", "3.0"): 100, ("B001", "3.1"): 80}
 VERSIONS = {version: mm for (_, version), mm in EXECUTORS.items()}
 
 
+# B001's serialized receipt keys predate multi-rule builds.
+ARTIFACT_KEYS = {pair: pair[1] for pair in EXECUTORS}
+ARTIFACT_KEYS["R007", "3.0"] = "R007/3.0"
+ARTIFACT_KEYS["R008", "3.0"] = "R008/3.0"
+ARTIFACT_KEYS["R010", "3.0"] = "R010/3.0"
+ARTIFACT_KEYS["R014", "3.0"] = "R014/3.0"
+ARTIFACT_KEYS["R021", "3.0"] = "R021/3.0"
+ARTIFACT_KEYS["R005", "3.0"] = "R005/3.0"
+ARTIFACT_KEYS["R026", "3.0"] = "R026/3.0"
+ARTIFACT_KEYS["R035", "3.0"] = "R035/3.0"
+ARTIFACT_KEYS["R041", "3.0"] = "R041/3.0"
+ARTIFACT_KEYS["R048", "3.0"] = "R048/3.0"
+ARTIFACT_KEYS["R050", "3.0"] = "R050/3.0"
+ARTIFACT_KEYS["R009", "3.0"] = "R009/3.0"
+ARTIFACT_KEYS["R011", "3.0"] = "R011/3.0"
+ARTIFACT_KEYS["R012", "3.0"] = "R012/3.0"
+ARTIFACT_KEYS["R001", "3.0"] = "R001/3.0"
+ARTIFACT_KEYS["R004", "3.0"] = "R004/3.0"
+ARTIFACT_KEYS["R002", "3.0"] = "R002/3.0"
+ARTIFACT_KEYS["R006", "3.0"] = "R006/3.0"
+ARTIFACT_KEYS["R003", "3.0"] = "R003/3.0"
+ARTIFACT_KEYS["R060", "3.0"] = "R060/3.0"
+RULE_PAIRS = {key: pair for pair, key in ARTIFACT_KEYS.items()}
+
+
 def executor_description(rule_id, version):
+    if rule_id in {"R005","R010","R014","R021","R026","R035","R041","R048","R009","R011","R012","R001","R004","R002","R006","R003","R050","R060"} and version == "3.0":
+        return {"rule_id": rule_id, "rule_version": version, "executor_id": f"rulepilot.{rule_id.lower()}.{version}",
+                "entry_point": f"app.rules.{rule_id.lower()}:evaluate"}
+    if rule_id in {"R007", "R008"} and version == "3.0":
+        return {"rule_id": rule_id, "rule_version": version, "executor_id": f"rulepilot.{rule_id.lower()}.{version}",
+                "entry_point": "app.rules.advanced_f02:evaluate"}
     if (rule_id, version) not in EXECUTORS:
         raise BuildError("unsupported_rule_or_version")
     return {"rule_id": rule_id, "rule_version": version, "threshold_mm": EXECUTORS[rule_id, version],
@@ -39,6 +70,27 @@ PROJECT_FILES = (
     "backend/app/protocol/official.py", "backend/app/protocol/validation.py",
     "docs/a1-official-files.json", "backend/requirements.txt", "backend/requirements.lock.txt",
     "backend/app/cli/__init__.py", "backend/app/cli/__main__.py",
+    "backend/app/cli/infer.py", "backend/app/cli/b001_extract.py", "backend/app/cli/windows_ocr.ps1",
+    "backend/app/cli/f02_identity.py", "backend/app/rules/f02_identity.py",
+    "backend/app/rules/r009.py", "backend/app/rules/r011.py", "backend/app/rules/r012.py",
+    "backend/app/cli/f01_boundary.py", "backend/app/rules/f01_boundary.py",
+    "backend/app/rules/r001.py", "backend/app/rules/r004.py",
+    "backend/app/cli/f01_views.py", "backend/app/rules/f01_views.py",
+    "backend/app/rules/r002.py", "backend/app/rules/r006.py",
+    "backend/app/cli/certificate_pages.py", "backend/app/cli/r003.py", "backend/app/rules/r003.py",
+    "backend/app/cli/r060.py", "backend/app/rules/r060.py",
+    "backend/app/cli/r050.py", "backend/app/rules/r050.py", "backend/app/cli/r050_glyphs.ps1",
+    "backend/app/cli/r048.py", "backend/app/rules/r048.py",
+    "backend/app/cli/r041.py", "backend/app/rules/r041.py",
+    "backend/app/cli/r035.py", "backend/app/rules/r035.py",
+    "backend/app/cli/r026.py", "backend/app/rules/r026.py",
+    "backend/app/cli/r005.py", "backend/app/rules/r005.py",
+    "backend/app/cli/r021.py", "backend/app/rules/r021.py",
+    "backend/app/cli/r014.py", "backend/app/rules/r014.py",
+    "backend/app/cli/r010.py", "backend/app/rules/r010.py",
+    "backend/app/cli/r008.py", "backend/app/cli/r007.py", "backend/app/rules/advanced_f02.py",
+    "backend/app/cli/annotate.py", "backend/app/cli/annotation_lines.py",
+    "backend/app/security/__init__.py", "backend/app/security/path_policy.py",
     "backend/app/cli/runtime.py", "backend/app/cli/official.py", "backend/app/cli/build.py",
 )
 MAX_BYTES = 64 * 1024 * 1024
@@ -283,10 +335,54 @@ def probe(packet):
             if b001.THRESHOLDS != VERSIONS or "app.rules.b001" not in finder.loaded:
                 raise BuildError("executor_binding_mismatch")
             verified = []
-            for version, artifact_version in packet["artifacts"].items():
-                if version not in VERSIONS:
-                    raise BuildError("unsupported_version")
-                descriptor = executor_description("B001", version)
+            for key, artifact_version in packet["artifacts"].items():
+                rule, version = RULE_PAIRS[key]
+                descriptor = executor_description(rule, version)
+                if rule in {"R005","R010","R014","R021","R026","R035","R041","R048","R009","R011","R012","R001","R004","R002","R006","R003","R050","R060"}:
+                    if rule == "R009":
+                        from app.rules.r009 import readiness
+                    elif rule == "R011":
+                        from app.rules.r011 import readiness
+                    elif rule == "R012":
+                        from app.rules.r012 import readiness
+                    elif rule == "R001":
+                        from app.rules.r001 import readiness
+                    elif rule == "R004":
+                        from app.rules.r004 import readiness
+                    elif rule == "R002":
+                        from app.rules.r002 import readiness
+                    elif rule == "R006":
+                        from app.rules.r006 import readiness
+                    elif rule == "R003":
+                        from app.rules.r003 import readiness
+                    elif rule == "R060":
+                        from app.rules.r060 import readiness
+                    elif rule == "R050":
+                        from app.rules.r050 import readiness
+                    elif rule == "R048":
+                        from app.rules.r048 import readiness
+                    elif rule == "R041":
+                        from app.rules.r041 import readiness
+                    elif rule == "R035":
+                        from app.rules.r035 import readiness
+                    elif rule == "R026":
+                        from app.rules.r026 import readiness
+                    elif rule == "R005":
+                        from app.rules.r005 import readiness
+                    elif rule == "R021":
+                        from app.rules.r021 import readiness
+                    elif rule == "R014":
+                        from app.rules.r014 import readiness
+                    else:
+                        from app.rules.r010 import readiness
+                    readiness()
+                    verified.append({**descriptor, "artifact_version": artifact_version})
+                    continue
+                if rule in {"R007", "R008"}:
+                    from app.cli.r007 import readiness
+                    readiness(artifact_version, rule)
+                    verified.append({**descriptor, "artifact_version": artifact_version})
+                    continue
                 threshold = descriptor["threshold_mm"]
                 for size, label in ((threshold - 1, "pass"), (threshold, "reject")):
                     task, facts = threshold_sample(version, size)
@@ -302,15 +398,19 @@ def probe(packet):
                         raise BuildError("executor_threshold_mismatch", version)
                 verified.append({**descriptor, "artifact_version": artifact_version,
                                  "boundary_sizes_mm": [threshold - 1, threshold]})
+            executed = {}
+            if "job" in packet:
+                from app.cli.infer import execute_tasks
+                executed["records"] = execute_tasks(packet["job"], packet["artifacts"])
             after_paths, after_versions = runtime_files()
             if set(after_paths) != set(actual["files"]) or after_versions != actual["dependencies"]:
                 raise BuildError("runtime_collection_changed_during_probe")
             return {"verified": verified, "loaded_modules": finder.loaded,
-                    "mode": "fresh-process-verified-source-bytes", "probe_only": True}
+                    "mode": "fresh-process-verified-source-bytes", "probe_only": "job" not in packet, **executed}
         finally:
             sys.meta_path.remove(finder)
 
-def verify_runtime(runtime, artifacts):
+def verify_runtime(runtime, artifacts, *, job=None):
     data = read_bytes(Path(__file__))
     key = "project/backend/app/cli/runtime.py"
     if sha(data) != runtime["files"].get(key):
@@ -318,6 +418,8 @@ def verify_runtime(runtime, artifacts):
     packet = {"runtime": runtime, "artifacts": artifacts,
               "bootstrap": base64.b64encode(data).decode("ascii"), "bootstrap_sha256": sha(data),
               "filename": str(Path(__file__).resolve())}
+    if job is not None:
+        packet["job"] = job
     bootstrap = (
         "import sys,json,base64,hashlib,types;"
         "p=json.loads(sys.stdin.buffer.read(8388609));"
@@ -325,12 +427,12 @@ def verify_runtime(runtime, artifacts):
         "assert hashlib.sha256(b).hexdigest()==p['bootstrap_sha256'];"
         "m=types.ModuleType('cli1_verified_runtime');m.__file__=p['filename'];"
         "sys.modules[m.__name__]=m;exec(compile(b,m.__file__,'exec'),m.__dict__);"
-        "print(json.dumps(m.probe(p),ensure_ascii=False))"
+        "print(json.dumps(m.probe(p),ensure_ascii=True))"
     )
     try:
         result = subprocess.run([sys.executable, "-I", "-B", "-c", bootstrap],
                                 input=json.dumps(packet).encode("utf-8"),
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90)
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90 if job is None else None)
     except subprocess.TimeoutExpired as exc:
         raise BuildError("runtime_probe_timeout") from exc
     if result.returncode:

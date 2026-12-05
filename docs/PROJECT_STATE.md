@@ -1,8 +1,22 @@
 # RulePilot 项目状态
 
-本文件是当前状态的唯一汇总入口。最近核对日期为 2026-12-04。历史快照保留当时的信息边界，见 [M0 原报告](M0_STATE_RECOVERY_2026-12-04.md)。
+本文件是当前状态的唯一汇总入口。当前协作状态更新于 2026-12-05。历史快照保留当时的信息边界，见 [M0 原报告](M0_STATE_RECOVERY_2026-12-04.md)。
 
-## 项目、环境与当前授权
+## 当前协作状态 · 2026-12-05
+
+| 范围 | 已取得的证据 | 待完成或待决定 |
+|---|---|---|
+| 正式 CLI | build、infer、annotate、evaluate 已有实现。quality 和 evidence 两个插件有本机专项记录。 | iterate 仍返回退出码 2，方案处于草案阶段。 |
+| 规则执行 | B001 两版可运行。60 条进阶规则中，20 条已有登记、单独构建、显式加载和图片推理记录。 | 其余 40 条未进入活动执行表。R013、R015、R016、R017 有隔离候选，合入待批。 |
+| 公开样例 | 同组 64 个单元复跑两轮，各含 20 个 B001 和 44 个进阶单元，执行错误、缺失和契约无效均为 0。 | 当前构建的官方正确率与得分未知。 |
+| 工作台 | 源码包含任务列表和结果、规则导入、B001 3.0 单项构建、插件批次、结果比较和证据查看。 | 其他规则的网页构建及跨机整体验收尚无通过记录。 |
+| 发布 | 历史整库回归记录为 1162 通过、7 失败、2 跳过。全登记 3.0 构建曾需核验 169 个文件，超过 128 上限。 | 全登记产物尚未通过。容量调整和 F03 合入各自待批。 |
+
+本次 Git 交接从暂存区导出干净副本，验证了 B001 3.0 离线启动和 R010 evidence 专项。前端 275 项在本机现有依赖下通过。命令范围及收据见[交接验证记录](EXECUTION_LOG.md#github-协作交接验证)。
+
+逐规则依据见[覆盖台账](RULE_COVERAGE.md)，决策范围见[构建容量评审](work-orders/BUILD-CAPACITY-REVIEW.md)和 [F03 集成评审](work-orders/F03-INTEGRATION-REVIEW.md)。架构、A1、A2-1、A2-1.1、B001 的冻结范围继续有效。下文保留各历史工单当时的状态及证据，历史收据与对应版本绑定。
+
+## 历史工单记录 · 项目、环境与当时授权
 
 RulePilot 参加 SHEIN AI Innovation Challenge O2（AI Product Auditor）。目标是按 O2 协议 v1.3.1 从商品材料提取可追溯事实，由版本化确定性规则给出审核结论，并支持标注、迭代和评估。负责人交接的比赛截止日期为 2026-12-09（CHAT_HANDOVER）。
 
@@ -10,7 +24,13 @@ RulePilot 参加 SHEIN AI Innovation Challenge O2（AI Product Auditor）。目�
 
 已具备 B001 人工事实审核后端、前端任务创建和 CLI-1 构建加载。M1-PROJECT-CONTROL 的授权仅限六份管理文档及必要父目录，交付后待独立审查。12 月 1 日冲刺草案缺少生效确认，不按日历认定 D3。
 
-当前没有已确认的下一项实施工单；CLI-2 设计调查属于候选任务，尚未获得实施或调查授权。
+B001-EVIDENCE-02 已完成本机离线专项。冻结 B001 通过正式 infer 对两份未作废材料执行了跨材料编号比对。CLI-2 首跑证据见 [9]，E02 证据见 [10]。
+
+B001-EVIDENCE-03 已在本机从同一对公开 90 mm PNG 复现版本分歧。3.0 通过，3.1 因尺寸拒绝。新旧任务除版本外相同，两次轨迹中的 facts 相同。公开 20 行均通过原任务及清单版本校验，4 行的标签与首要理由变化。图片、证据区域、失败样例和新收据见 [11]。
+
+ANNOTATE-B001-01 已在本机从官方标注样例的三项目标一次生成并封存八字段 JSONL。两项完整行和一个遮挡区已逐图核对；同产物独立 infer 的三项整单标签和原因与标注轨迹一致。见 [12]。
+
+B001-CARRIER-04 已完成本机专项。两种有独立色块边界且标签位于包装内的自造图由不确定变为通过。四张公开包装页仍缺可证实的包装边界。公开两版 Q 各为 0.69，标注联合通过 1/3，与冻结基线相同。当前建议保留候选，尚无推广至常规实拍的验证。见 [C04]。
 
 ## 证据口径
 
@@ -23,7 +43,7 @@ RulePilot 参加 SHEIN AI Innovation Challenge O2（AI Product Auditor）。目�
 | CURRENT_INSPECTION | M0 对实际源码、测试、文件存在性和指定摘要的只读核实。 |
 | UNKNOWN | 证据不足，当前无法确认。 |
 
-## 模块状态
+## 历史工单记录 · 模块状态
 
 表中“未知”均取 UNKNOWN 含义；“不适用”表示该项仅为设计或尚无实现可验收。独立审查、验收和冻结分别记录。索引在表后。
 
@@ -41,9 +61,12 @@ RulePilot 参加 SHEIN AI Innovation Challenge O2（AI Product Auditor）。目�
 | 人工审核 V1 后端 | 创建、列表、详情、执行、结果、SQLite、幂等 | 有 | 当前版本未知 | 未知 | 未知 | 未知 | 使用开发标识，尚未绑定 CLI 产物 [6] |
 | 人工审核前端 | 人工事实表单与任务创建 | 有 | 当前版本未知 | 未知 | 未知 | 未知 | 缺列表、详情加载、页面执行和结果展示 [6] |
 | CLI-0 | 架构调查已完成，属设计交付 | 不适用 | 不适用 | 未知 | 未知 | 未知 | 来源为负责人交接 [7] |
-| CLI-1 | B001 双版本 build、load、就绪探测 | 有 | 外部专项 49 通过、0 失败、0 跳过、退出 0 | 是，外部记录 | 有条件通过 | 未知 | 正式任务生命周期和收据信任来源仍待设计 [8,E2] |
-| 正式 infer / annotate / iterate / evaluate | 尚未实现；CLI 占位返回 2 | 有占位拒绝测试 | 正式功能不适用 | 不适用 | 不适用 | 不适用 | 五命令中的 build 仅覆盖 B001 [8] |
-| 真实材料提取、R001—R060、双插件 | 尚未实现 | 完整功能测试未知 | 未知 | 不适用 | 不适用 | 不适用 | 人工 facts 仅供人工审核；尚缺正式材料处理 [6,8] |
+| CLI-1 | B001 双版本 build、load、就绪探测 | 有 | 外部专项 49 通过、0 失败、0 跳过、退出 0 | 是，外部记录 | 有条件通过 | 未知 | 本轮新增真实任务生命周期及本地启动器收据选择，见 [9]；E2 范围止于 CLI-1 |
+| B001 infer | 三参数命令、独立核验子进程内真实判定、只读输入、单行输出及独立轨迹 | 有 | 首单及第二任务目录各退出 0；公开 3.0、3.1 各完成 10，错误/缺失/无效各 0 | 未进行 | 本机专项，未独立验收 | 未冻结 | 依赖 Windows 和 A1 登记的官方资料绝对路径 [9] |
+| B001 annotate | 官方 input、targets、artifacts、out；型号与材料编号完整文本行 | 有 | 自造 PNG 的四目标 IoU 为 0.997 至 1.000，错行反例为 0；公开三行完成并回查 | 未进行 | 本机专项 | 未冻结 | 公开目标未对参考框计分；清晰单记录、可定位遮挡版面 [12] |
+| iterate / evaluate | 占位返回 2 | 有占位拒绝测试 | 正式功能不适用 | 不适用 | 不适用 | 不适用 | 尚待实施 |
+| 真实材料提取 | 整页及局部 OCR、编号字形、独立作废检查；以包装框、标签框及可见连接区判定载体 | 有 | 五种新版面、同图换版、旧六组原图及公开两版各 10 行经正式 infer | 未进行 | 已本机专项验证 | 未冻结 | 清晰单记录平面图；遮挡、无独立包装框及未解释墨迹均保留不确定性 [10,11] |
+| R001—R060、双插件 | 尚未实现 | 完整功能测试未知 | 未知 | 不适用 | 不适用 | 不适用 | 未纳入本工单 |
 
 ### 本地及交接证据索引
 
@@ -56,12 +79,22 @@ RulePilot 参加 SHEIN AI Innovation Challenge O2（AI Product Auditor）。目�
 7. CHAT_HANDOVER：CLI-0 选定独立 app.cli / argparse 五命令，CLI 不经 HTTP 回调自身、不连正式 SQLite；公共 B001 判定与视觉/材料提取分离。正式预测、内部报告、轨迹分别保存；插件需隔离异常和超时；annotate 依据目标观察记录，不能机械转换 Finding。
 8. LOCAL_SOURCE：[CLI-1 说明](CLI1_IMPLEMENTATION.md)、`backend/app/cli/{__main__,build,runtime}.py`、`tests/test_cli_build.py`。官方五命令为 build、infer、annotate、iterate、evaluate；load 是本地验证入口。
 
+9. LOCAL_TEST_RECORD：[CLI-2 执行日志](EXECUTION_LOG.md)、[本机逐行复核结果](../runtime/cli2-first-run/verification.json)、[单行预测](../runtime/cli2-first-run/first/outputs/predictions.jsonl)。运行证据在本机 Git 忽略目录。首单结果为 completed / ambiguous / applicable。未读取参考答案，语义正确率未知。
+
+10. LOCAL_TEST_RECORD：B001-EVIDENCE-02 的[六组图片对照](../runtime/b001-evidence-02/accepted/controls/verification.json)、[公开逐项差异](../runtime/b001-evidence-02/accepted/comparison.json)和[新收据](../runtime/b001-evidence-02/accepted/trust/build.json)。20 单元中 10 项标签或首要理由变化，其中 6 项标签变化。公开首单的包号 QLAB-753826、证号 QLAB-753827，经原引擎返回 cross_material_number_mismatch。详见执行日志。
+
+11. LOCAL_TEST_RECORD：B001-EVIDENCE-03 的[逐项变更和图片](../runtime/b001-evidence-03/accepted/comparison.md)、[材料、前后证据与轨迹索引](../runtime/b001-evidence-03/accepted/verification.json)、[独立保存的新收据](../runtime/b001-evidence-03/accepted/trust/build.json)。旧六组中两项因仅有文字提示转为载体未知。新 150 mm 对照使用相同文字，框内通过，框外载体未知。
+
+12. LOCAL_TEST_RECORD：ANNOTATE-B001-01 的[公开原始输出](../runtime/annotate-b001-01/public/out/annotations.jsonl)、[封存摘要及命令](../runtime/annotate-b001-01/public/out/public-seal.json)、[字段、标签来源、源图、IoU 与失败复核](../runtime/annotate-b001-01/verification.json)及[构建收据](../runtime/annotate-b001-01/release/trust/build.json)。同次任务的标注状态按指定页字段计算，标签取同一次完整 B001 审核；写出时复用 A1 并补验目标页、类型、状态和坐标。
+
+- [C04] LOCAL_TEST_RECORD：[五个新图片对照及旧图回归](../runtime/b001-carrier-04/controls.json)、[新构建外部收据](../runtime/b001-carrier-04/release/trust/build.json)、[20 行审核和三行标注的封存摘要](../runtime/b001-carrier-04/prediction-seal.json)、[两次成绩单逐项比较](../runtime/b001-carrier-04/comparison.json)。
+
 ### 外部验收证据清单
 
 - **E1 / EXTERNAL_ACCEPTANCE_RECORD**：负责人在 M1 转述此前 ChatGPT 对话中的正式审查，确认 B001 规则引擎已冻结。本地交付说明仍写待主控审查，项目内缺统一最终冻结原件。冻结约束有效。
 - **E2 / EXTERNAL_ACCEPTANCE_RECORD**：负责人提供的最新独立验收报告及 ChatGPT 审查给 CLI-1 有条件通过，专项结果见表。历史正式产物根 SHA256 为 `3e367638d302ecf9fad9d3aa9786eeed83aa2a6a0053a8333a1c6d8a9eb904d2`。本次未重算、未加载该产物；本地未找到完整验收原件。
 - E2 确认双版本独立注册。固定附签场景下，3.0 的 99 mm 通过、100 mm 拒绝，3.1 的 79 mm 通过、80 mm 拒绝。manifest 使用官方结构，根摘要收据存于产物目录外，load 重新核验内容，VerifiedLoader 从已核验缓冲区 compile 普通 Python 源码，就绪探测在受保护的子进程生命周期内完成。
-- E2 只覆盖 CLI-1。未来独立正式任务与探测是否同处受保护生命周期尚未解决。子进程不提供 OS 沙箱保证；根摘要不具备数字签名的来源认证能力。正式 infer 尚未实现，完整 O2 产品尚未验收。
+- E2 只覆盖 CLI-1。CLI-2 的本地运行记录见 [9]。子进程不提供 OS 沙箱保证；根摘要不具备数字签名的来源认证能力。该历史验收时正式 infer 尚未实现。完整 O2 产品尚未验收。
 
 ## 冻结、差异与下一次核对
 

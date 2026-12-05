@@ -247,9 +247,8 @@ def test_fresh_probe_does_not_reuse_parent_monkeypatch(built):
     assert answer["loaded_modules"]["app.rules.b001"] == descriptor["files"]["project/backend/app/rules/b001.py"]
     assert answer["probe_only"] is True
 
-@pytest.mark.parametrize("command", ["infer", "annotate", "iterate", "evaluate"])
-def test_other_commands_not_implemented(command, capsys):
-    assert main([command, "--input", "unused.jsonl"]) == 2
+def test_iterate_not_implemented(capsys):
+    assert main(["iterate", "--input", "unused.jsonl"]) == 2
     assert "not_implemented_in_cli1" in capsys.readouterr().err
 
 def test_cli_requires_arguments():

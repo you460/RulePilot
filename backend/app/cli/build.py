@@ -10,7 +10,7 @@ import stat
 
 from app.protocol.io import loads, read_jsonl
 from . import official
-from .runtime import (ROOT, VERSIONS, BuildError, DirectoryLocks, capture_runtime, read_bytes,
+from .runtime import (ARTIFACT_KEYS, RULE_PAIRS, BuildError, DirectoryLocks, capture_runtime, read_bytes,
                       locked_file, safe_path, verify_runtime, executor_description)
 
 @dataclass(frozen=True)
@@ -25,20 +25,29 @@ class LoadedBuild:
     root_sha256: str
     artifact_versions: tuple[tuple[str, str], ...]
     runtime_verified: bool
-    def executor_id(self, version):
-        if version not in dict(self.artifact_versions):
+    def executor_id(self, version, rule_id="B001"):
+        if ARTIFACT_KEYS.get((rule_id, version)) not in dict(self.artifact_versions):
             raise BuildError("version_not_in_build")
-        return executor_description("B001", version)["executor_id"]
+        return executor_description(rule_id, version)["executor_id"]
+
+def _canonical(public):
+    records = {}
+    for source in sorted(set(official.RULE_FILES.values())):
+        for row in read_jsonl(io.BytesIO(public[source]), check=lambda row, line: None):
+            pair = (row["rule_id"], row["version"])
+            if pair in ARTIFACT_KEYS and official.RULE_FILES[row["rule_id"]] == source:
+                records[ARTIFACT_KEYS[pair]] = row
+    return records
+
 
 def _inputs(rules, config, public):
-    canonical = {r["version"]: r for r in read_jsonl(
-        io.BytesIO(public["01_规则包/基础规则版本.jsonl"]), check=lambda row, line: None)}
+    canonical = _canonical(public)
     supplied = read_jsonl(io.BytesIO(read_bytes(rules)), check=lambda row, line: None)
     chosen = {}
     for row in supplied:
-        if type(row) is not dict or row.get("rule_id") != "B001" or row.get("version") not in VERSIONS:
+        if type(row) is not dict or (row.get("rule_id"), row.get("version")) not in ARTIFACT_KEYS:
             raise BuildError("unsupported_rule_or_version")
-        version = row["version"]
+        version = ARTIFACT_KEYS[row["rule_id"], row["version"]]
         if version in chosen and chosen[version] != row:
             raise BuildError("conflicting_duplicate_rule")
         if row != canonical[version]:
@@ -68,30 +77,32 @@ def _plan(chosen, config, runtime, public, tool):
     """Independent files preserve original records; no generated or inferred rule prose."""
     files, versions = {}, {}
     encode = lambda x: tool.canonical(x) + b"\n"
-    for version, record in sorted(chosen.items()):
-        prefix = "engine/B001/" + version + "/"
+    for key, record in sorted(chosen.items()):
+        rule, version = RULE_PAIRS[key]
+        prefix = f"engine/{rule}/{version}/"
+        config = dict(config, profile=f"{rule.lower()}-fixed-runtime-v1")
         descriptor = executor_description(record["rule_id"], version)
         identity = {"executor": descriptor, "protocol_version": "1.3.1", "rule": record, "config": config, "runtime": runtime,
                     "official_sources": official.PINS, "binding_format": 2}
-        artifact_version = "cli1-b001-" + version + "-" + tool.digest_obj(identity)
-        versions[version] = artifact_version
+        artifact_version = f"cli1-{rule.lower()}-" + version + "-" + tool.digest_obj(identity)
+        versions[key] = artifact_version
         files[prefix + "rules/record.json"] = encode(record)
         files[prefix + "rules/general.md"] = public["01_规则包/规则总则.md"]
         files[prefix + "rules/supplement.md"] = public["01_规则包/规则口径补充说明.md"]
         files[prefix + "sop/sop.json"] = encode({
-            "rule_id": "B001", "rule_version": version,
+            "rule_id": rule, "rule_version": version,
             "source_record_sha256": tool.digest_obj(record), "rule_text": record["rule_text"],
             "rule_text_sha256": tool.digest_bytes(record["rule_text"].encode("utf-8")),
-            "source_file": "01_规则包/基础规则版本.jsonl",
+            "source_file": official.RULE_FILES[rule],
             "steps": ["applicability", "special_conflicts", "proven_failure", "uncertainty", "all_satisfied"],
             "source_authority": "rules/record.json",
-            "execution": "frozen B001 public evaluate_b001; no generated rule code"})
+            "execution": descriptor["entry_point"]})
         files[prefix + "policy/policy.json"] = encode({
-            "profile": config["profile"], "facts_contract": "B001Facts",
-            "fact_input": "caller-supplied validated facts; no image extraction in CLI-1",
+            "profile": config["profile"], "facts_contract": "B001Facts" if rule == "B001" else ("list[PackageFields]" if rule == "R010" else "list[BatchField]" if rule == "R014" else "list[LabelPage]" if rule == "R021" else "list[IdentityPage]" if rule in {"R009","R011","R012"} else "list[Scene]" if rule in {"R001","R004"} else "list[View]" if rule in {"R002","R006"} else "list[CertificatePage]" if rule == "R003" else "list[Placement]" if rule == "R060" else "list[ComponentTable]" if rule == "R050" else "list[CertificateDates]" if rule == "R048" else "list[WeightPage]" if rule == "R041" else "list[LanguagePage]" if rule == "R035" else "list[Mark]" if rule == "R026" else "list[PackageView]" if rule == "R005" else "list[Observation]"),
+            "fact_input": "local Windows OCR zh-Hans-CN",
             "dependency_policy": "exact installed payload and verified source bytes",
             "failure_policy": "fail closed; no implicit fallback",
-            "unresolved_boundary": "frozen RuleClarificationRequired preserved",
+            "unresolved_boundary": "frozen RuleClarificationRequired preserved" if rule == "B001" else "unknown or incomplete target region",
             "rollout": "no activation or rollback implemented in CLI-1"})
         files[prefix + "engine/executor.json"] = encode({
             **descriptor, "protocol_version": "1.3.1", "binding_format": 2,
@@ -104,14 +115,14 @@ def _plan(chosen, config, runtime, public, tool):
     files["build_info.json"] = encode({
         "format": "rulepilot-cli1-v1", "status": "complete",
         "rule_versions": sorted(versions), "build_key": build_key,
-        "official_sources": official.PINS, "scope": "B001 build and load verification only"})
+        "official_sources": official.PINS, "scope": "B001 build, load, offline infer and full-line annotate" if all(RULE_PAIRS[k][0] == "B001" for k in versions) else "manifest-selected offline infer"})
     return files, versions
 
 def _manifest(root, versions, tool):
     return {"entries": [
-        {"rule_id": "B001", "rule_version": v, "artifact_version": av,
-         "path": "engine/B001/" + v, "sha256": tool.path_digest(root / "engine/B001" / v)}
-        for v, av in sorted(versions.items())]}
+        {"rule_id": rule, "rule_version": version, "artifact_version": av,
+         "path": f"engine/{rule}/{version}", "sha256": tool.path_digest(root / "engine" / rule / version)}
+        for key, av in sorted(versions.items()) for rule, version in [RULE_PAIRS[key]]]}
 
 def _scan(root, guards=None):
     root = safe_path(root)
@@ -173,7 +184,13 @@ def _check_files(root, expected, tool):
 
 def load_build(directory, *, config, expected_root_sha256, version=None, rule_id="B001"):
     """Verify now, in a fresh process. Does not hand out a reusable execution lease."""
-    if rule_id != "B001":
+    loaded, _ = run_verified_build(directory, config=config, expected_root_sha256=expected_root_sha256,
+                                   version=version, rule_id=rule_id)
+    return loaded
+
+
+def run_verified_build(directory, *, config, expected_root_sha256, version=None, rule_id="B001", job=None):
+    if rule_id not in official.RULE_FILES:
         raise BuildError("unsupported_rule_or_version")
     if type(expected_root_sha256) is not str or not re.fullmatch("[0-9a-f]{64}", expected_root_sha256):
         raise BuildError("trusted_root_digest_required")
@@ -194,32 +211,33 @@ def load_build(directory, *, config, expected_root_sha256, version=None, rule_id
         if type(manifest) is not dict or set(manifest) != {"entries"} or type(manifest["entries"]) is not list:
             raise BuildError("invalid_manifest")
         chosen = {}
-        canonical = {r["version"]: r for r in read_jsonl(
-            io.BytesIO(public["01_规则包/基础规则版本.jsonl"]), check=lambda row, line: None)}
+        canonical = _canonical(public)
         for e in manifest["entries"]:
             if (type(e) is not dict or set(e) != {"rule_id", "rule_version", "artifact_version", "path", "sha256"}
-                    or e["rule_id"] != "B001" or e["rule_version"] not in VERSIONS):
+                    or (e["rule_id"], e["rule_version"]) not in ARTIFACT_KEYS):
                 raise BuildError("invalid_manifest_entry")
-            v = e["rule_version"]
-            if v in chosen or e["path"] != "engine/B001/" + v:
+            rule, v = e["rule_id"], e["rule_version"]
+            key = ARTIFACT_KEYS[rule, v]
+            if key in chosen or e["path"] != f"engine/{rule}/{v}":
                 raise BuildError("manifest_path_or_duplicate")
-            chosen[v] = canonical[v]
+            chosen[key] = canonical[key]
         if not chosen:
             raise BuildError("missing_rules")
-        if version is not None and version not in chosen:
+        if version is not None and ARTIFACT_KEYS.get((rule_id, version)) not in chosen:
             raise BuildError("version_not_in_build")
-        first = sorted(chosen)[0]
-        runtime = loads(data["engine/B001/" + first + "/shared/runtime.json"])
+        rule, first = RULE_PAIRS[sorted(chosen)[0]]
+        runtime = loads(data[f"engine/{rule}/{first}/shared/runtime.json"])
         # Untrusted until the fresh verifier independently fingerprints the actual runtime.
         expected, versions = _plan(chosen, _config(config, public), runtime, public, tool)
         expected["artifact_manifest.json"] = tool.canonical(_manifest(root, versions, tool)) + b"\n"
         digest = _check_files(root, expected, tool)
         if digest != expected_root_sha256:
             raise BuildError("root_digest_mismatch")
-        verify_runtime(runtime, versions)
+        result = (verify_runtime(runtime, versions) if job is None else
+                  verify_runtime(runtime, versions, job=job))
         if _check_files(root, expected, tool) != digest:
             raise BuildError("artifact_changed_during_validation")
-        return LoadedBuild(digest, tuple(sorted(versions.items())), True)
+        return LoadedBuild(digest, tuple(sorted(versions.items())), True), result
 
 def _new_file(path, data):
     with path.open("xb") as stream:

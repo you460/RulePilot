@@ -1,5 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.builds import router as builds_router
+from app.api.plugin_batches import router as plugin_batches_router
+from app.api.result_comparisons import router as comparisons_router
 from app.api.health import router
 from app.api.audits import router as audits_router
 
@@ -13,3 +16,9 @@ app.add_middleware(
 app.include_router(router, prefix="/api")
 
 app.include_router(audits_router, prefix="/api")
+
+app.include_router(builds_router, prefix="/api")
+
+app.include_router(plugin_batches_router, prefix="/api")
+
+app.include_router(comparisons_router, prefix="/api")

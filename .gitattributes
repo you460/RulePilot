@@ -1,0 +1,11 @@
+# Build receipts pin the exact on-disk bytes of these sources across Windows checkouts.
+/backend/app/**/*.py -text
+/backend/app/cli/*.ps1 -text
+/backend/requirements*.txt -text
+/docs/a1-official-files.json -text
+/evaluation/registry.json -text
+/evaluation/conclusion/*.py -text
+/evaluation/conclusion/manifest.json -text
+/tests/annotation_images.ps1 -text
+/evaluation/tests/fixtures/r010/**/*.jsonl -text
+/evaluation/tests/fixtures/r010/predictions.jsonl -text

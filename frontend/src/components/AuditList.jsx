@@ -1,10 +1,18 @@
-import React from 'react';
+import React, { useCallback, useState } from 'react';
+import { api } from '../api.js';
+import { routeFor } from '../navigation.js';
+import LoadPanel from './LoadPanel.jsx';
 
 export default function AuditList() {
-  return <section className="panel" aria-labelledby="history-title">
-    <div className="panel-heading"><h2 id="history-title">历史任务</h2><span className="tag">尚未加载</span></div>
-    <p className="empty">本阶段尚未接入任务列表展示，没有加载历史任务数据。</p>
-    <p className="muted">不能据此判断数据库中是否已有任务。完整历史运行列表不在当前后端接口范围内。</p>
-    <a className="button" href="#/audits/new">新建任务页面</a>
-  </section>;
+  const [offset, setOffset] = useState(0);
+  const limit = 50;
+  const load = useCallback(signal => api.listAudits({ limit, offset }, { signal }), [offset]);
+  return <><a className="button" href="#/audits/new">新建任务页面</a>
+    <LoadPanel key={offset} title="历史任务" load={load}>{({ items }) => <>
+      {items.length ? <ul>{items.map(a => <li key={a.audit_id}>
+        <a href={routeFor('audit', a.audit_id)}>{a.audit_unit_id} · {a.rule_id} {a.rule_version}</a>　{a.review_date}
+      </li>)}</ul> : <p>{offset ? '本页没有更多任务。' : '尚无审核任务。'}</p>}
+      {offset > 0 && <button onClick={() => setOffset(offset - limit)}>上一页</button>}
+      {items.length === limit && <button onClick={() => setOffset(offset + limit)}>下一页</button>}
+    </>}</LoadPanel></>;
 }

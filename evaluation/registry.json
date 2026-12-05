@@ -1,0 +1,13 @@
+{
+  "quality": {
+    "directory": "conclusion",
+    "enabled": true,
+    "timeout_seconds": 30
+  },
+  "evidence": {
+    "directory": "evidence",
+    "enabled": true,
+    "timeout_seconds": 120,
+    "material_context": "referenced_png"
+  }
+}

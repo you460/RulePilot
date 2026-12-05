@@ -51,10 +51,10 @@ function harness(api={prepareAudit:()=>{throw Error('unexpected POST');}}) {
 }
 function fillTask(h){h.input('task.audit_unit_id','unit');h.input('task.sample_id','sample');h.input('task.rule_version','3.0');h.input('task.review_date','2028-02-29');}
 
-test('new route mounts form; detail remains an unloaded detail page',()=>{
+test('new route mounts form; detail requests existing task',()=>{
   for(const [hash,form] of [['#/audits/new',true],['#/audits/a1',false]]){
     globalThis.window={location:{hash}};const html=renderToStaticMarkup(React.createElement(App));
-    assert.equal(html.includes('class="manual-form"'),form);assert.ok(html.includes(form?'尚未创建服务端任务':'任务详情尚未加载'));delete globalThis.window;
+    assert.equal(html.includes('class="manual-form"'),form);assert.ok(html.includes(form?'尚未创建服务端任务':'正在加载'));delete globalThis.window;
   }
 });
 test('five groups have native keyboard controls and no guessed observation defaults',()=>{

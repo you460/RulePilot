@@ -7,6 +7,13 @@ export function routeFor(kind, id) {
 export function parseHash(hash) {
   if (['', '#', '#/', '#/audits'].includes(hash)) return { page: 'home' };
   if (hash === '#/audits/new') return { page: 'new' };
+  if (hash === '#/compare') return { page: 'compare' };
+  if (hash === '#/plugins') return { page: 'plugins' };
+  const batch = /^#\/plugins\/([a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12})$/i.exec(hash);
+  if (batch) return { page:'plugins', id:batch[1] };
+  if (hash === '#/build') return { page: 'build' };
+  if (hash === '#/rules') return { page: 'rules' };
+  if (hash === '#/evidence') return { page: 'evidence' };
   const match = /^#\/(audits|runs)\/([^/]+)$/.exec(hash);
   if (match) {
     try {
