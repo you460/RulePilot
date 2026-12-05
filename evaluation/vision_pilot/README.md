@@ -10,3 +10,14 @@ $review = 'runtime/vision-17-review'
 ~~~
 
 两条输出分别对应证件版本冲突和仅提交外包装。重放使用原 trace_id；latency_ms 记录此次本地裁决耗时。只重放可信来源的本机实验数据。原始模型计量、各版本边界及失败案例见[试点评估](../../docs/VISION_PILOT_17.md)。
+
+## 用冻结视觉证据重跑字段定位
+
+从本轮研究包解压得到 vision-blind-18 与 vision-loc-18 两个目录。Windows 上需可用的简体中文 OCR。以下命令在本地重新读图，不调用网关；输出目录须已存在。
+
+~~~powershell
+$review = 'runtime/vision-18-review'
+.venv/Scripts/python.exe -B -X utf8 evaluation/vision_pilot/locate.py --inputs "$review/vision-blind-18/inputs/tasks.jsonl" --trace "$review/vision-loc-18/trace.json" --out "$review/located.json"
+~~~
+
+加上 `--crop-retry` 可复跑揭晓后验证的局部裁区方案。比较时查看每份材料的 original、refined 和 reason。两种定位方法的适用范围与已知误拒见[字段定位评估](../../docs/VISION_LOC_18.md)。
