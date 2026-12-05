@@ -1,5 +1,6 @@
 """Create a local 62-entry RulePilot delivery from a Git commit and explicit inputs."""
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -116,13 +117,63 @@ def official_inputs(archive, official):
     return inventory, lock, data, b"\n".join(records[k] for k in sorted(records))+b"\n"
 
 
+def verify_construction(art, entries):
+    info = read(art/"build_info.json")
+    ledger = art/"ledger.csv"
+    if info["format"] == "rulepilot-cli1-v1":
+        require(not ledger.exists() and "construction_records" not in info, "mixed historical and current layouts")
+        return
+    require(info["format"] == "rulepilot-cli1-v2", "unknown construction layout")
+    advanced = {e["rule_id"]: e for e in entries if e["rule_id"] != "B001"}
+    records = info["construction_records"]
+    require(records.keys() == advanced.keys(), "construction records differ from manifest")
+    with ledger.open(encoding="utf-8", newline="") as stream:
+        rows = csv.DictReader(stream)
+        require(rows.fieldnames == ["rule_id","rule_version","build_status","artifact_version","artifact_sha256",
+                "trace_path","shared_capabilities","build_seconds","manual_edit_count","accuracy","machine_review_rate"],
+                "ledger header differs")
+        for rule, row in zip(sorted(advanced), rows, strict=True):
+            entry = advanced[rule]
+            folder = art/entry["path"]
+            executor = read(folder/"engine/executor.json")
+            policy = read(folder/"policy/policy.json")
+            shared = policy["fact_input"] + " | " + policy["facts_contract"]
+            require(records[rule] == {"path":entry["path"], "artifact_version":entry["artifact_version"],
+                    "sha256":entry["sha256"], "entry_point":executor["entry_point"],
+                    "source_record_sha256":executor["source_record_sha256"], "shared_capabilities":shared},
+                    f"construction record differs: {rule}")
+            require(list(row.values()) == [rule,entry["rule_version"],"built",entry["artifact_version"],
+                    entry["sha256"],"build_info.json",shared,"","","",""], f"ledger row differs: {rule}")
+
+
 def verify(root, expected, inventory, rules, tool, optional_lock):
     art = root/"artifacts"
     receipt = read(root/"trust/build.json")
-    require(read(root/"trust/config.json") == CONFIG, "unexpected build config")
-    require((root/"rules.jsonl").read_bytes() == rules, "source rules differ from Git-pinned official input")
     require(receipt["status"] == "complete" and receipt["root_sha256"] == expected == tool["path_digest"](art),
             "expected root, independent receipt and artifact tree must agree")
+    config = read(root/"trust/config.json")
+    current_layout = read(art/"build_info.json")["format"] == "rulepilot-cli1-v2"
+    require(isinstance(config, dict) and set(config) <= {
+            "build_label", "b001_review_versions", "general", "supplement", "iteration_report"},
+            "unexpected build config")
+    reviewed = config.get("b001_review_versions", [])
+    require(isinstance(reviewed, list) and all(v in ("3.0","3.1") for v in reviewed)
+            and len(set(reviewed)) == len(reviewed), "invalid review version configuration")
+    label = config.get("build_label", "")
+    require(isinstance(label, str) and len(label) <= 64, "invalid build label")
+    report_path = art/"iteration_report.json"
+    if report_path.exists():
+        report = read(report_path)
+        require(isinstance(report, dict) and config.get("iteration_report") == report
+                and re.fullmatch("[0-9a-f]{64}",str(receipt.get("parent_root_sha256","")))
+                and report.get("base_artifact_sha256") == receipt["parent_root_sha256"],
+                "candidate report, config or parent receipt differs")
+    else:
+        require("iteration_report" not in config and "parent_root_sha256" not in receipt,
+                "unexpected report or parent receipt")
+    if not current_layout:
+        require({k:v for k,v in config.items() if k != "iteration_report"} == CONFIG, "unexpected legacy build config")
+    require((root/"rules.jsonl").read_bytes() == rules, "source rules differ from Git-pinned official input")
     entries = read(art/"artifact_manifest.json")["entries"]
     require(len(entries) == 62 and {(e["rule_id"],e["rule_version"]) for e in entries} == REQUIRED,
             "manifest membership mismatch")
@@ -133,6 +184,15 @@ def verify(root, expected, inventory, rules, tool, optional_lock):
         require(entry["path"] == f"engine/{rule}/{version}", "wrong entry path")
         folder = inside(art, entry["path"])
         require(tool["path_digest"](folder) == entry["sha256"], f"entry digest mismatch: {rule}/{version}")
+        if current_layout:
+            policy = {"profile": f"{rule.lower()}-fixed-runtime-v1", "build_label": label}
+            for key in ("general","supplement"):
+                value = (folder/"rules"/(key+".md")).read_bytes().decode("utf8")
+                require(config.get(key,value) == value, f"config rule text differs: {key}")
+                policy[key] = value
+            if rule == "B001" and version in reviewed:
+                policy["review_evidence"] = True
+            require(read(folder/"policy/config.json") == policy, f"config differs from entry: {rule}/{version}")
         runtime = read(folder/"shared/runtime.json")["files"]
         project = {k.removeprefix("project/"):h for k,h in runtime.items() if k.startswith("project/")}
         expected_pins = dict(pins)
@@ -142,6 +202,7 @@ def verify(root, expected, inventory, rules, tool, optional_lock):
         versions[version if rule=="B001" else rule+"/"+version] = entry["artifact_version"]
     pairs = receipt["artifact_versions"]
     require(len(pairs) == 62 and dict(pairs) == versions, "receipt version map differs from manifest")
+    verify_construction(art, entries)
     return versions
 
 
@@ -231,6 +292,11 @@ def main():
               "root_sha256":expected,"entries":len(versions),"artifacts":"artifacts","receipt":"trust/build.json",
               "receipt_sha256":sha((out/"trust/build.json").read_bytes()),"rules":"rules.jsonl","config":"trust/config.json",
               "evidence":evidence}
+    if (out/"artifacts/ledger.csv").is_file():
+        manifest["ledger"] = "artifacts/ledger.csv"
+    if (out/"artifacts/iteration_report.json").is_file():
+        manifest["iteration_report"] = "artifacts/iteration_report.json"
+        manifest["parent_root_sha256"] = read(out/"trust/build.json")["parent_root_sha256"]
     index=out/"files.sha256.json"
     write(index,file_table(out))
     manifest["file_index"]={"path":index.name,"sha256":file_sha(index)}

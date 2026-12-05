@@ -2,6 +2,8 @@
 
 RulePilot 为 SHEIN AI 创新挑战赛 O2 审核商品材料。系统从材料中提取带页码和区域的事实，用指定版本的规则生成审核结论，并提供标注、评估和人工复核工作台。
 
+完整构建含 B001 两个版本及 60 条进阶规则。评审可从产物目录的 `ledger.csv` 定位进阶条目，从 `artifact_manifest.json` 查找双版 B001 的 SOP、规则及执行入口。[本机封存与复验](scripts/local-delivery/README.md) · [新材料整单盲测及限制](docs/WHOLE_CASE_BLIND_15.md)
+
 ## 两人协作从这里开始
 
 - [核心架构方案 V1.2](docs/RulePilot_O2协议适配与架构设计方案.md) 说明系统要交付什么，以及审核、证据和规则版本如何关联。

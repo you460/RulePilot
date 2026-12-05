@@ -164,3 +164,7 @@ F03 历史图片联合复测从 152/173 提升至 172/173，20 项过度不确�
 ## 2026-12-05 · BUILD-PERF-MAIN-11
 
 锁定文件读取按照句柄实际长度分配缓冲。主控完成 62 条目重建、331 项业务输出对比和本机干净目录抽验。[核验收据](../runtime/build-perf-main-11/verification.json) · [部署收据](../runtime/build-perf-main-11/bootstrap/evidence/verification.json)
+
+## 2026-12-05 · RELEASE-MAIN-15
+
+全量迭代从 499 文件基线生成 500 文件候选，审核 60 行进阶台账及条目摘要，双版配置另行验证无变化候选的活动推理和回滚。对冻结版本运行独立十类整单，联合正确 1/30。两个来源的本机 HTTP 健康检查经独立端口通过；对原整库的 6 个路径红项保留现状，其中一个目录 ACL 断言仍需核实。主控的构建容量、迭代、版本选择专项 18 项通过。[完整产物](../runtime/release-fullroot-15/HANDOFF.md) · [任务单](work-orders/RELEASE-MAIN-15.md) · [整单分析](WHOLE_CASE_BLIND_15.md)

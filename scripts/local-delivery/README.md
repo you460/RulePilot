@@ -40,6 +40,10 @@ python -B -X utf8 $tool --repo $repo --commit $commit --official $official --reb
 
 ## 读回
 
+含进阶规则的新构建使用 `rulepilot-cli1-v2` 布局。完整交付的 `delivery.json` 给出 `ledger` 相对路径；CSV 中的 `trace_path` 相对产物根，按规则 ID 在 `build_info.json` 的 `construction_records` 找到对应建设记录。条目摘要只覆盖各自的 `engine/<规则>/<版本>` 子目录。记录证明构建和执行器绑定；样本预测的轨迹另由 infer 产生。
+
+封存完整候选时，输入的 `trust/build.json` 须为 iterate 签发的外部收据，并带同次 `config.json`。工具核对报告内容、父根和各条目实际使用的配置，在交付索引中另列 `iteration_report` 与 `parent_root_sha256`。历史 v1 完整封存根用原提交和原收据读回，运行时仍须使用匹配版本的源码和环境。单独构建 B001 的布局保持 v1。
+
 交付 `source.zip`、`artifacts/`、`trust/`、规则输入和 `delivery.json` 指向的文件；为使逐文件清单可核对，应移动或复制整个输出目录。将 `delivery.json` 的 SHA-256 从独立渠道交给接收者。接收端可由克隆中的同一工具离线验证，不依赖产生时的目录位置。
 
 ~~~powershell

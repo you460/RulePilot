@@ -1,5 +1,6 @@
 """Deterministic B001 artifacts; strict publication and externally pinned loading."""
 from contextlib import ExitStack
+import csv
 from dataclasses import dataclass
 import io
 import json
@@ -86,6 +87,7 @@ def _config(path, public):
 def _plan(chosen, config, runtime, public, tool):
     """Independent files preserve original records; no generated or inferred rule prose."""
     files, versions = {}, {}
+    construction = {}
     encode = lambda x: tool.canonical(x) + b"\n"
     common = config.copy()
     review_versions = common.pop("b001_review_versions", [])
@@ -128,11 +130,26 @@ def _plan(chosen, config, runtime, public, tool):
             "source_record_sha256": tool.digest_obj(record)})
         files[prefix + "shared/runtime.json"] = encode(runtime)
         files[prefix + "policy/config.json"] = encode(config)
+        if rule != "B001":
+            # The ledger references only the entry subtree, never its enclosing root.
+            inventory = {name: tool.digest_bytes(files[prefix + name]) for name in ENTRY_FILES}
+            policy = loads(files[prefix + "policy/policy.json"])
+            construction[rule] = {
+                "path": prefix.rstrip("/"), "artifact_version": artifact_version,
+                "sha256": tool.digest_obj(inventory), "entry_point": descriptor["entry_point"],
+                "source_record_sha256": tool.digest_obj(record),
+                "shared_capabilities": policy["fact_input"] + " | " + policy["facts_contract"],
+            }
     build_key = tool.digest_obj({"artifacts": versions})
-    files["build_info.json"] = encode({
+    info = {
         "format": "rulepilot-cli1-v1", "status": "complete",
         "rule_versions": sorted(versions), "build_key": build_key,
-        "official_sources": official.PINS, "scope": "B001 build, load, offline infer and full-line annotate" if all(RULE_PAIRS[k][0] == "B001" for k in versions) else "manifest-selected offline infer"})
+        "official_sources": official.PINS, "scope": "B001 build, load, offline infer and full-line annotate" if all(RULE_PAIRS[k][0] == "B001" for k in versions) else "manifest-selected offline infer"}
+    if construction:
+        info["format"] = "rulepilot-cli1-v2"
+        info["construction_records"] = construction
+        files["ledger.csv"] = _ledger(construction)
+    files["build_info.json"] = encode(info)
     if report is not None:
         files["iteration_report.json"] = encode(report)
     return files, versions
@@ -147,8 +164,30 @@ ENTRY_FILES = (
     "rules/record.json", "rules/general.md", "rules/supplement.md", "sop/sop.json",
     "policy/policy.json", "policy/config.json", "engine/executor.json", "shared/runtime.json",
 )
+LEDGER_FIELDS = (
+    "rule_id", "rule_version", "build_status", "artifact_version", "artifact_sha256",
+    "trace_path", "shared_capabilities", "build_seconds", "manual_edit_count", "accuracy", "machine_review_rate",
+)
+
+
+def _ledger(construction):
+    output = io.StringIO(newline="")
+    writer = csv.DictWriter(output, fieldnames=LEDGER_FIELDS, lineterminator="\n")
+    writer.writeheader()
+    for index in range(1, 61):
+        rule = f"R{index:03d}"
+        row = {"rule_id": rule, "rule_version": "3.0", "build_status": "not_requested"}
+        if rule in construction:
+            entry = construction[rule]
+            row.update(build_status="built", artifact_version=entry["artifact_version"],
+                       artifact_sha256=entry["sha256"], trace_path="build_info.json",
+                       shared_capabilities=entry["shared_capabilities"])
+        writer.writerow(row)
+    return output.getvalue().encode("utf-8")
+
+
 MAX_PAIRS = 62
-MAX_FILES = 498
+MAX_FILES = MAX_PAIRS * len(ENTRY_FILES) + 4  # info, manifest, ledger, iteration report
 MAX_DIRECTORIES = 434
 MAX_ARTIFACT_BYTES = 32 * 1024 * 1024
 
@@ -158,6 +197,8 @@ def _layout(pairs, committed=True, *, report=False):
         raise BuildError("artifact_resource_limit")
     files = {f"engine/{rule}/{version}/{suffix}" for rule, version in pairs for suffix in ENTRY_FILES}
     files.add("build_info.json")
+    if any(rule != "B001" for rule, version in pairs):
+        files.add("ledger.csv")
     if report:
         files.add("iteration_report.json")
     if committed:
@@ -290,6 +331,12 @@ def run_verified_build(directory, *, config, expected_root_sha256, version=None,
         if version is not None and ARTIFACT_KEYS.get((rule_id, version)) not in chosen:
             raise BuildError("version_not_in_build")
         has_report = "iteration_report.json" in paths
+        info = loads(data["build_info.json"])
+        if not isinstance(info, dict):
+            raise BuildError("invalid_build_info")
+        if ("ledger.csv" not in data and any(RULE_PAIRS[k][0] != "B001" for k in chosen)
+                and info.get("format") == "rulepilot-cli1-v1"):
+            raise BuildError("legacy_build_requires_original_runtime")
         if (set(paths), directories) != _layout([RULE_PAIRS[k] for k in chosen], report=has_report):
             raise BuildError("artifact_layout_mismatch")
         rule, first = RULE_PAIRS[sorted(chosen)[0]]

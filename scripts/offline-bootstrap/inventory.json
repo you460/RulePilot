@@ -222,7 +222,7 @@
     },
     "backend/app/cli/build.py": {
       "role": "business_fingerprint",
-      "sha256": "93b62bdbca30f77011634d9e392d4f671308592724214c4c2c5b98ecc0f677f5"
+      "sha256": "837c87f88e74d1a9b84753f8c888068b0de310dca64450a4cb105929066a8004"
     },
     "backend/app/evaluation.py": {
       "role": "quality",
