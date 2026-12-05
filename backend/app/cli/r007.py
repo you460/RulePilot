@@ -119,6 +119,16 @@ def prediction(task, facts, artifact_version, trace_id):
         from app.rules.r040 import evaluate as evaluator
     if task["rule_id"] == "R042":
         from app.rules.r042 import evaluate as evaluator
+    if task["rule_id"] == "R043":
+        from app.rules.r043 import evaluate as evaluator
+    if task["rule_id"] == "R045":
+        from app.rules.r045 import evaluate as evaluator
+    if task["rule_id"] == "R047":
+        from app.rules.r047 import evaluate as evaluator
+    if task["rule_id"] == "R044":
+        from app.rules.r044 import evaluate as evaluator
+    if task["rule_id"] == "R046":
+        from app.rules.r046 import evaluate as evaluator
     if task["rule_id"] == "R031":
         from app.rules.r031 import evaluate as evaluator
     if task["rule_id"] == "R032":
@@ -201,6 +211,10 @@ def inspect_task(task, job, trace, artifact_version):
         from .f07_units import inspect_page as reader
     if task["rule_id"] in {"R040", "R042"}:
         from .f07_parts import inspect_page as reader
+    if task["rule_id"] in {"R043", "R045", "R047"}:
+        from .f08_fields import inspect_page as reader
+    if task["rule_id"] in {"R044", "R046"}:
+        from .f08_status import inspect_page as reader
     if task["rule_id"] in {"R031", "R032", "R036"}:
         from .f06_warn import inspect_page as reader
     if task["rule_id"] in {"R033", "R034"}:

@@ -60,6 +60,11 @@ RULE_FACTS_CONTRACTS = {
     "R039": "list[UnitsPage]",
     "R040": "list[PartsPage]",
     "R042": "list[PartsPage]",
+    "R043": "list[FieldsPage]",
+    "R045": "list[FieldsPage]",
+    "R047": "list[FieldsPage]",
+    "R044": "list[StatusPage]",
+    "R046": "list[StatusPage]",
     "R031": "list[WarningPage]",
     "R032": "list[WarningPage]",
     "R033": "list[StepPage]",
@@ -125,6 +130,9 @@ PROJECT_FILES = (
     "backend/app/cli/f07_units.py", "backend/app/rules/f07_units.py",
     "backend/app/cli/f07_parts.py", "backend/app/rules/f07_parts.py",
     "backend/app/rules/r037.py", "backend/app/rules/r038.py", "backend/app/rules/r039.py", "backend/app/rules/r040.py", "backend/app/rules/r042.py",
+    "backend/app/cli/f08_fields.py", "backend/app/rules/f08_fields.py",
+    "backend/app/cli/f08_status.py", "backend/app/rules/f08_status.py",
+    "backend/app/rules/r043.py", "backend/app/rules/r045.py", "backend/app/rules/r047.py", "backend/app/rules/r044.py", "backend/app/rules/r046.py",
     "backend/app/cli/f06_steps.py", "backend/app/rules/f06_steps.py",
     "backend/app/cli/f06_warn.py", "backend/app/rules/f06_warn.py",
     "backend/app/rules/r031.py", "backend/app/rules/r032.py", "backend/app/rules/r033.py", "backend/app/rules/r034.py", "backend/app/rules/r036.py",
@@ -400,6 +408,16 @@ def probe(packet):
                         from app.rules.r040 import readiness
                     elif rule == "R042":
                         from app.rules.r042 import readiness
+                    elif rule == "R043":
+                        from app.rules.r043 import readiness
+                    elif rule == "R045":
+                        from app.rules.r045 import readiness
+                    elif rule == "R047":
+                        from app.rules.r047 import readiness
+                    elif rule == "R044":
+                        from app.rules.r044 import readiness
+                    elif rule == "R046":
+                        from app.rules.r046 import readiness
                     elif rule == "R031":
                         from app.rules.r031 import readiness
                     elif rule == "R032":
