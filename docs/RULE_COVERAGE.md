@@ -1,8 +1,10 @@
 # RulePilot 规则覆盖台账
 
-## 当前截面 · 2026-12-05 · F08 主线集成
+## 当前截面 · 2026-12-05 · F09 主线集成
 
-**60 条进阶规则中，50 条已登记 3.0 执行器并有正式图片推理记录。F01 至 F08 各覆盖 6/6，F09 至 F10 各覆盖 1/6。** B001 两个版本另计，尚缺 10 条进阶规则。
+**60 条进阶规则中，55 条已登记 3.0 执行器并有正式图片推理记录。F01 至 F09 各覆盖 6/6，F10 覆盖 1/6。** B001 两个版本另计，尚缺 5 条进阶规则。
+
+F09 新增五条均经单建、加载和图片推理验证。57 条目整包专项 57/57，主控独立版式 13/13。R050 的 19 个专项和 8 个公开单元均保持原有业务输出。公开审核 63/64，标注 3/3。[F09 整包验收](work-orders/F09-MAIN-INTEGRATION-07.md)
 
 F08 新增五条逐条单建、加载，52 条目整包专项 56/56，主控独立版式 15/15。既有 R048 的 17 个专项输出与封存结果一致。公开审核 63/64，标注 3/3。[F08 整包验收](work-orders/F08-MAIN-INTEGRATION-06.md)
 
@@ -78,12 +80,12 @@ PUBLIC-64 使用同一根摘要 `12f469c7a91f393fbd86b1d5b12f660490fe637ceb07ba1
 | R046 | F08 | [evaluate](../backend/app/rules/r046.py) | 3.0 | 单建 / 已加载 | 18/18 | 0/0 | [核验](../runtime/f08-main-integration-06/verification.json) |
 | R047 | F08 | [evaluate](../backend/app/rules/r047.py) | 3.0 | 单建 / 已加载 | 8/8 | 0/0 | [核验](../runtime/f08-main-integration-06/verification.json) |
 | R048 | F08 | [evaluate](../backend/app/rules/r048.py) | 3.0 | 单建 / 已加载 | 17/17 | 4/4 | [清单](../runtime/adv-r048-public-01/release/build/artifact_manifest.json) · [命令](../runtime/adv-r048-public-01/release/commands.jsonl) · [轨迹](../runtime/adv-r048-public-01/release/synthetic/out/predictions.jsonl.a201e63cdfba44bea81d29c8dec75238.trace.json) · [公开](../runtime/adv-r048-public-01/release/public/out/predictions.jsonl) |
-| R049 | F09 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
+| R049 | F09 | [evaluate](../backend/app/rules/r049.py) | 3.0 | 单建 / 已加载 | 11/11 | 0/0 | [核验](../runtime/f09-main-accepted-07/verification.json) |
 | R050 | F09 | [evaluate](../backend/app/rules/r050.py) | 3.0 | 单建 / 已加载 | 19/19 | 8/8 | [清单](../runtime/adv-r050-public-01/release/build/artifact_manifest.json) · [命令](../runtime/adv-r050-public-01/release/commands.jsonl) · [轨迹](../runtime/adv-r050-public-01/release/synthetic/out/predictions.jsonl.422e647edc2a484fb5d96ecc82f6ec84.trace.json) · [公开](../runtime/adv-r050-public-01/release/public/out/predictions.jsonl) |
-| R051 | F09 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R052 | F09 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R053 | F09 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
-| R054 | F09 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
+| R051 | F09 | [evaluate](../backend/app/rules/r051.py) | 3.0 | 单建 / 已加载 | 13/13 | 0/0 | [核验](../runtime/f09-main-accepted-07/verification.json) |
+| R052 | F09 | [evaluate](../backend/app/rules/r052.py) | 3.0 | 单建 / 已加载 | 13/13 | 0/0 | [核验](../runtime/f09-main-accepted-07/verification.json) |
+| R053 | F09 | [evaluate](../backend/app/rules/r053.py) | 3.0 | 单建 / 已加载 | 11/11 | 0/0 | [核验](../runtime/f09-main-accepted-07/verification.json) |
+| R054 | F09 | [evaluate](../backend/app/rules/r054.py) | 3.0 | 单建 / 已加载 | 9/9 | 0/0 | [核验](../runtime/f09-main-accepted-07/verification.json) |
 | R055 | F10 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
 | R056 | F10 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
 | R057 | F10 | 未见实现 | 未登记 | 未知 | 未知 | 0/0 | 无运行记录 |
@@ -120,11 +122,11 @@ PUBLIC-64 使用同一根摘要 `12f469c7a91f393fbd86b1d5b12f660490fe637ceb07ba1
 | F06 警示与说明内容 | 6 | 6 | R035 | 4 |
 | F07 参数与数值关系 | 6 | 6 | R041 | 4 |
 | F08 证明文件结构与时效 | 6 | 6 | R048 | 4 |
-| F09 跨材料关系核验 | 6 | 1 | R050 | 8 |
+| F09 跨材料关系核验 | 6 | 6 | R050 | 8 |
 | F10 适用条件与规则边界 | 6 | 1 | R060 | 4 |
-| 合计 | 60 | 50 | 10 个 ID | 44 |
+| 合计 | 60 | 55 | 10 个 ID | 44 |
 
-F09 至 F10 各有 5 条尚待接入，合计 10 条。F03 至 F08 各自新增的五条都没有对应公开开发单元，其专项运行记录来自自造材料。
+F10 尚有 5 条待接入。F03 至 F09 各自新增的五条都没有对应公开开发单元，其专项运行记录来自自造材料。
 
 ### 全登记构建与发布回归
 

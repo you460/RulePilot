@@ -190,7 +190,7 @@
     },
     "backend/app/cli/r007.py": {
       "role": "business_fingerprint",
-      "sha256": "75f4641e78942aa72d1bd3823a66f352a7018e9340a293aa75cfb520c3cf75ba"
+      "sha256": "bc36555c508a7b8418e923f05df3f68bd9ab665d34009383cd043511660b63c4"
     },
     "backend/app/rules/advanced_f02.py": {
       "role": "business_fingerprint",
@@ -214,7 +214,7 @@
     },
     "backend/app/cli/runtime.py": {
       "role": "business_fingerprint",
-      "sha256": "f88730472b4ceb098fae9cfd3f5373891830a7e3b6c9bae42e23abe619558261"
+      "sha256": "bb877124ef06c827f61dcf429a2e19befd3c0b51933fa89559778d236d2381ef"
     },
     "backend/app/cli/official.py": {
       "role": "business_fingerprint",
@@ -515,6 +515,42 @@
     "backend/app/rules/r046.py": {
       "role": "business_fingerprint",
       "sha256": "ed51e398e823d1d7bcf2142667f398a51e450c22137cffdf514d976f6291bc3d"
+    },
+    "backend/app/cli/f09_identity.py": {
+      "role": "business_fingerprint",
+      "sha256": "59f150ff24f4725061c9e2f0591dbb72b42b8d6e5dc46cf3f11d9b1b995433e8"
+    },
+    "backend/app/rules/f09_identity.py": {
+      "role": "business_fingerprint",
+      "sha256": "5d7b9f675a8d3b7333260fb7bd167793d710a515ddce78d8f20c59ba06e0e802"
+    },
+    "backend/app/cli/f09_spec.py": {
+      "role": "business_fingerprint",
+      "sha256": "9850c4a1944f87cceb816830d6e1acd29065b4ddef6a9306368702d6b5e4e068"
+    },
+    "backend/app/rules/f09_spec.py": {
+      "role": "business_fingerprint",
+      "sha256": "c201871a7476a385675e4e0350dc9d7b1fee03b031d324db5c85b8572fd9c312"
+    },
+    "backend/app/rules/r049.py": {
+      "role": "business_fingerprint",
+      "sha256": "7cbb9576d9ca956a3e94ba91be49e11dfc5e838fa2ca2f5320b1c3ffa8d58f22"
+    },
+    "backend/app/rules/r053.py": {
+      "role": "business_fingerprint",
+      "sha256": "900b08048c93493412d8a29b346b7f41d4ca960af36f26a3ee7ea39a541d6825"
+    },
+    "backend/app/rules/r054.py": {
+      "role": "business_fingerprint",
+      "sha256": "a38bbe1149dc29846d55f3d9fe703e71b0020d88a79726a4a5b937f16dd4abe6"
+    },
+    "backend/app/rules/r051.py": {
+      "role": "business_fingerprint",
+      "sha256": "910a77cb6e73700ed999add09b8216dab2286f6058f43abe8f1303c951481020"
+    },
+    "backend/app/rules/r052.py": {
+      "role": "business_fingerprint",
+      "sha256": "a80ec9f83cb1336534409792da7d475fc21c9e9a3d85561e215a3db1c263c3bd"
     }
   },
   "official": {
