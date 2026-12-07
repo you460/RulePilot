@@ -91,6 +91,8 @@ def page_facts(material, ocr, context, inspection=None):
     source = {k: material[k] for k in ("material_id", "page_index")}
     fields = read_fields(ocr)
     inspection = inspection or {}
+    if inspection.get("complete") and inspection.get("coverage_reread"):
+        fields["covered_models"] = [inspection["coverage_reread"]["field"]]
     kind = inspection.get("kind", "unknown")
     # Unclassified pages may carry field candidates, but are never active records.
     page = dict(source=source, access="ok", content_kind=kind,
@@ -117,6 +119,9 @@ def page_facts(material, ocr, context, inspection=None):
             return dict(status="unknown", value=None)
         entry = matches[0]
         record["field_sources"][name] = [dict(source, bbox=entry["bbox"])]
+        verified = inspection.get("readings", {}).get(name, {}).get("value")
+        if verified:
+            return dict(status="value", value=verified)
         if name in ("material_number", "start_date", "end_date") and inspection:
             proof = inspection.get("readings", {}).get(name, {})
             value = proof.get("value")
@@ -133,6 +138,7 @@ def page_facts(material, ocr, context, inspection=None):
         carrier = geometry.get("carrier", "unknown")
         basis = geometry.get("basis")
         state = {"continuous_stroke_touches_both_frames":"attached",
+                 "anchored_tether_touches_tag_outline":"attached",
                  "two_terminated_free_ends_and_open_gap":"detached"}.get(basis,"unknown")
         relation = geometry.get("relation_bbox")
         connection = dict(source,bbox=relation) if relation else None
@@ -167,7 +173,8 @@ def simulated_front_label(material, context, ocr, inspection):
             or inspection.get("voided") != "no"):
         return
     heading = inspection["heading_bbox"]
-    if not any(b == heading and re.match(r"^(?:包装资料|包装标签)/正面(?:档案|$)", compact(t))
+    if not any(b == heading and (re.match(r"^(?:包装资料|包装标签)/正面(?:档案|$)", compact(t))
+               or inspection.get("framed_stock") and inspection.get("face_heading"))
                for t, b in lines_by_row(ocr)):
         return
     frame = inspection["frame_bbox"]
@@ -250,13 +257,14 @@ def extract(task, input_root, output_root, observations, *, annotation_pages=(),
         context = contexts.get(material["material_id"], {}) if isinstance(contexts, dict) else None
         if not isinstance(context, dict):
             raise ExtractionFailure("invalid_material_context", material)
-        rows = pixel_rows(ocr)
-        inspection = inspect_record(data, material, ocr, rows, review_evidence=review_evidence)
+        color_rows = [] if review_evidence and set(read_fields(ocr)) == {"material_number"} else None
+        rows = pixel_rows(ocr, color_rows=color_rows)
+        inspection = inspect_record(data, material, ocr, rows, review_evidence=review_evidence, color_rows=color_rows)
         if inspection.get("geometry",{}).get("surface_boundary"):
             aligned = reread_surface_coordinates(data,material,ocr,inspection)
             if aligned is not None:
                 aligned_ocr = dict(ocr,lines=aligned)
-                updated = inspect_record(data, material, aligned_ocr, rows, review_evidence=review_evidence)
+                updated = inspect_record(data, material, aligned_ocr, rows, review_evidence=review_evidence, color_rows=color_rows)
                 if updated.get("geometry",{}).get("surface_boundary")==inspection["geometry"]["surface_boundary"]:
                     observation["original_ocr_lines"] = ocr["lines"]
                     ocr = observation["ocr"] = aligned_ocr
@@ -301,7 +309,7 @@ def extract(task, input_root, output_root, observations, *, annotation_pages=(),
     return facts
 
 # Pixel coordinates in this module use half-open rectangles on the original page.
-def pixel_rows(ocr):
+def pixel_rows(ocr, *, color_rows=None):
     bmp = gzip.decompress(base64.b64decode(ocr.pop("raster")))
     w, h, planes, depth = struct.unpack_from("<iiHH", bmp, 18)
     if (w, h, planes, depth) != (ocr["width"], ocr["height"], 1, 24):
@@ -311,6 +319,8 @@ def pixel_rows(ocr):
     rows = []
     for y in range(h - 1, -1, -1):
         line = bmp[start+y*stride:start+y*stride+w*3]
+        if color_rows is not None:
+            color_rows.append(line)
         rows.append(bytes(map(min, line[0::3], line[1::3], line[2::3])))
     return rows
 
@@ -355,6 +365,8 @@ def number_reading(name, primary, local, rows, w, h):
     proof = dict(first=primary["text"], second=local["text"], field_bbox=primary["bbox"])
     pattern = (r"([A-Za-z]{4})[.．。·一\-]?([0-9]+)" if name == "material_number"
                else r"([0-9]{4})[.．。·一\-]([0-9]{2})[.．。·一\-]([0-9]{2})")
+    if name in ("model", "covered_models"):
+        pattern = r"([A-Za-z0-9]+)[一\-]([A-Za-z0-9]+)"
     reads = [re.fullmatch(pattern, re.sub(r"\s+", "", v)) for v in (proof["first"], proof["second"])]
     if not all(reads) or reads[0].groups() != reads[1].groups():
         proof["issue"] = "text_passes_uncertain"
@@ -560,7 +572,7 @@ def reread_surface_coordinates(data, material, ocr, inspection):
     return aligned
 
 
-def filled_package_face(rows, caption):
+def filled_package_face(rows, caption, *, minimum_shade=192):
     """Locate a closed, flat face around the observed package caption.
 
     Each side must have the same visible contrast to the surrounding stock.
@@ -574,7 +586,7 @@ def filled_package_face(rows, caption):
             continue
         row = rows[y]
         shade = row[x0]
-        if shade < 192:
+        if shade < minimum_shade:
             continue
         swatch = bytes([shade])
         left = len(row[:x0+1].rstrip(swatch))
@@ -648,7 +660,7 @@ def carrier_geometry(rows, ocr, frame, seen, header, secondary):
     return proof, ink
 
 
-def unaccounted_ink(rows, ocr, frame, second, geometry, joint_ink, *, classified_spans=()):
+def unaccounted_ink(rows, ocr, frame, second, geometry, joint_ink, *, classified_spans=(), stock=None):
     """Conservative negative-evidence gate for flat, ruled, high-contrast documents.
     Account for OCR word regions and long straight rules. Other ink blocks clearance.
     Called only after all recognized rows have been independently classified.
@@ -661,6 +673,19 @@ def unaccounted_ink(rows, ocr, frame, second, geometry, joint_ink, *, classified
             colours.add(m.group(1)[0])
     table = bytes(0 if n in colours else 1 for n in range(256))
     mask = [bytearray(r.translate(table)) for r in rows]
+    if stock:
+        # The stock is bounded by four verified edges. Only its exposed surface
+        # around the field card is background; markings inside the card remain.
+        x0,y0,x1,y1 = stock["pixel_box"]
+        l,t,r,b = frame
+        shade = stock["face_shade"]
+        clear = bytes(0 if n == shade else table[n] for n in range(256))
+        for y in range(y0,y1):
+            if t <= y < b:
+                mask[y][x0:l] = rows[y][x0:l].translate(clear)
+                mask[y][r:x1] = rows[y][r:x1].translate(clear)
+            else:
+                mask[y][x0:x1] = rows[y][x0:x1].translate(clear)
     word_boxes = [word["rect"] for line in ocr["lines"] for word in line["words"]]
     for line in second["lines"]:
         for word in line["words"]:
@@ -686,6 +711,8 @@ def unaccounted_ink(rows, ocr, frame, second, geometry, joint_ink, *, classified
                         break
                     mask[y][x]=0
     clear_outline(left,top,right,bottom)
+    if stock:
+        clear_outline(*stock["outline_px"])
     if geometry.get("package_bbox") and "surface_boundary" not in geometry:
         clear_outline(*pixels(geometry["package_bbox"],w,h))
     for x, y, end in joint_ink:
@@ -713,7 +740,7 @@ def unaccounted_ink(rows, ocr, frame, second, geometry, joint_ink, *, classified
     return remaining, bbox
 
 
-def blank_around_number(rows, frame, number_box):
+def blank_around_number(color_rows, frame, number_box):
     """Inspect the visible card interior outside its independently read number line."""
     left, top, right, bottom = frame
     x0, y0, x1, y1 = number_box
@@ -724,26 +751,91 @@ def blank_around_number(rows, frame, number_box):
         return False
     if max(y0 - top, bottom - y1) < y1 - y0:
         return False
-    stock = rows[top][left]
-    if stock < 224:
+    if color_rows is None:
         return False
-    pixel = bytes([stock])
+    # Compare complete BGR pixels. Two different pastel surfaces can have the same minimum channel.
+    pixel = color_rows[top][3*left:3*(left+1)]
+    if min(pixel) < 224:
+        return False
     for y in range(top, bottom):
-        strips = (rows[y][left:right],) if y < y0-3 or y >= y1+3 else (
-            rows[y][left:x0-3], rows[y][x1+3:right])
-        if any(strip.strip(pixel) for strip in strips):
+        spans = ((left,right),) if y < y0-3 or y >= y1+3 else ((left,x0-3),(x1+3,right))
+        if any(color_rows[y][3*a:3*b] != pixel*(b-a) for a,b in spans):
             return False
     return True
 
 
-def inspect_record(data, material, ocr, rows=None, *, review_evidence=False):
+def reread_coverage_row(data, material, rows, frame, primary, secondary, neighbours):
+    """Read the same unclassified row at two scales within its own certificate."""
+    from .r035 import opaque_patch
+    width, height = len(rows[0]), len(rows)
+    x,y,right,bottom = pixels(primary, width, height)
+    row_height = bottom-y
+    if row_height <= 0:
+        return None
+    fx,fy,fr,fb = frame
+    mapped = [fx + secondary[0]*(fr-fx), fy + secondary[1]*(fb-fy),
+              fx + secondary[2]*(fr-fx), fy + secondary[3]*(fb-fy)]
+    if any(abs(a-b) > row_height/3 for a,b in zip((x,y,right,bottom), mapped)):
+        return None
+    margin = round(row_height * 0.625)
+    crop = [max(fx+4,x-margin),max(fy+4,y-margin),min(fr-4,right+margin),min(fb-4,bottom+margin)]
+    if not encloses(crop, (x,y,right,bottom)) or opaque_patch(rows,crop):
+        return None
+    if any(crop[1] < pixels(box,width,height)[3] and pixels(box,width,height)[1] < crop[3]
+           for box in neighbours):
+        return None
+    reads = []
+    word_boxes = []
+    for scale in (1,2):
+        try:
+            view = recognize(data,material,crop,scale=scale)
+        except ExtractionFailure:
+            return None
+        lines = list(lines_by_row(view))
+        fields = read_fields(view)
+        if len(lines)!=1 or set(fields)!={"covered_models"} or not compact(lines[0][0]).startswith("覆盖型号:"):
+            return None
+        entry = fields["covered_models"][0]
+        left,top,r,b = pixels(entry["bbox"],view["width"],view["height"])
+        observed = (crop[0]+left/scale,crop[1]+top/scale,crop[0]+r/scale,crop[1]+b/scale)
+        if any(abs(a-b) > row_height/3 for a,b in zip((x,y,right,bottom),observed)):
+            return None
+        reads.append(dict(entry,bbox=normalize(observed,width,height)))
+        for line in view["lines"]:
+            for word in line["words"]:
+                wx,wy,ww,wh = word["rect"]
+                word_boxes.append([round(crop[0]+wx/scale),round(crop[1]+wy/scale),
+                                   round(crop[0]+(wx+ww)/scale),round(crop[1]+(wy+wh)/scale)])
+    if compact(reads[0]["raw"]) != compact(reads[1]["raw"]):
+        return None
+    proof = number_reading("covered_models",reads[0],reads[1],rows,width,height)
+    if not proof.get("value"):
+        if not (reads[0]["text"]==reads[1]["text"] and re.fullmatch(r"[A-Za-z0-9]+",reads[0]["text"])):
+            return None
+        proof = dict(first=reads[0]["text"],second=reads[1]["text"],value=reads[0]["text"],
+                     field_bbox=reads[0]["bbox"])
+    return dict(crop_px=crop,field=reads[0],raw_reads=[r["raw"] for r in reads],proof=proof,
+                word_boxes_px=word_boxes)
+
+
+def inspect_record(data, material, ocr, rows=None, *, review_evidence=False, color_rows=None):
     if rows is None:
-        rows = pixel_rows(ocr)
+        color_rows = [] if review_evidence and set(read_fields(ocr)) == {"material_number"} else None
+        rows = pixel_rows(ocr, color_rows=color_rows)
     w,h = ocr["width"], ocr["height"]
     fields = read_fields(ocr)
     seen = [(compact(raw), box) for raw,box in lines_by_row(ocr)]
-    headings = [(HEADINGS[re.split(r"/|档案",t)[0]], box) for t,box in seen if re.fullmatch(r"(?:包装资料|包装标签|证明文件)(?:/正面)?(?:档案[0-9]+)?", t)]
+    headings = [(HEADINGS[m[1]], box) for t,box in seen
+                if (m := re.fullmatch(r"(包装资料|包装标签|证明文件)(?:/正面)?(?:档案[0-9]+)?", t))]
     result = dict(kind="unknown", voided="unknown", complete=False, readings={}, basis="unresolved_record")
+    if not headings and material["role"]=="package_photos":
+        from .f06_warn import TITLE
+        # A heading on its own cannot establish label placement or active status.
+        # Keep mixed descriptions, document titles and status marks out of headings.
+        headings = [("package", box) for text,box in seen
+                    if TITLE.fullmatch(text.upper()) and re.fullmatch(r"[A-Za-z\u4e00-\u9fff]+(?:[/／]正面)?", text)]
+        if len(headings)==1:
+            result["face_heading"] = True
     if not fields or len(headings)!=1 or any(len(entries)!=1 for entries in fields.values()):
         return result
     kind, header = headings[0]
@@ -758,12 +850,30 @@ def inspect_record(data, material, ocr, rows=None, *, review_evidence=False):
         return result
     box = normalize(frame,w,h)
     result["frame_bbox"] = box
+    stock = None
+    if header[3] < box[1]:
+        header_px = pixels(header,w,h)
+        surface, boundary = filled_package_face(rows,header_px,minimum_shade=169)
+        outline = enclosing_frame(rows,[header_px,frame]) if surface else None
+        if outline and encloses(surface,frame) and encloses(outline,surface):
+            stock = dict(boundary, outline_px=outline)
+            result["framed_stock"] = stock
     second = recognize(data, material, frame)
     result["local_ocr"] = dict(pixel_crop=frame, scale=2, lines=second["lines"])
     local = read_fields(second)
-    for name in expected & fields.keys() & local.keys() & {"material_number","start_date","end_date"}:
+    numeric_fields = {"material_number","start_date","end_date"}
+    corroborate = numeric_fields | ({"model","covered_models"} if stock else set())
+    for name in expected & fields.keys() & local.keys() & corroborate:
         if len(local[name]) == 1:
             result["readings"][name] = number_reading(name, fields[name][0], local[name][0], rows,w,h)
+            if stock and not result["readings"][name].get("value"):
+                from .annotation_lines import field_tail
+                title = next(title for title,key in FIELDS.items() if key==name)
+                first_tail = field_tail(ocr, fields[name][0], title, rows, [0,0,w,h])
+                next_tail = field_tail(second, local[name][0], title, rows, frame)
+                if first_tail and next_tail and first_tail[0][0]==next_tail[0][0] and first_tail[0][0].endswith((":", "：")):
+                    result["readings"][name] = number_reading(name, dict(fields[name][0],text=first_tail[0][1]),
+                                                               dict(local[name][0],text=next_tail[0][1]), rows,w,h)
     inside = [(t,b) for t,b in seen if encloses(box,b)]
     secondary = [compact(t) for t,_ in lines_by_row(second)]
     secondary_fields = {compact(entry["raw"]) for group in local.values() for entry in group}
@@ -782,6 +892,45 @@ def inspect_record(data, material, ocr, rows=None, *, review_evidence=False):
     outside = [(t,b) for t,b in seen if not encloses(box,b) and b!=header and
                b!=geometry.get("package_caption_bbox") and not ADMIN.fullmatch(t)]
     extras = [(t,b) for t,b in inside if t not in field_rows and not status_mark(t) and t not in captions]
+    if (kind=="package" and material["role"]=="package_photos" and result.get("face_heading")
+            and not outside and not first_marks and not second_marks and len(inside)==len(secondary)==3
+            and set(fields)==set(local)==expected and len(extras)==len(secondary_extra)==1
+            and extras[0][0]==secondary_extra[0] in {"附签","固定附签","HANGTAG"}):
+        from .b001_surface import overlapping_tag
+        from .annotation_lines import field_tail
+        tag_geometry=overlapping_tag(rows,ocr,second,frame,header,extras[0][1])
+        if tag_geometry:
+            confirmed={}
+            for title,name in (("型号","model"),("材料编号","material_number")):
+                primary=fields[name][0]
+                first_tail=field_tail(ocr,primary,title,rows,[0,0,w,h])
+                local_tail=field_tail(second,local[name][0],title,rows,frame)
+                if not first_tail or not local_tail or first_tail[0][0]!=local_tail[0][0] or not first_tail[0][0].endswith("："):
+                    break
+                proof=number_reading(name,dict(primary,text=first_tail[0][1]),
+                                     dict(local[name][0],text=local_tail[0][1]),rows,w,h)
+                if not proof.get("value"):
+                    break
+                confirmed[name]=proof
+            if set(confirmed)==expected:
+                result.update(geometry=tag_geometry,complete=True,voided="no",status_bbox=box,
+                              readings=confirmed,basis="two_reads_on_closed_tag_and_accounted_scene")
+                return result
+    reread_boxes = []
+    if (kind == "certificate" and material["role"] == "certificate_pages"
+            and stock and not outside and not first_marks and not second_marks
+            and len(extras) == len(secondary_extra) == 1 and len(inside) == len(secondary) == len(expected)
+            and set(fields) == set(local) == numeric_fields
+            and all(result["readings"].get(n,{}).get("value") for n in numeric_fields)):
+        local_box = next(b for t,b in lines_by_row(second) if compact(t)==secondary_extra[0])
+        neighbours = [b for t,b in seen if b!=extras[0][1]]
+        reread = reread_coverage_row(data,material,rows,frame,extras[0][1],local_box,neighbours)
+        if reread:
+            result["coverage_reread"] = reread
+            result["readings"]["covered_models"] = reread["proof"]
+            fields["covered_models"] = local["covered_models"] = [reread["field"]]
+            reread_boxes = reread["word_boxes_px"]
+            extras, secondary_extra = [], []
     result["unclassified_rows"] = [t for t,b in outside+extras]+secondary_extra
     # Establish that no certificate page was supplied without asserting any field value or active status.
     # This gate only covers a flat, closed, single packaging record. Unaccounted marks defeat it.
@@ -803,15 +952,17 @@ def inspect_record(data, material, ocr, rows=None, *, review_evidence=False):
                     [x+b[0]*(right-x), y+b[1]*(bottom-y), x+b[2]*(right-x), y+b[3]*(bottom-y)],w,h))
         result["basis"] = "unclassified_page_marks"
         return result
-    residual, residual_box = unaccounted_ink(rows, ocr, frame, second, geometry, joint_ink)
+    residual, residual_box = unaccounted_ink(rows, ocr, frame, second, geometry, joint_ink,
+                                           classified_spans=reread_boxes, stock=stock)
     result["unexplained_pixels"] = residual
     if residual > 6:
         result["unexplained_bbox"] = normalize(residual_box,w,h)
         result["basis"] = "ink_outside_recognized_regions"
         return result
     agreed = (set(fields)==expected==set(local) and all(len(local[n])==1 for n in expected)
-              and all(re.fullmatch(PATTERNS[n],fields[n][0]["text"]) and
-                      fields[n][0]["text"]==local[n][0]["text"]
+              and all((re.fullmatch(PATTERNS[n],fields[n][0]["text"]) and
+                      fields[n][0]["text"]==local[n][0]["text"]) or
+                      re.fullmatch(PATTERNS[n], result["readings"].get(n,{}).get("value") or "")
                       for n in expected-{"material_number","start_date","end_date"})
               and all(result["readings"].get(n,{}).get("value") for n in expected & {"material_number","start_date","end_date"}))
     if len(first_marks)==1 and second_marks==[first_marks[0][0]]:
@@ -844,8 +995,10 @@ def inspect_record(data, material, ocr, rows=None, *, review_evidence=False):
 
     if (review_evidence and kind == "package" and set(fields) == set(local) == {"material_number"}
             and len(inside) == len(secondary) == 1 and not first_marks and not second_marks
-            and result["readings"].get("material_number", {}).get("value")
-            and blank_around_number(rows, frame, pixels(fields["material_number"][0]["bbox"], w, h))):
-        result.update(complete=True, voided="no", status_bbox=box, absent_model_bbox=box,
-                      basis="closed_number_only_label_with_verified_blank_interior")
+            and result["readings"].get("material_number", {}).get("value")):
+        blank = blank_around_number(color_rows, frame, pixels(fields["material_number"][0]["bbox"], w, h))
+        result["uniform_blank_interior_verified"] = blank
+        if blank:
+            result.update(complete=True, voided="no", status_bbox=box, absent_model_bbox=box,
+                          basis="closed_number_only_label_with_verified_blank_interior")
     return result

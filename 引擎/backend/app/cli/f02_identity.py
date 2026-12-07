@@ -58,10 +58,36 @@ def groups(rows, frame):
     return [ink_box(rows,box) for box in blocks]
 
 
-def inspect_page(data,material,log):
+def inspect_bound_identity(rule, data, material, log):
+    from .f02_card import card
+
+    page = recognize(data, material)
+    page_rows = (page, pixel_rows(page))
+    original = inspect_page(data, material, log, page_rows=page_rows)
+    if original.complete:
+        return original
+    record = card(rule, data, material, log, page_rows=page_rows)
+    if record is not None:
+        return record
+    if rule == "R009":
+        from .r009_serial import inspect_serial as reader
+    else:
+        from .r011_document import read_document
+        from .r011_proof import inspect_page as reader
+        if material["role"] == "certificate_pages":
+            doc = read_document(data, material, log, page_rows=page_rows)
+            if doc is not None:
+                return doc
+    return reader(data, material, log, page_rows=page_rows) or original
+
+
+def inspect_page(data,material,log,*,page_rows=None):
     src={k:material[k] for k in ("material_id","page_index")}
-    page=recognize(data,material)
-    rows=pixel_rows(page)
+    if page_rows is None:
+        page=recognize(data,material)
+        rows=pixel_rows(page)
+    else:
+        page,rows=page_rows
     w,h=page["width"],page["height"]
     lines=[(raw,pixels(box,w,h)) for raw,box in lines_by_row(page)]
     frames=list(panels(rows))
@@ -129,13 +155,23 @@ def inspect_page(data,material,log):
     package=[box for title,box in titles if title.upper()=="OUTERPACKAGE" or title=="外包装"]
     cert=[box for title,box in titles if certificate_title(title)]
     if role=="certificate_pages" and len(cert)==1:
-        numbered=[box for title,box in titles if (m:=PAGE_AND_TOTAL.fullmatch(title)) and tuple(map(int,m.groups()))==(1,1)]
+        numbers=[(tuple(map(int,m.groups())),box) for title,box in titles if (m:=PAGE_AND_TOTAL.fullmatch(title))]
         legends=[(title.upper(),box) for title,box in titles if title.upper() in ("OLDTONEWREPLACEMENT","MODELLIST","CATALOGOFMODELS")]
-        if len(numbered)!=1 or len(legends)!=1:
+        if len(numbers)!=1 or len(legends)!=1:
             regions.extend(ref(box) for _,box in outside)
             return finish("proof","证明页码、替代语义或清单标题未核实。")
+        (number,total),page_box = numbers[0]
+        pagination = dict(printed_page=number, printed_total=total)
+        if (number,total) != (1,1):
+            local = PAGE_AND_TOTAL.fullmatch(compact(text_at(crop(page_box),page_box)))
+            if not local or tuple(map(int,local.groups())) != (number,total):
+                regions.append(ref(page_box))
+                return finish("proof","证明页脚的印刷页码未能复核。")
+        if not 1 <= number <= total:
+            regions.append(ref(page_box))
+            return finish("proof","印刷页码超出同页标明的印刷总页数。", **pagination)
         legend,header=legends[0]
-        used=[cert[0],numbered[0],header]
+        used=[cert[0],page_box,header]
         regions.extend(ref(box) for box in used)
         pairs=[]
         known=[]
@@ -166,7 +202,8 @@ def inspect_page(data,material,log):
         if not complete and material["media_type"] == "image/jpeg":
             complete = (jpeg_clear_face(rows, face, shade, [*used, *(f for f, _ in frames)])
                         and jpeg_clear_face(rows, [0, 0, w, h], 255, [face], shade))
-        return finish("proof",f"证明表头 {legend}，逐行读数 {known}，完整检查范围 {complete}。",pairs=pairs,complete=complete)
+        return finish("proof",f"印刷页码 {number}/{total}，证明表头 {legend}，逐行读数 {known}，完整检查范围 {complete}。",
+                      pairs=pairs,complete=complete,**pagination)
     is_product=role=="product_photos" and len(product)==1
     if not is_product and not (role=="package_photos" and len(package)==1):
         return finish("unknown","材料角色与可见物件标题未能绑定。")

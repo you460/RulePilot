@@ -10,6 +10,8 @@ class IdentityPage(StrictModel):
     blank: bool = False
     value: str | None = None
     item: str | None = None
+    printed_page: int | None = None
+    printed_total: int | None = None
     sha256: str
     pairs: list[tuple[str,str]] = []
     regions: list[Source] = []

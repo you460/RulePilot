@@ -105,8 +105,11 @@ def inspect_page(data,material,log):
     def result(basis,fields=(),face=None,complete=False):
         return LabelPage(source=ref(face) if face else src,fields=list(fields),complete=complete,basis=basis)
 
-    if not any(re.match(r"^(包装资料|包装标签|附签|外包装|OUTERPACKAGE)(?:/|档案|$)",
-                        "".join(s.split()).upper()) for s,_ in lines):
+    from .f01_boundary import FACE_CAPTION
+    face_captions = [box for text, box in lines if material["role"] == "package_photos"
+                     and FACE_CAPTION.fullmatch("".join(text.split()))]
+    if not face_captions and not any(re.match(r"^(包装资料|包装标签|附签|外包装|OUTERPACKAGE)(?:/|档案|$)",
+                                              "".join(s.split()).upper()) for s,_ in lines):
         return result("材料中的标签载体未确认。")
     fields=[]
     frames={}
@@ -171,7 +174,7 @@ def inspect_page(data,material,log):
     if not valid or any(field.boundary is None for field in fields):
         return result("可见字段未能绑定到独立且完整的标签边界。",fields)
     face,shade=valid[0][1]
-    excluded=[frame for frame,_ in valid]
+    excluded=[frame for frame,_ in valid] + face_captions
     for text,box in lines:
         if "".join(text.split()).startswith(("运输记录","包装资料","外包装","OUTERPACKAGE")):
             excluded.append(box)

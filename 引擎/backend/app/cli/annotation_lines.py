@@ -430,6 +430,9 @@ def observe_lines(ocr, inspection, rows):
             elif a!=b or re.search(r"[.．。·一]",value):
                 observation["failure"] = "number_glyphs_unconfirmed"
                 continue
+        elif (model_value := inspection.get("readings",{}).get("model",{}).get("value")) and a[0]==b[0] and all(
+                raw.strip().replace("一","-")==model_value for _,raw in (a,b)):
+            value = value.replace("一","-")
         elif a!=b:
             observation["failure"] = "line_transcription_unconfirmed"
             continue

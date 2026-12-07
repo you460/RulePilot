@@ -164,7 +164,71 @@ def stacked_pairs(ocr):
         previous_text = text
 
 
-def inspect_page(data, material, log, *, height=False):
+def panel_capacity(ocr, rows, panels, source):
+    """Read capacity labels from their printed glyphs and region-matched OCR."""
+    if len(panels) != 1 or panels[0]["patch_px"] is not None:
+        return []
+    panel = panels[0]
+    left, top, right, bottom = panel["frame_px"]
+    width, height = ocr["width"], ocr["height"]
+    native = []
+    for raw, box in lines_by_row(ocr):
+        text = "".join(raw.split())
+        if TITLE.fullmatch(text.upper()):
+            continue
+        cx = (box[0] + box[2]) * width / 2
+        cy = (box[1] + box[3]) * height / 2
+        if not (left < cx < right and top < cy < bottom):
+            return []
+        native.append((text, cy))
+
+    crop = panel["crop"]
+    local = []
+    for line in crop["lines"]:
+        rects = [word["rect"] for word in line["words"]]
+        if rects:
+            center = (min(r[1] for r in rects) + max(r[1]+r[3] for r in rects)) / 2
+            local.append(("".join(line["text"].split()), top + center*(bottom-top)/crop["height"]))
+
+    capacity_keys = [key for key, field in KEYS.items() if field == "capacity"]
+    headings = "|".join(map(re.escape, capacity_keys))
+    separator = r"[:：.．·,，]"
+    quantity = r"([0-9]+(?:[.．·][0-9]+)?[A-Za-z]+)"
+    pattern = re.compile(rf"(?:{headings})?{separator}?{quantity}")
+    decimal = str.maketrans({"．": ".", "·": "."})
+    occupied = bytes(min(row[left+4:right-4]) < 145 for row in rows[top+4:bottom-4])
+    readings = []
+    bands = list(re.finditer(b"\x01+", occupied))
+    for band in bands:
+        y = top + 4 + band.start()
+        end = top + 4 + band.end()
+        native_row = [s for s, cy in native if len(bands)==1 or y-3 <= cy <= end+3]
+        crop_row = [s for s, cy in local if len(bands)==1 or y-3 <= cy <= end+3]
+        words = native_row + crop_row
+        hint = next((key for key in capacity_keys if any(s.startswith(key) for s in words)), "")
+        if not hint or not native_row or not crop_row:
+            return []
+        printed = visual_line(rows, [left+4,y,right-4,end], hint)
+        if not printed or not printed.startswith(hint + ": "):
+            return []
+        value = printed.split(": ", 1)[1]
+        if not re.fullmatch(quantity, value):
+            return []
+        # Some fonts lose the decimal at both OCR scales. Its low physical position
+        # between two digits was checked by visual_line. An explicit conflicting
+        # digit, decimal position or unit from either readable OCR vetoes recovery.
+        matches = [m[1].translate(decimal) for s in words if (m := pattern.fullmatch(s))]
+        if not matches or any(s != value and not ("." not in s and s == value.replace(".", ""))
+                              for s in matches):
+            return []
+        xs = [x for x in range(left+4,right-4) if any(row[x] < 145 for row in rows[y:end])]
+        box = normalize([xs[0], y, xs[-1]+1, end], width, height)
+        readings.append(Reading(source=dict(material_id=source.material_id,
+                                            page_index=source.page_index,bbox=box),text=printed))
+    return readings
+
+
+def inspect_page(data, material, log, *, height=False, capacity=False):
     decoded = None
     if material["role"] == "package_photos":
         ocr = recognize(data, material)
@@ -176,6 +240,11 @@ def inspect_page(data, material, log, *, height=False):
         if fallback:
             return fallback
     readings=[r for panel in page.panels for r in panel.readings]
+    if capacity and page.package and log.get("panels"):
+        recovered=panel_capacity(ocr,rows,log["panels"],page.source)
+        if recovered:
+            readings=recovered
+            log["capacity_pixel_check"]=[reading.model_dump() for reading in recovered]
     if not page.package or "flat" not in log:
         return UnitsPage(source=page.source,package=page.package,complete=page.complete,basis=page.basis,readings=readings)
     # Count actual ink bands inside the closed sheet, including glyphs missed by OCR.
