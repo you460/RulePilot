@@ -9,7 +9,7 @@ from .count_geometry import align_text, ink_bbox
 from .r026 import INK, bounds, components, is_disk
 from .r035 import opaque_patch
 from .r008 import clear_panel
-from .r021 import clear_face
+from .r021 import clear_face, face_around
 
 
 CARRIERS = {
@@ -21,6 +21,85 @@ CARRIERS = {
 }
 MARK = re.compile(r"^(主型号|型号|MODEL|序列号|SERIAL(?:NUMBER)?|S/N)(?:[:：.。·]|$)")
 OTHER = re.compile(r"^(?:批次|BATCH):[A-Z0-9-]+$")
+
+
+def read_prefix(data, material, frame, original, box, words, log):
+    heading = re.match(r"^([\u4e00-\u9fff]+)[:：.·]", original)
+    if not heading:
+        return None
+    # A distinct, narrow separator locates the physical right edge of the key.
+    n = len(heading[1])
+    if n >= len(words) or words[n][2]-words[n][0] >= (box[3]-box[1])//2:
+        return None
+    left, top, right, bottom = frame
+    prefix = [max(left+4, box[0]-8), max(top+4, box[1]-8),
+              min(right-4, words[n][0]-1), min(bottom-4, box[3]+8)]
+    if prefix[0] >= prefix[2] or prefix[1] >= prefix[3]:
+        return None
+    line = [prefix[0], prefix[1], min(right-4, box[2]+8), prefix[3]]
+    readings = []
+    for region in (prefix, line):
+        found = list(lines_by_row(recognize(data, material, region, scale=1)))
+        if len(found) != 1:
+            return None
+        readings.append(unicodedata.normalize("NFKC", "".join(found[0][0].split())))
+    log.update(prefix_read=readings[0], line_read=readings[1])
+    key = MARK.match(readings[1])
+    return key[1] if key and key[1] == readings[0] else None
+
+
+def printed_package_panel(data, material, rows, frames, surfaces, recognized, log, ref):
+    """Bind a single printed panel to a separately captioned, continuous package face."""
+    from .f04_geometry import single_flat_face
+
+    if material["role"] != "package_photos" or len(frames) != 2 or len(surfaces) != 1:
+        return False
+    parent = surfaces[0]
+    if parent.kind not in {"front", "back", "side", "left", "right", "top", "bottom", "package"}:
+        return False
+    outer = recognized[0]
+    child = next(box for box in frames if box != outer)
+    if not encloses(outer, child) or len(frames[outer]) != 1:
+        return False
+    stock = face_around(rows, child)
+    if not stock or not encloses(outer, stock[0]) or not encloses(stock[0], frames[outer][0][1]):
+        return False
+    if not clear_face(rows, stock[0], stock[1], [child, frames[outer][0][1]]):
+        return False
+    flat = single_flat_face(rows)
+    if flat is None or not encloses(flat, outer):
+        return False
+    # A caption belonging to a loose card, tag or second view prevents transfer.
+    if len(frames[child]) != 1:
+        return False
+    original, box, words = frames[child][0]
+    if not clear_panel(rows, child, [*words, box]) or opaque_patch(rows, box):
+        return False
+    reads = []
+    for scale in (1, 2):
+        crop = recognize(data, material, child, scale=scale)
+        lines = list(lines_by_row(crop))
+        if len(lines) != 1:
+            return False
+        reads.append("".join(unicodedata.normalize("NFKC", lines[0][0]).upper().split()))
+    log["printed_panel"] = dict(boundary=list(child), readings=reads)
+    neutral = original == "包装说明" and all(s == original for s in reads)
+    keys = [m[1] if (m := MARK.match(s)) else None for s in reads]
+    if not neutral:
+        if None in keys:
+            local = read_prefix(data, material, child, original, box, words, log["printed_panel"])
+            keys = [key or local for key in keys]
+        if keys[0] is None or keys[0] != keys[1]:
+            return False
+        initial = MARK.match(original)
+        if initial and initial[1] != keys[0]:
+            return False
+    changes = {"complete": True}
+    if not neutral:
+        key = "model" if keys[0] in ("主型号", "型号", "MODEL") else "serial"
+        changes[key] = [*getattr(parent, key), ref(box)]
+    surfaces[0] = Surface.model_validate({**parent.model_dump(), **changes})
+    return True
 
 
 def inspect_page(data, material, log):
@@ -117,6 +196,7 @@ def inspect_page(data, material, log):
             parent.serial.extend(plate.serial)
         if parent.kind in {"front", "package"} and plate.kind == "model_label":
             parent.model.extend(plate.model)
-    complete = bool(surfaces) and clear_face(rows, [0, 0, w, h], 255, recognized)
+    complete = printed_package_panel(data, material, rows, frames, surfaces, recognized, log, ref)
+    complete |= bool(surfaces) and clear_face(rows, [0, 0, w, h], 255, recognized)
     return FacePage(source=src, surfaces=surfaces, complete=complete)
 

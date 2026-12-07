@@ -7,7 +7,7 @@ from app.rules.b001_normalization import normalize_text
 from app.rules.r014 import BatchField
 from .b001_surface import panel_at
 from .annotation_lines import masked_region, page_box
-from .b001_extract import enclosing_frame, lines_by_row, normalize, pixel_rows, pixels, recognize
+from .b001_extract import encloses, enclosing_frame, lines_by_row, normalize, pixel_rows, pixels, recognize
 
 
 KEY = re.compile(r"^\s*批\s*次\s*号(?=\s|[:：]|$)")
@@ -39,8 +39,8 @@ def same_heading(a,b):
     return area>0 and overlap>=0.70*max(area,(b[2]-b[0])*(b[3]-b[1]))
 
 
-def matches_outer_glyph(rows, box):
-    """Check the ink from both OCR fragments against one printed character."""
+def matches_glyph(rows, box, expected, symbols, limit):
+    """Check the ink from OCR fragments against one printed character."""
     from .f07_units import signature, templates
     left, top, right, bottom = box
     ink = [(x, y) for y in range(top, bottom) for x in range(left, right) if rows[y][x] < 145]
@@ -50,22 +50,22 @@ def matches_outer_glyph(rows, box):
     y0, y1 = min(y for _, y in ink), max(y for _, y in ink) + 1
     shape, ratio = signature([bytes(v < 145 for v in row[x0:x1]) for row in rows[y0:y1]])
     scores = []
-    for char, variants in templates("外处夕卜").items():
+    for char, variants in templates(symbols).items():
         if variants:
             distance = min((shape ^ other).bit_count() / 320 + .22 * abs(math.log(ratio / aspect))
                            for other, aspect in variants)
             scores.append((round(distance, 3), char))
     scores.sort()
-    return (len(scores) >= 2 and scores[0][1] == "外" and scores[0][0] < .13
+    return (len(scores) >= 2 and scores[0][1] == expected and scores[0][0] < limit
             and scores[1][0] - scores[0][0] > .05)
 
 
-def split_outer_heading(page, rows, local_rows, frame, field_box):
+def split_outer_heading(data, material, page, rows, local_rows, frame, field_box):
     """Return a bound source box only when both OCR views agree on its location."""
     split_title = "夕卜包装"
     native = [line for line in page["lines"] if "".join(line["text"].split()) == split_title]
     local = [page_box(box, frame) for text, box in local_rows if "".join(text.split()) == split_title]
-    if len(native) != 1 or len(local) != 1:
+    if len(native) != 1:
         return None
     line = native[0]
     fragments = line["words"][:2]
@@ -74,7 +74,19 @@ def split_outer_heading(page, rows, local_rows, frame, field_box):
     width, height = page["width"], page["height"]
     _, normalized = next(lines_by_row(dict(page, lines=[line])))
     heading = pixels(normalized, width, height)
-    if (not same_heading(heading, local[0]) or panel_at(rows, heading) != tuple(frame)
+    panel = panel_at(rows, heading)
+    if panel and encloses(panel, frame) and heading[3] < frame[1]:
+        # The package title can sit above a separately ruled batch label.
+        # Reread only the title on that same physical panel at native resolution.
+        pad = heading[3] - heading[1]
+        roi = (max(panel[0], heading[0]-pad), max(panel[1], heading[1]-pad),
+               min(panel[2], heading[2]+pad), min(frame[1], heading[3]+pad))
+        titles = list(lines_by_row(recognize(data, material, roi, scale=1)))
+        if len(titles) == 1:
+            title, box = titles[0]
+            if "".join(title.split()) == "外包装" and same_heading(heading, page_box(box, roi)):
+                return heading
+    if (len(local) != 1 or not same_heading(heading, local[0]) or panel != tuple(frame)
             or panel_at(rows, field_box) != tuple(frame)):
         return None
     rects = [word["rect"] for word in fragments]
@@ -82,7 +94,29 @@ def split_outer_heading(page, rows, local_rows, frame, field_box):
              max(0, min(y for x, y, w, h in rects) - 2),
              min(width, max(x+w for x, y, w, h in rects) + 2),
              min(height, max(y+h for x, y, w, h in rects) + 2))
-    return heading if matches_outer_glyph(rows, glyph) else None
+    return heading if matches_glyph(rows, glyph, "外", "外处夕卜", .13) else None
+
+
+def split_batch_key(line, rows):
+    """Recover split radicals only when their source ink forms the named key."""
+    words = line["words"]
+    pos = 0
+    split = False
+    for expected, radicals in (("批", ("扌", "比")), ("次", ("冫", "欠"))):
+        if pos < len(words) and words[pos]["text"] == expected:
+            pos += 1
+            continue
+        fragments = words[pos:pos+2]
+        if tuple(w["text"] for w in fragments) != radicals:
+            return False
+        rects = [w["rect"] for w in fragments]
+        box = (min(x for x,y,w,h in rects), min(y for x,y,w,h in rects),
+               max(x+w for x,y,w,h in rects), max(y+h for x,y,w,h in rects))
+        if not matches_glyph(rows, box, expected, "批次号扌比冫欠", .26):
+            return False
+        pos += 2
+        split = True
+    return split and pos < len(words) and words[pos]["text"].rstrip("：:") == "号"
 
 
 def inspect_page(data,material,log):
@@ -105,11 +139,14 @@ def inspect_page(data,material,log):
     if material["role"] != "package_photos":
         return fact("材料角色与包装图不符。")
     def is_package(text):
-        return re.match(r"^(包装资料|外包装|OUTERPACKAGE)(?:/|档案|$)", "".join(text.split()).upper())
+        return re.match(r"^(包装资料|包装正面|包装背面|包装侧面|外包装|OUTERPACKAGE)(?:/|档案|$)", "".join(text.split()).upper())
     headings=[b for t,b in lines if is_package(t)]
     def foreign(text):
         return re.search(r"说明卡|说明书|随箱附件|质检记录|工序留样", "".join(text.split()))
     fields=[(s,pixels(b,w,h)) for s,b in lines if KEY.match(s)]
+    for line in page["lines"]:
+        if split_batch_key(line, rows):
+            fields.extend((s,pixels(b,w,h)) for s,b in lines_by_row(dict(page, lines=[line])))
     if len(fields)!=1:
         return fact("批次号字段未能唯一定位。")
     raw,box=fields[0]
@@ -141,7 +178,7 @@ def inspect_page(data,material,log):
     owner_confirmed=bool(bound_heading or (ruled_frame and len(headings)==1 and not competing))
     heading_box = local_heads[0] if bound_heading else None
     if closed and not competing and not owner_confirmed:
-        heading_box = split_outer_heading(page, rows, local_rows, frame, box)
+        heading_box = split_outer_heading(data, material, page, rows, local_rows, frame, box)
         owner_confirmed = heading_box is not None
         log["split_heading_verified"] = owner_confirmed
     log["bound_heading_px"] = heading_box
@@ -185,10 +222,18 @@ def inspect_page(data,material,log):
     # A key delimiter can be outside the OCR key box. Verify its two vertically
     # separated dots before excluding it from the value.
     if spans:
-        a,b=spans[0]
+        colon_index = 0
+        # OCR may split the tip of 号's horizontal stroke into a punctuation token.
+        # Only skip ink continuously joined to the key when followed by an actual colon.
+        a,b = spans[0]
+        if (len(spans)>1 and a==0 and start>0 and b<=(y1-y0)*.2
+                and all(min(row[start:start+b])>=145 or max(row[start-1:start+b])<145
+                        for row in rows[y0:y1])):
+            colon_index = 1
+        a,b=spans[colon_index]
         bands=re.findall(b"\x01+",bytes(min(row[a:b])<145 for row in strip))
         if len(bands)==2 and b-a<=(y1-y0)*.23 and a<(y1-y0):
-            spans=spans[1:]
+            spans=spans[colon_index+1:]
     if len(groups)==1:
         gaps=[c-b for (_,b),(c,_) in zip(spans,spans[1:])]
         if len(spans)==len(groups[0]) and gaps and max(gaps)<=max(2*median(gaps)+2,(y1-y0)*.26):
@@ -205,6 +250,13 @@ def inspect_page(data,material,log):
     gaps=[c-b for (_,b),(c,_) in zip(spans,spans[1:])]
     log["glyph_check"]=dict(spans_px=[[a+start,b+start] for a,b in spans],separator=symbol,
                             ink_height=height,gaps=gaps)
-    if not symbol or max(gaps)>max(median(gaps)*2+2,height*.35):
+    # A narrow printed 1 has extra whitespace on each side within its digit cell.
+    text = left + "|" + right
+    widths = [b-a for (a,b), char in zip(spans,text) if char.isdigit() and char != "1"]
+    typical_width = median(widths) if widths else 0
+    bearings = [max(0, typical_width-(b-a))/2 if char == "1" else 0
+                for (a,b), char in zip(spans,text)]
+    excess = [gap-bearings[i]-bearings[i+1] for i,gap in enumerate(gaps)]
+    if not symbol or max(excess)>max(median(gaps)*2+2,height*.35):
         return fact("分隔字形或内部间距无法确认。",box)
     return fact("整行与局部读取的数字组一致，原图逐字形核对分隔符。",box,left+symbol+right)

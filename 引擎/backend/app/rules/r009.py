@@ -1,8 +1,21 @@
 from collections import defaultdict
-from .f02_identity import context, result
+import re
+from .f02_identity import IdentityPage, context, result
 from .b001_normalization import normalize_text
 
 QUOTE="申报独立销售的多件商品，每件须有可读序列号且各序列号互不相同。缺号或重复判为 reject；因图像质量无法确认时判为 ambiguous。"
+
+
+class SerialPage(IdentityPage):
+    pixels_sha256: str
+
+
+def item_id(value):
+    if not isinstance(value,str):
+        return None
+    text=normalize_text(value).strip()
+    match=re.fullmatch(r"(?:商品|产品|实物|单品|物件|ITEM|PRODUCT)(?:编号|第|[:#-])?([甲乙丙丁戊己庚辛壬癸一二三四五六七八九十]+|[A-Za-z0-9-]+)号?",text,re.I)
+    return match[1] if match else text or None
 
 
 def condition(metadata):
@@ -26,21 +39,33 @@ def evaluate(task,facts):
     blank=set()
     materials=defaultdict(set)
     for p,m,info in bound:
-        if m["role"]=="product_photos":
-            materials[p.sha256].add(info.get("component_id"))
+        if m["role"]=="product_photos" or p.kind=="numbered_product":
+            owner=item_id(info.get("component_id")) or item_id(p.item)
+            for digest in (p.sha256,getattr(p,"pixels_sha256",None)):
+                if digest and owner:
+                    materials[digest].add(owner)
     conflicts={h for h,keys in materials.items() if len(keys)>1}
     unknown=False
     for p,m,info in bound:
-        if m["role"]!="product_photos":
+        if m["role"]!="product_photos" and p.kind!="numbered_product":
             continue
-        item=info.get("component_id")
-        if p.sha256 in conflicts or info.get("source_type") in ("design","render") or not item or p.kind!="product" or p.item!=item:
+        declared=item_id(info.get("component_id"))
+        printed=item_id(p.item)
+        item=declared or printed
+        unidentified=(p.kind=="unkeyed_product" and m["role"]=="product_photos" and not printed and declared)
+        if (p.sha256 in conflicts or getattr(p,"pixels_sha256",None) in conflicts
+                or info.get("source_type")!="photo" or not item
+                or not (unidentified or (p.kind in ("product","numbered_product") and printed==item))):
             unknown=True
             continue
         ids[item]
-        if p.value:
+        if unidentified:
+            ref=p.regions[0] if p.regions else p.source
+            ev.append(dict(ref.model_dump(exclude_none=True),rule_quote=QUOTE,
+                           fact=f"实拍页内可定位商品本体，任务在该材料的 component_id 中申报其为 {declared}。"))
+        if p.complete and p.value:
             ids[item].add(normalize_text(p.value))
-        elif p.blank:
+        elif p.complete and p.blank:
             blank.add(item)
     if blank-set(k for k,v in ids.items() if v):
         return result("reject","serial_missing","已绑定实物的完整序列号栏明确为空。",ev)

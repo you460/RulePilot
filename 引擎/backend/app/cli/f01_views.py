@@ -6,6 +6,7 @@ from app.rules.f01_views import Reading, View
 from .b001_extract import enclosing_frame, lines_by_row, normalize, pixel_rows, pixels, recognize
 from .r021 import clear_face
 from .r035 import opaque_patch
+from .f01_boundary import FOREIGN_SOURCE, panel_view
 
 FACES = {"正面":"front","背面":"back","左面":"left","右面":"right","顶面":"top","底面":"bottom"}
 CAPTION = re.compile(r"(?:外包装|包装资料)/?(正面|背面|左面|右面|顶面|底面)")
@@ -26,9 +27,17 @@ def inspect_page(data, material, log):
     rows = pixel_rows(page)
     w,h = page["width"],page["height"]
     log.update(ocr=page, regions=[])
+    page_lines = [(raw,pixels(box,w,h)) for raw,box in lines_by_row(page)]
+    foreign_boxes = [box for s,box in page_lines if FOREIGN_SOURCE.search("".join(s.split()))]
+    view = panel_view(data,material,rows,page_lines)
+    if view:
+        log["panel_view"] = view
+        title = dict(source,bbox=normalize(view["title"],w,h))
+        reading = Reading(source=title,key=view["face"],raw=view["raw"])
+        if view["exhaustive"]:
+            return View(source=source,faces=[reading],fields=[],faces_complete=True,fields_complete=True)
     frames = {}
-    for raw, bbox in lines_by_row(page):
-        box = pixels(bbox,w,h)
+    for raw, box in page_lines:
         frame = enclosing_frame(rows,[box])
         if frame:
             frames.setdefault(tuple(frame),[]).append((raw,box))
@@ -68,7 +77,9 @@ def inspect_page(data, material, log):
             if m:
                 captions.append(Reading(source=ref(box),key=FACES[m[1]],raw=raw))
             product |= title in ("商品本体","铭牌","附签")
-        identified = len(captions)==1 or (not captions and product)
+        competing = any(l<=(x+z)/2<=r and t<=(y+end)/2<=b for x,y,z,end in foreign_boxes)
+        identified = (len(captions)==1 and not product and not competing
+                      and material["role"] in ("package_photos","product_photos")) or (not captions and product)
         log["regions"].append(dict(frame_px=frame, identified=identified))
         if not identified:
             face_complete = field_complete = False
@@ -113,5 +124,9 @@ def inspect_page(data, material, log):
             key, value = key_value
             verified = value if accepted and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*",value) else None
             fields.append(Reading(source=ref(mask or box),key=key,raw=raw,value=verified))
+    if view:
+        if not any(r.key==reading.key for r in faces):
+            faces.append(reading)
+        face_complete = False
     return View(source=source,faces=faces,fields=fields,faces_complete=bool(face_complete),
                 fields_complete=bool(field_complete))

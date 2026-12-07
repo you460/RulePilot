@@ -1,9 +1,9 @@
 {
   "format": "rulepilot-build-timing-v1",
-  "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
+  "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
   "clock": "perf_counter_ns",
   "scope": "rule plan + eight exclusive file writes including fsync",
-  "source_build_info": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts\\build_info.json",
+  "source_build_info": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts\\build_info.json",
   "baseline": null,
   "measured_rules": [
     "R001",
@@ -69,4082 +69,4082 @@
   ],
   "construction_records": {
     "R001": {
-      "artifact_version": "cli1-r001-3.0-e07d639086ffb9a444cc95ef6b7e022405029464e61d6f9fb38aefc5746e9af0",
+      "artifact_version": "cli1-r001-3.0-e0a1ab02e17a21012f6f91a608dcfc7003a8d4532a36d8f549b7192c236bcb3b",
       "entry_point": "app.rules.r001:evaluate",
       "path": "engine/R001/3.0",
-      "sha256": "308a38b562d906c5a46c1131982c8025c04550acce6cb198a65384b96c81801d",
+      "sha256": "2f2685feb2ea321dbbe5fd667263c73e8547d820e9ae964f3bd0013bb15f3312",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[Scene]",
       "source_record_sha256": "2fe9a01f01c3e70a011cdbaae2fc357b84cd8a5846a127530e7852f275b2e832",
       "rule_version": "3.0",
-      "build_seconds": "0.028607800",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.049183200",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577316222900,
-          48577319176400
+          9245846962600,
+          9245854932000
         ],
         [
           "write",
           "engine/executor.json",
-          48578329366300,
-          48578333995700
+          9248833798200,
+          9248840427600
         ],
         [
           "write",
           "policy/config.json",
-          48578334394800,
-          48578336890200
+          9248841643800,
+          9248846435300
         ],
         [
           "write",
           "policy/policy.json",
-          48578337260300,
-          48578341884100
+          9248847673600,
+          9248854403200
         ],
         [
           "write",
           "rules/general.md",
-          48578342260800,
-          48578344860300
+          9248856094200,
+          9248860387000
         ],
         [
           "write",
           "rules/record.json",
-          48578345252700,
-          48578347915500
+          9248861663000,
+          9248866379400
         ],
         [
           "write",
           "rules/supplement.md",
-          48578348286300,
-          48578350897500
+          9248867759400,
+          9248872428700
         ],
         [
           "write",
           "shared/runtime.json",
-          48578351264300,
-          48578353942200
+          9248873674100,
+          9248878258800
         ],
         [
           "write",
           "sop/sop.json",
-          48578354445900,
-          48578357800200
+          9248879498500,
+          9248884298600
         ]
       ]
     },
     "R002": {
-      "artifact_version": "cli1-r002-3.0-fafaacf787612985bfcdcadc95ba7ae724ffdb3aba23d2ad4bd113b9ae50c746",
+      "artifact_version": "cli1-r002-3.0-4e5ff7ddc7d9e1992ff9d7a655c4f801b16d41b1f916bc46b02df3bfc1cb23b0",
       "entry_point": "app.rules.r002:evaluate",
       "path": "engine/R002/3.0",
-      "sha256": "709faf7f3c3741c28056fd627e4d910a8027b014f144f1f2fba8b59d01b5958d",
+      "sha256": "4ae1db8be5afd101c5b744a53ac74436ecbd4c9a0e2479aa3ede741167cc999f",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[View]",
       "source_record_sha256": "e5180d509964bf99d06a0177d43e6d0e7cd8db95769829d6cdf6a816347a9430",
       "rule_version": "3.0",
-      "build_seconds": "0.030727300",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.050271100",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577319191400,
-          48577324996700
+          9245854975400,
+          9245862604000
         ],
         [
           "write",
           "engine/executor.json",
-          48578358180700,
-          48578362835700
+          9248885501900,
+          9248892289000
         ],
         [
           "write",
           "policy/config.json",
-          48578363214300,
-          48578365902500
+          9248893575100,
+          9248898341400
         ],
         [
           "write",
           "policy/policy.json",
-          48578366277900,
-          48578370793700
+          9248899938000,
+          9248907410300
         ],
         [
           "write",
           "rules/general.md",
-          48578371187700,
-          48578373855600
+          9248908871200,
+          9248913403500
         ],
         [
           "write",
           "rules/record.json",
-          48578374380200,
-          48578376853900
+          9248914556400,
+          9248919435700
         ],
         [
           "write",
           "rules/supplement.md",
-          48578377209200,
-          48578379892000
+          9248920561700,
+          9248925447200
         ],
         [
           "write",
           "shared/runtime.json",
-          48578380262900,
-          48578382862900
+          9248926712600,
+          9248931290500
         ],
         [
           "write",
           "sop/sop.json",
-          48578383235700,
-          48578385874300
+          9248932540800,
+          9248937282600
         ]
       ]
     },
     "R003": {
-      "artifact_version": "cli1-r003-3.0-2fe728610fd14bac320d334f4c9bc6109be033a2d1557dee260155adb0f5fcbe",
+      "artifact_version": "cli1-r003-3.0-08d6e3cc2bfaefae8eb017e3f76f9552ed309ccfbbc268f39642ec81fdf2ec89",
       "entry_point": "app.rules.r003:evaluate",
       "path": "engine/R003/3.0",
-      "sha256": "e1983a18be4655870f972cffb6927333590b16a0cff61e185528c03f0f3abca6",
+      "sha256": "0233a00e68e2450c71a090f9f9ef03414bfd229733630629336dd34e39498784",
       "shared_capabilities": "qwen3.6-plus | list[CertificatePage]",
       "source_record_sha256": "f88d3a2055e2772eb6e98562447195525dc67bebd64911c15c3b4cb349743b4a",
       "rule_version": "3.0",
-      "build_seconds": "0.029883000",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.047949300",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577325004400,
-          48577327869100
+          9245862631000,
+          9245870356500
         ],
         [
           "write",
           "engine/executor.json",
-          48578386243500,
-          48578390774500
+          9248938758900,
+          9248945307000
         ],
         [
           "write",
           "policy/config.json",
-          48578391147300,
-          48578393811900
+          9248947006500,
+          9248951258800
         ],
         [
           "write",
           "policy/policy.json",
-          48578394183400,
-          48578398770900
+          9248952524900,
+          9248959359200
         ],
         [
           "write",
           "rules/general.md",
-          48578399167100,
-          48578403214700
+          9248960846900,
+          9248965280900
         ],
         [
           "write",
           "rules/record.json",
-          48578404544800,
-          48578407810100
+          9248966891100,
+          9248971272700
         ],
         [
           "write",
           "rules/supplement.md",
-          48578408201700,
-          48578410780700
+          9248973052100,
+          9248977247300
         ],
         [
           "write",
           "shared/runtime.json",
-          48578411161700,
-          48578413844900
+          9248978452700,
+          9248983293300
         ],
         [
           "write",
           "sop/sop.json",
-          48578414212000,
-          48578416872100
+          9248984545700,
+          9248989283400
         ]
       ]
     },
     "R004": {
-      "artifact_version": "cli1-r004-3.0-43fb08707c878b876725c37d86238b8e61d82c9446e60fd8d3cd2892f6e891e1",
+      "artifact_version": "cli1-r004-3.0-d0701eab72ae2d65ab1d9fc8c97f1d94e0b149178e758c50e55db37018a524c3",
       "entry_point": "app.rules.r004:evaluate",
       "path": "engine/R004/3.0",
-      "sha256": "5628d5876b76982ab9cdc8b3b8950b094378df365a86845f0d99edef29d2350b",
+      "sha256": "de72f7e00484d01dfe771af280be1aec3860c9a8d92e622896b8a813fe4eb146",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[Scene]",
       "source_record_sha256": "82765bf2d759139541bd641c681e4edf61e04ab62385c3455f15f89b4aec509f",
       "rule_version": "3.0",
-      "build_seconds": "0.027922700",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.050135100",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577327878100,
-          48577330885300
+          9245870381800,
+          9245877783800
         ],
         [
           "write",
           "engine/executor.json",
-          48578417253000,
-          48578421840800
+          9248990798400,
+          9248997346500
         ],
         [
           "write",
           "policy/config.json",
-          48578422254800,
-          48578424873400
+          9248998599400,
+          9249003391200
         ],
         [
           "write",
           "policy/policy.json",
-          48578425260900,
-          48578429931000
+          9249004538300,
+          9249012282600
         ],
         [
           "write",
           "rules/general.md",
-          48578430469000,
-          48578432859600
+          9249013488700,
+          9249018357300
         ],
         [
           "write",
           "rules/record.json",
-          48578433229900,
-          48578435916200
+          9249019685400,
+          9249024447300
         ],
         [
           "write",
           "rules/supplement.md",
-          48578436285800,
-          48578438761400
+          9249025868500,
+          9249030344800
         ],
         [
           "write",
           "shared/runtime.json",
-          48578439139000,
-          48578441813100
+          9249031605700,
+          9249036386000
         ],
         [
           "write",
           "sop/sop.json",
-          48578442175800,
-          48578444988200
+          9249037616500,
+          9249042378300
         ]
       ]
     },
     "R005": {
-      "artifact_version": "cli1-r005-3.0-5c177436faa9073904b23750e3ce2ed1c030e6c62f0870ff90935334818bc477",
+      "artifact_version": "cli1-r005-3.0-0fa8053c7bb11173105847794e17f07dc820cea13ec71c0ef0215bc9f21df5c9",
       "entry_point": "app.rules.r005:evaluate",
       "path": "engine/R005/3.0",
-      "sha256": "2f70237a3e65770a46feb6d52ae2e796b2f36288c44c22d1a0ea0a558752de29",
+      "sha256": "733954743c4fb654911bdcf7e79268cb3ef7a1f6b0bad5f9a5a4d895bf72fda2",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[PackageView]",
       "source_record_sha256": "3e3c64ed77c80d8073c4406041b9b5828bfb82827b2a646413782d3c500045c1",
       "rule_version": "3.0",
-      "build_seconds": "0.029781200",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.049695300",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577330894700,
-          48577333914800
+          9245877806100,
+          9245885488200
         ],
         [
           "write",
           "engine/executor.json",
-          48578445455500,
-          48578449883100
+          9249043719900,
+          9249049389800
         ],
         [
           "write",
           "policy/config.json",
-          48578450251800,
-          48578453528300
+          9249050654100,
+          9249055490400
         ],
         [
           "write",
           "policy/policy.json",
-          48578453894900,
-          48578458866300
+          9249056690700,
+          9249064301200
         ],
         [
           "write",
           "rules/general.md",
-          48578459391800,
-          48578461874900
+          9249065490100,
+          9249070346500
         ],
         [
           "write",
           "rules/record.json",
-          48578462247300,
-          48578464870700
+          9249071623300,
+          9249076383400
         ],
         [
           "write",
           "rules/supplement.md",
-          48578465217600,
-          48578467954000
+          9249077788500,
+          9249082355700
         ],
         [
           "write",
           "shared/runtime.json",
-          48578468325300,
-          48578471904300
+          9249083609100,
+          9249088406400
         ],
         [
           "write",
           "sop/sop.json",
-          48578472266800,
-          48578474930500
+          9249089600200,
+          9249094515700
         ]
       ]
     },
     "R006": {
-      "artifact_version": "cli1-r006-3.0-fc0ecd0bee97f7aec19390fff8f88e830255cae333d09822039a317a5eb2ded1",
+      "artifact_version": "cli1-r006-3.0-08cabc38204eb8b38f08c391f0312fe8e3bd3b64b4563fc375c4f719e7b1464e",
       "entry_point": "app.rules.r006:evaluate",
       "path": "engine/R006/3.0",
-      "sha256": "7cf98280d3c9c9f19b8199083e5477fb890b9b0bd31cd1c38895c24aaabca30f",
+      "sha256": "5a39c29d8120579cf0e088b982807c4e3369db2cef699bca3e832aa21d44f45e",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[View]",
       "source_record_sha256": "577a84dde5804ef53c90747a6cb7e180499ac67ce706c1a5159857f734e072dc",
       "rule_version": "3.0",
-      "build_seconds": "0.028877800",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.071500000",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577333923200,
-          48577336976200
+          9245885515300,
+          9245893826700
         ],
         [
           "write",
           "engine/executor.json",
-          48578475376200,
-          48578479911000
+          9249096173400,
+          9249103440400
         ],
         [
           "write",
           "policy/config.json",
-          48578480276000,
-          48578482919700
+          9249105030400,
+          9249109418100
         ],
         [
           "write",
           "policy/policy.json",
-          48578483337600,
-          48578487921800
+          9249110857400,
+          9249118422600
         ],
         [
           "write",
           "rules/general.md",
-          48578488284100,
-          48578490897200
+          9249119590900,
+          9249124283300
         ],
         [
           "write",
           "rules/record.json",
-          48578491337600,
-          48578494781400
+          9249125665100,
+          9249130257300
         ],
         [
           "write",
           "rules/supplement.md",
-          48578495161500,
-          48578497868700
+          9249132023500,
+          9249136268500
         ],
         [
           "write",
           "shared/runtime.json",
-          48578498259900,
-          48578500866600
+          9249137605100,
+          9249142303300
         ],
         [
           "write",
           "sop/sop.json",
-          48578501231600,
-          48578503922900
+          9249143517400,
+          9249169258300
         ]
       ]
     },
     "R007": {
-      "artifact_version": "cli1-r007-3.0-8525c70a0647bfba6c5477560aef0f28bad3aa52b2686479c6f4e32867006d31",
+      "artifact_version": "cli1-r007-3.0-b5d93587eb15e1f82345b5258bf6ec66c279ac1f1b93224d1236fd3e00711388",
       "entry_point": "app.rules.advanced_f02:evaluate",
       "path": "engine/R007/3.0",
-      "sha256": "d9e17d6ef131ff2cd03e2bde80cb2b2aa16882657b5346ac5d66f438e4e96811",
+      "sha256": "00b3f4348fe6a46a6b1bd3bbc8a06fe561b7681162221f93412167db88b2ecec",
       "shared_capabilities": "qwen3.6-plus | list[Observation]",
       "source_record_sha256": "e7b2645922532e93304e2e21c3b8e79a1eb121341737fdd70cee0e7ea693cefd",
       "rule_version": "3.0",
-      "build_seconds": "0.028212900",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.047950600",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577336985300,
-          48577339705000
+          9245893851500,
+          9245901217600
         ],
         [
           "write",
           "engine/executor.json",
-          48578505823000,
-          48578510876700
+          9249170964500,
+          9249178414900
         ],
         [
           "write",
           "policy/config.json",
-          48578511246400,
-          48578513860700
+          9249179591000,
+          9249184446600
         ],
         [
           "write",
           "policy/policy.json",
-          48578514234100,
-          48578518790300
+          9249185639900,
+          9249192423000
         ],
         [
           "write",
           "rules/general.md",
-          48578519172900,
-          48578521849600
+          9249194086800,
+          9249198389700
         ],
         [
           "write",
           "rules/record.json",
-          48578522227100,
-          48578524950100
+          9249199893400,
+          9249204378900
         ],
         [
           "write",
           "rules/supplement.md",
-          48578525328400,
-          48578527969900
+          9249205789800,
+          9249210597900
         ],
         [
           "write",
           "shared/runtime.json",
-          48578528337000,
-          48578530764300
+          9249212069700,
+          9249216313400
         ],
         [
           "write",
           "sop/sop.json",
-          48578531164400,
-          48578533964900
+          9249217634900,
+          9249221290100
         ]
       ]
     },
     "R008": {
-      "artifact_version": "cli1-r008-3.0-763b9fe8e9e03a781afc305703be51dbc619f2e1e568899b4d073c3f761c2960",
+      "artifact_version": "cli1-r008-3.0-b697269634ee8251010e912d62d9033ca65fb5153384888b50a558cf5fb2ff6b",
       "entry_point": "app.rules.advanced_f02:evaluate",
       "path": "engine/R008/3.0",
-      "sha256": "c1972e472127a2bb377eb60a63a4e49fa05b19be56adb72e33decb40e72ed83f",
+      "sha256": "659897aa0e014fa3f85446baf161982a1cb55ba81b29786ca01f88e07990005f",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[Observation]",
       "source_record_sha256": "92d41ac9d24f3eea69f6ba4d2562acb4dd8ba5db440e32840ba5dd588da1f3f9",
       "rule_version": "3.0",
-      "build_seconds": "0.031771100",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.048069800",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577339711200,
-          48577342651700
+          9245901243900,
+          9245908719400
         ],
         [
           "write",
           "engine/executor.json",
-          48578534411000,
-          48578538815300
+          9249222390800,
+          9249229320900
         ],
         [
           "write",
           "policy/config.json",
-          48578539326100,
-          48578541786600
+          9249230814200,
+          9249235350800
         ],
         [
           "write",
           "policy/policy.json",
-          48578542259900,
-          48578546814100
+          9249236656700,
+          9249243361700
         ],
         [
           "write",
           "rules/general.md",
-          48578547367800,
-          48578550919800
+          9249244863000,
+          9249249357900
         ],
         [
           "write",
           "rules/record.json",
-          48578551519700,
-          48578554889500
+          9249250512000,
+          9249255351200
         ],
         [
           "write",
           "rules/supplement.md",
-          48578555551300,
-          48578558844900
+          9249256817300,
+          9249261321000
         ],
         [
           "write",
           "shared/runtime.json",
-          48578559470900,
-          48578563488300
+          9249262615300,
+          9249267406600
         ],
         [
           "write",
           "sop/sop.json",
-          48578567710200,
-          48578570889000
+          9249268729800,
+          9249272523300
         ]
       ]
     },
     "R009": {
-      "artifact_version": "cli1-r009-3.0-72e4264612fda14388a3b20906ba5fd3699f7fdd57a3e178b5b48b8bcfab7004",
+      "artifact_version": "cli1-r009-3.0-d96576cf4d3b847ed206f79302d2dd09be65420b1bc3d76761ea3cc5cc91a894",
       "entry_point": "app.rules.r009:evaluate",
       "path": "engine/R009/3.0",
-      "sha256": "c143fbb4125f7e95f767658dc1397a766edace08c140030bd95df058dc4bd8b8",
+      "sha256": "ee6a69b051f1817264928fb2f3c06d1fcc1473e4de7d7178ad9523c5861fcaf8",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[IdentityPage]",
       "source_record_sha256": "52346bd24f386ef70157268789963247ec00c126b9632ca5c5cdf1cc3822ed4e",
       "rule_version": "3.0",
-      "build_seconds": "0.033229500",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.050074500",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577342660800,
-          48577345626200
+          9245908740600,
+          9245915509100
         ],
         [
           "write",
           "engine/executor.json",
-          48578571528700,
-          48578576886400
+          9249274354400,
+          9249281304400
         ],
         [
           "write",
           "policy/config.json",
-          48578577535400,
-          48578580955300
+          9249282553500,
+          9249287430600
         ],
         [
           "write",
           "policy/policy.json",
-          48578581489300,
-          48578585902300
+          9249288745300,
+          9249296257500
         ],
         [
           "write",
           "rules/general.md",
-          48578586430100,
-          48578588804300
+          9249297436200,
+          9249302423100
         ],
         [
           "write",
           "rules/record.json",
-          48578589292600,
-          48578591820800
+          9249303692800,
+          9249308330300
         ],
         [
           "write",
           "rules/supplement.md",
-          48578592396100,
-          48578595973800
+          9249309468400,
+          9249314374600
         ],
         [
           "write",
           "shared/runtime.json",
-          48578596635600,
-          48578599997400
+          9249315588000,
+          9249320427700
         ],
         [
           "write",
           "sop/sop.json",
-          48578600678000,
-          48578605909600
+          9249321747000,
+          9249326343400
         ]
       ]
     },
     "R010": {
-      "artifact_version": "cli1-r010-3.0-51353658db795b044ab96929eae4d76ce09b5665bb9927a71ea032aa4d4f48d5",
+      "artifact_version": "cli1-r010-3.0-76786b01677cb8ac942872af862d5549a5d791fe9f07745b098e5a8df6aa9cd6",
       "entry_point": "app.rules.r010:evaluate",
       "path": "engine/R010/3.0",
-      "sha256": "a35d31bbea548da4dcc2a1ffbeafe98377e403ec291de36185d669246fcab0ed",
+      "sha256": "18319262e875af25b5ab675b878db7d922bab9f6bca1f371251a7f392ef5910b",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[PackageFields]",
       "source_record_sha256": "e8d89abf22fad7fb6ff11331369f3f5d03a1be066d39bd06ed9643acfb23d454",
       "rule_version": "3.0",
-      "build_seconds": "0.039153000",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.051723500",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577345635800,
-          48577348465200
+          9245915533300,
+          9245922827700
         ],
         [
           "write",
           "engine/executor.json",
-          48578606567400,
-          48578612028800
+          9249327651000,
+          9249333334200
         ],
         [
           "write",
           "policy/config.json",
-          48578612727900,
-          48578617146500
+          9249334901500,
+          9249339397300
         ],
         [
           "write",
           "policy/policy.json",
-          48578617937800,
-          48578623843500
+          9249340709000,
+          9249348452900
         ],
         [
           "write",
           "rules/general.md",
-          48578624520700,
-          48578627981300
+          9249349941800,
+          9249355278600
         ],
         [
           "write",
           "rules/record.json",
-          48578628633200,
-          48578631903100
+          9249356701700,
+          9249361287100
         ],
         [
           "write",
           "rules/supplement.md",
-          48578632697800,
-          48578635983200
+          9249362708000,
+          9249367332800
         ],
         [
           "write",
           "shared/runtime.json",
-          48578636657600,
-          48578642125100
+          9249368938900,
+          9249373352500
         ],
         [
           "write",
           "sop/sop.json",
-          48578642799600,
-          48578647854100
+          9249374779800,
+          9249382325400
         ]
       ]
     },
     "R011": {
-      "artifact_version": "cli1-r011-3.0-8054717530e0582a3be9df1647c38a537d0c4c62eb0713b9db95f27ac497accf",
+      "artifact_version": "cli1-r011-3.0-a7b54b4898951f99eb4644a9db659f82f0cd179d692f67a79d99e19d70fe6200",
       "entry_point": "app.rules.r011:evaluate",
       "path": "engine/R011/3.0",
-      "sha256": "0925bbe8608285f8aaa6275d294507854187a738e312d4747d416d0ce04ad585",
+      "sha256": "d054dc734adfd51c2e4f529422f02be7f3bfc7fc426bcf27f678b7f4b67ed528",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[IdentityPage]",
       "source_record_sha256": "118b67130f5383c3a70812f889706e80883659889a803beda64d8bd3fb7d750a",
       "rule_version": "3.0",
-      "build_seconds": "0.034706300",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.050258000",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577348473200,
-          48577351690000
+          9245922851700,
+          9245930877000
         ],
         [
           "write",
           "engine/executor.json",
-          48578648470500,
-          48578654020700
+          9249383776800,
+          9249391324200
         ],
         [
           "write",
           "policy/config.json",
-          48578654550700,
-          48578657949700
+          9249392732500,
+          9249397431900
         ],
         [
           "write",
           "policy/policy.json",
-          48578658711300,
-          48578664032000
+          9249398987100,
+          9249405465800
         ],
         [
           "write",
           "rules/general.md",
-          48578665161100,
-          48578669000100
+          9249406757000,
+          9249411568100
         ],
         [
           "write",
           "rules/record.json",
-          48578669725600,
-          48578673008800
+          9249413026000,
+          9249417328900
         ],
         [
           "write",
           "rules/supplement.md",
-          48578673646700,
-          48578676888300
+          9249418681300,
+          9249423405800
         ],
         [
           "write",
           "shared/runtime.json",
-          48578677511000,
-          48578680790900
+          9249424589300,
+          9249429526600
         ],
         [
           "write",
           "sop/sop.json",
-          48578681592300,
-          48578685168200
+          9249430810000,
+          9249435541400
         ]
       ]
     },
     "R012": {
-      "artifact_version": "cli1-r012-3.0-ed09a96fe65757bbf26ef07dcd6b88d539f90e4e068f7d03c58c664aa1829428",
+      "artifact_version": "cli1-r012-3.0-65c08ba8befecb19944ada04a0367ef71df49af35e6357f1918d9371ee1a3c69",
       "entry_point": "app.rules.r012:evaluate",
       "path": "engine/R012/3.0",
-      "sha256": "a45b5564a8e81799e20a4d662bb3ef2a3a33ced28cee3736ed038ce8cc49159b",
+      "sha256": "4d90cb0040cd6a30ff6cecacfa4f9f677ecf7f14f3c8c0648242d280c16ea044",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[IdentityPage]",
       "source_record_sha256": "aad34e48bb3040f5b6e05aaa6e6b1c8df5f5d3623b264e1183b6aba8bcb5f7ea",
       "rule_version": "3.0",
-      "build_seconds": "0.040493600",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.049998000",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577351699300,
-          48577354529300
+          9245930902800,
+          9245938754800
         ],
         [
           "write",
           "engine/executor.json",
-          48578685874200,
-          48578691387500
+          9249436793900,
+          9249443361000
         ],
         [
           "write",
           "policy/config.json",
-          48578692194400,
-          48578696037300
+          9249444716900,
+          9249449388600
         ],
         [
           "write",
           "policy/policy.json",
-          48578696917800,
-          48578702960900
+          9249450581600,
+          9249458283800
         ],
         [
           "write",
           "rules/general.md",
-          48578703751000,
-          48578708005100
+          9249459607600,
+          9249464380200
         ],
         [
           "write",
           "rules/record.json",
-          48578708733700,
-          48578712077100
+          9249465819400,
+          9249470377900
         ],
         [
           "write",
           "rules/supplement.md",
-          48578712988100,
-          48578717203500
+          9249471669500,
+          9249476389200
         ],
         [
           "write",
           "shared/runtime.json",
-          48578717847700,
-          48578724692900
+          9249477722700,
+          9249482407900
         ],
         [
           "write",
           "sop/sop.json",
-          48578725301900,
-          48578728908100
+          9249483935800,
+          9249488404800
         ]
       ]
     },
     "R013": {
-      "artifact_version": "cli1-r013-3.0-d955c028cf03a003debe9364b40747a42e3c4078dd7865dad6a530e49c0b63b7",
+      "artifact_version": "cli1-r013-3.0-5582b0b9397f9ae7d2b52b5f1bc2b819e4e67056831fac993951a6e90feef92f",
       "entry_point": "app.rules.r013:evaluate",
       "path": "engine/R013/3.0",
-      "sha256": "dbf485988b903503eee4756358e1cf20e49164da2b9d9d24365c33c9d42a8fc5",
+      "sha256": "67179509598f827a75730c2619c33e6887a1e5091ee37c2f693a423d03e0fd53",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[IdField]",
       "source_record_sha256": "5cd5a742c086274c2277213bbcb5af4e2092557868cb2cc9d0acb5a5f95ebc32",
       "rule_version": "3.0",
-      "build_seconds": "0.044421600",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.053315500",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577354536100,
-          48577357269400
+          9245938777500,
+          9245945479000
         ],
         [
           "write",
           "engine/executor.json",
-          48578729483300,
-          48578736092300
+          9249490054200,
+          9249497452900
         ],
         [
           "write",
           "policy/config.json",
-          48578736867400,
-          48578743875000
+          9249498641300,
+          9249503387500
         ],
         [
           "write",
           "policy/policy.json",
-          48578744639500,
-          48578751317800
+          9249504926000,
+          9249512370500
         ],
         [
           "write",
           "rules/general.md",
-          48578752411900,
-          48578756067100
+          9249513827300,
+          9249518270300
         ],
         [
           "write",
           "rules/record.json",
-          48578756630400,
-          48578762959900
+          9249519597300,
+          9249525363700
         ],
         [
           "write",
           "rules/supplement.md",
-          48578763986200,
-          48578766862200
+          9249526707800,
+          9249531391500
         ],
         [
           "write",
           "shared/runtime.json",
-          48578767237000,
-          48578769914800
+          9249532764200,
+          9249537355200
         ],
         [
           "write",
           "sop/sop.json",
-          48578772996600,
-          48578778851500
+          9249538793200,
+          9249546333700
         ]
       ]
     },
     "R014": {
-      "artifact_version": "cli1-r014-3.0-893365f886e6b82eb86ba17d5533aec32d88c976402324cb80a6c4e00c52e0ce",
+      "artifact_version": "cli1-r014-3.0-bb9ecd6d30fddb37683aa28e47f684290b6a7ee7f8e713578f3b283323caed58",
       "entry_point": "app.rules.r014:evaluate",
       "path": "engine/R014/3.0",
-      "sha256": "f7abb0e631c3a87414d3181e8751495584e1ed9432536584f58826fb82037ae3",
+      "sha256": "3bc783f46484ac79bd36405bfe77f3c2f2760de94119ed5f383c5f945694df63",
       "shared_capabilities": "qwen3.6-plus | list[BatchField]",
       "source_record_sha256": "b97c74d3a13ed0408c8718ece94940df3037916cc5b705e6a3c5efba71664e4b",
       "rule_version": "3.0",
-      "build_seconds": "0.032535600",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.053785500",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577357275400,
-          48577360082400
+          9245945501400,
+          9245953061700
         ],
         [
           "write",
           "engine/executor.json",
-          48578779303700,
-          48578783857800
+          9249547626100,
+          9249555306400
         ],
         [
           "write",
           "policy/config.json",
-          48578784331400,
-          48578786989400
+          9249556637000,
+          9249561300600
         ],
         [
           "write",
           "policy/policy.json",
-          48578787428100,
-          48578791802100
+          9249562434800,
+          9249568216900
         ],
         [
           "write",
           "rules/general.md",
-          48578792190000,
-          48578794891500
+          9249569573100,
+          9249574225500
         ],
         [
           "write",
           "rules/record.json",
-          48578795267800,
-          48578799812100
+          9249575369700,
+          9249582351300
         ],
         [
           "write",
           "rules/supplement.md",
-          48578800191400,
-          48578802885100
+          9249583610400,
+          9249588330900
         ],
         [
           "write",
           "shared/runtime.json",
-          48578803264700,
-          48578806804600
+          9249589446500,
+          9249594351800
         ],
         [
           "write",
           "sop/sop.json",
-          48578807206700,
-          48578811869800
+          9249595481700,
+          9249602321100
         ]
       ]
     },
     "R015": {
-      "artifact_version": "cli1-r015-3.0-beb97159570d9268c3081d5f1370bfe0de416e33998e3d103a5695a4cbcb2637",
+      "artifact_version": "cli1-r015-3.0-99c2c6fc9c7a7914cac57880515b49a5c869ecb579babf35bcee89239dfdd1af",
       "entry_point": "app.rules.r015:evaluate",
       "path": "engine/R015/3.0",
-      "sha256": "7418f5240b287d52e2ce8add081a8b108fdc01f53d55aeb3672787e56243ffa8",
+      "sha256": "ee9d4860500ec6c1378c2fc2dc36a23c1a16dda26a8630247f07861b32092e11",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[CountField]",
       "source_record_sha256": "80c19c3e33c0bf19e331c5fac17a6a363aebe51fe26d5aa57d714cec351c72d3",
       "rule_version": "3.0",
-      "build_seconds": "0.033493600",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.052876000",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577360088400,
-          48577362782900
+          9245953084700,
+          9245960390400
         ],
         [
           "write",
           "engine/executor.json",
-          48578812277800,
-          48578816768900
+          9249603579000,
+          9249611376900
         ],
         [
           "write",
           "policy/config.json",
-          48578817173000,
-          48578819839700
+          9249612738100,
+          9249617359000
         ],
         [
           "write",
           "policy/policy.json",
-          48578820216000,
-          48578824812800
+          9249618887200,
+          9249625394000
         ],
         [
           "write",
           "rules/general.md",
-          48578825196800,
-          48578827814000
+          9249626592300,
+          9249631423700
         ],
         [
           "write",
           "rules/record.json",
-          48578828205300,
-          48578833923600
+          9249632759800,
+          9249639459900
         ],
         [
           "write",
           "rules/supplement.md",
-          48578834326900,
-          48578836949200
+          9249640660100,
+          9249645427300
         ],
         [
           "write",
           "shared/runtime.json",
-          48578837319900,
-          48578839975300
+          9249646689600,
+          9249651410000
         ],
         [
           "write",
           "sop/sop.json",
-          48578840432100,
-          48578845863400
+          9249652690700,
+          9249658316300
         ]
       ]
     },
     "R016": {
-      "artifact_version": "cli1-r016-3.0-d931d5250bd3337cbbd95471f163902aa1a6becc53d91b0fbdb182b431a144ea",
+      "artifact_version": "cli1-r016-3.0-30a6adf7547380a09c946b5108556e67ed4706057ebeaf018264cd30eab1f851",
       "entry_point": "app.rules.r016:evaluate",
       "path": "engine/R016/3.0",
-      "sha256": "4b8aadeefa973ba64df9681b6af58bbb12ae09469694e46aa1c3d6a2b26933e8",
+      "sha256": "fb6c6aceaec5e61ccefd4466dc9cef37fe620e4bfbcb5b5005ad46d45095d94f",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[AddressField]",
       "source_record_sha256": "7dedae9878ca4f173f17b56b8fc754a97c625c8d2d096a3135ae5df76e8bf934",
       "rule_version": "3.0",
-      "build_seconds": "0.038148400",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.057300900",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577362788700,
-          48577367417300
+          9245960415700,
+          9245968559700
         ],
         [
           "write",
           "engine/executor.json",
-          48578846301700,
-          48578850834400
+          9249659480800,
+          9249667390700
         ],
         [
           "write",
           "policy/config.json",
-          48578851262400,
-          48578853832800
+          9249668795100,
+          9249673380400
         ],
         [
           "write",
           "policy/policy.json",
-          48578854322700,
-          48578859345400
+          9249674564100,
+          9249682481700
         ],
         [
           "write",
           "rules/general.md",
-          48578859820000,
-          48578864841800
+          9249683659600,
+          9249688380100
         ],
         [
           "write",
           "rules/record.json",
-          48578865284100,
-          48578870989200
+          9249689626100,
+          9249696421100
         ],
         [
           "write",
           "rules/supplement.md",
-          48578871397700,
-          48578874906000
+          9249697710500,
+          9249702399100
         ],
         [
           "write",
           "shared/runtime.json",
-          48578875306700,
-          48578877947200
+          9249703567800,
+          9249708340700
         ],
         [
           "write",
           "sop/sop.json",
-          48578878325000,
-          48578882843300
+          9249709662700,
+          9249717429800
         ]
       ]
     },
     "R017": {
-      "artifact_version": "cli1-r017-3.0-f82f38ba4fcb8d133d11c437f36a92684f59bc66ffb41e6c55557f2cf8823d2c",
+      "artifact_version": "cli1-r017-3.0-6164387467a25a94809771a028ee68ace50f35d0a5fe71f5dc59adfb4afc5509",
       "entry_point": "app.rules.r017:evaluate",
       "path": "engine/R017/3.0",
-      "sha256": "4131ea3af2a70de8663a44b5d94d517b07e95e245fd1b6ca08a5bc3d12c2663d",
+      "sha256": "e57daffddccc7ba7b6e648658471d83e70231d2244e296e2d77ddffe92782abb",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[DateLabel]",
       "source_record_sha256": "6284d44506fc69fffe8a654efb3f7048d657d1725fb834080fc6e82555499e8c",
       "rule_version": "3.0",
-      "build_seconds": "0.031620600",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.057458200",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577367427700,
-          48577370398800
+          9245968584700,
+          9245976184700
         ],
         [
           "write",
           "engine/executor.json",
-          48578883232600,
-          48578887920400
+          9249718657300,
+          9249726390900
         ],
         [
           "write",
           "policy/config.json",
-          48578888439000,
-          48578890941600
+          9249727828700,
+          9249732265800
         ],
         [
           "write",
           "policy/policy.json",
-          48578891605300,
-          48578895806900
+          9249733571700,
+          9249741445600
         ],
         [
           "write",
           "rules/general.md",
-          48578896185800,
-          48578899137400
+          9249743101100,
+          9249748281000
         ],
         [
           "write",
           "rules/record.json",
-          48578899507900,
-          48578903730200
+          9249749873400,
+          9249757335800
         ],
         [
           "write",
           "rules/supplement.md",
-          48578904102100,
-          48578906830200
+          9249758543000,
+          9249763677200
         ],
         [
           "write",
           "shared/runtime.json",
-          48578907201900,
-          48578909799500
+          9249764943100,
+          9249770270000
         ],
         [
           "write",
           "sop/sop.json",
-          48578910155000,
-          48578914912900
+          9249771580400,
+          9249778290600
         ]
       ]
     },
     "R018": {
-      "artifact_version": "cli1-r018-3.0-b3d5b2b118b3d14ec88fde568eccaaa70e957510492b65adc0166b1f5799c460",
+      "artifact_version": "cli1-r018-3.0-b9d7c587f4f5ea33c3ac8f018bbee745220d625bddd6d5c4c6a10323c0032ab3",
       "entry_point": "app.rules.r018:evaluate",
       "path": "engine/R018/3.0",
-      "sha256": "8c7ed3be63ca4aa7e4cb03437210f0958427f7ff4c2f653d5361ea5584674e77",
+      "sha256": "114231d6307372915893554dbbe0a41989e96087df9258b9dcc2184c86ccff53",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[BilingualPage]",
       "source_record_sha256": "f8909e79821037b040755b0ae2d8318d2a003e194b58e082844f04ba053767a6",
       "rule_version": "3.0",
-      "build_seconds": "0.030157300",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.051428800",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577370408900,
-          48577373615400
+          9245976212900,
+          9245983704100
         ],
         [
           "write",
           "engine/executor.json",
-          48578915285800,
-          48578919879500
+          9249779615900,
+          9249786306900
         ],
         [
           "write",
           "policy/config.json",
-          48578920257400,
-          48578922835500
+          9249787663800,
+          9249792337200
         ],
         [
           "write",
           "policy/policy.json",
-          48578923215200,
-          48578927868600
+          9249793659000,
+          9249799407600
         ],
         [
           "write",
           "rules/general.md",
-          48578928302800,
-          48578930953600
+          9249801110600,
+          9249806260000
         ],
         [
           "write",
           "rules/record.json",
-          48578931327200,
-          48578935758800
+          9249807705200,
+          9249815334900
         ],
         [
           "write",
           "rules/supplement.md",
-          48578936149000,
-          48578938898700
+          9249816621500,
+          9249821547800
         ],
         [
           "write",
           "shared/runtime.json",
-          48578939284500,
-          48578941832900
+          9249822963800,
+          9249827308700
         ],
         [
           "write",
           "sop/sop.json",
-          48578942203800,
-          48578944948900
+          9249828590000,
+          9249833364300
         ]
       ]
     },
     "R019": {
-      "artifact_version": "cli1-r019-3.0-7742933c5cb73b23f348732f2d40d3e728d6bcc5a7ab7f198ecfed2a81dfb340",
+      "artifact_version": "cli1-r019-3.0-dad29d50a0031209425add50698ec2bd09a22a38151e6d9937754d31231c1472",
       "entry_point": "app.rules.r019:evaluate",
       "path": "engine/R019/3.0",
-      "sha256": "bb6658572b238b190f20821bf34ed3d9feb54b2b879417b54c3a9348881c6cda",
+      "sha256": "c1b6a3af2820e5d28037ce7e90d3a5ef5ebed0d4e09d59482212376e96455e92",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[FacePage]",
       "source_record_sha256": "6b9d50afc3cb420b99b8b7f2b20bdc4a022d0ec219e480c982436cd87c8786fe",
       "rule_version": "3.0",
-      "build_seconds": "0.029876700",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.048513200",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577373624400,
-          48577376591500
+          9245983726400,
+          9245991371400
         ],
         [
           "write",
           "engine/executor.json",
-          48578945318400,
-          48578949922700
+          9249834528600,
+          9249840266600
         ],
         [
           "write",
           "policy/config.json",
-          48578950293700,
-          48578952899400
+          9249841477400,
+          9249846279400
         ],
         [
           "write",
           "policy/policy.json",
-          48578953267800,
-          48578957892900
+          9249847436500,
+          9249853396900
         ],
         [
           "write",
           "rules/general.md",
-          48578958270500,
-          48578960860300
+          9249854775700,
+          9249859473500
         ],
         [
           "write",
           "rules/record.json",
-          48578961237800,
-          48578964001100
+          9249860725300,
+          9249865406100
         ],
         [
           "write",
           "rules/supplement.md",
-          48578964430000,
-          48578966869900
+          9249866747800,
+          9249871408600
         ],
         [
           "write",
           "shared/runtime.json",
-          48578967242500,
-          48578969907300
+          9249872724700,
+          9249877411300
         ],
         [
           "write",
           "sop/sop.json",
-          48578970280500,
-          48578974897200
+          9249878609700,
+          9249884251500
         ]
       ]
     },
     "R020": {
-      "artifact_version": "cli1-r020-3.0-162b2c18e420f13daf2cebf37f03a63dece6577ed00dbecff87afe8808549b25",
+      "artifact_version": "cli1-r020-3.0-7218f09579e097d72e25d1373592049a240bf7e83eda4b83d97df18a39d1559e",
       "entry_point": "app.rules.r020:evaluate",
       "path": "engine/R020/3.0",
-      "sha256": "e6a373fe2f989eb0374fe7c22ef429e0426586f93765f62ab4402a7dc55e75b9",
+      "sha256": "149a1efa8dba934fd5593b84aea80d6aeaa98e2b6ed8bd0539230caf830bcc79",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[FacePage]",
       "source_record_sha256": "970aed6bb061acdd224e48af558a9262ac484c117b788b3edce6ba026f111196",
       "rule_version": "3.0",
-      "build_seconds": "0.030846000",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.050071600",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577376600500,
-          48577379592400
+          9245991395400,
+          9245998924500
         ],
         [
           "write",
           "engine/executor.json",
-          48578975285900,
-          48578979821200
+          9249885575200,
+          9249892288600
         ],
         [
           "write",
           "policy/config.json",
-          48578980213700,
-          48578983794400
+          9249893656600,
+          9249898317700
         ],
         [
           "write",
           "policy/policy.json",
-          48578984177500,
-          48578988822300
+          9249899588100,
+          9249906259600
         ],
         [
           "write",
           "rules/general.md",
-          48578989242900,
-          48578991854000
+          9249907477000,
+          9249912399300
         ],
         [
           "write",
           "rules/record.json",
-          48578992269400,
-          48578994869300
+          9249913656100,
+          9249918429800
         ],
         [
           "write",
           "rules/supplement.md",
-          48578995311400,
-          48578997858900
+          9249919777900,
+          9249924300200
         ],
         [
           "write",
           "shared/runtime.json",
-          48578998273500,
-          48579000908100
+          9249925726400,
+          9249930301100
         ],
         [
           "write",
           "sop/sop.json",
-          48579001278400,
-          48579005978600
+          9249931666900,
+          9249937370400
         ]
       ]
     },
     "R021": {
-      "artifact_version": "cli1-r021-3.0-99b25270368d976582f61c3bcac9013daca12e9c0ff731be70d668a47ccd6e1e",
+      "artifact_version": "cli1-r021-3.0-1452cb83a348bec687f229a5657284f59af2cd7988f2dabee50cde7a5102c58d",
       "entry_point": "app.rules.r021:evaluate",
       "path": "engine/R021/3.0",
-      "sha256": "fee55a39f942da6bb359aea523b4ee9c4568546a98b4c4823fb67529356747d1",
+      "sha256": "4248cecfba5a65a1b0fd4a53fcdee7999199fff8467ae62253fa0018e4e957b0",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[LabelPage]",
       "source_record_sha256": "940a360ba6e9865751f40b3afee21de3653c9d6dc45d8c375685d6127bc28e59",
       "rule_version": "3.0",
-      "build_seconds": "0.031162200",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.050457500",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577379601000,
-          48577383429900
+          9245998949600,
+          9246006586500
         ],
         [
           "write",
           "engine/executor.json",
-          48579006627700,
-          48579012012100
+          9249938547300,
+          9249944267000
         ],
         [
           "write",
           "policy/config.json",
-          48579012564900,
-          48579014767800
+          9249945475500,
+          9249949241900
         ],
         [
           "write",
           "policy/policy.json",
-          48579015189300,
-          48579019761600
+          9249950504100,
+          9249956361300
         ],
         [
           "write",
           "rules/general.md",
-          48579020149600,
-          48579022797400
+          9249957560400,
+          9249962337000
         ],
         [
           "write",
           "rules/record.json",
-          48579023175500,
-          48579025824800
+          9249963507500,
+          9249968560600
         ],
         [
           "write",
           "rules/supplement.md",
-          48579026198400,
-          48579028845200
+          9249969891100,
+          9249976583900
         ],
         [
           "write",
           "shared/runtime.json",
-          48579029237200,
-          48579031907000
+          9249977861000,
+          9249982396900
         ],
         [
           "write",
           "sop/sop.json",
-          48579032307500,
-          48579036867500
+          9249983905500,
+          9249990324400
         ]
       ]
     },
     "R022": {
-      "artifact_version": "cli1-r022-3.0-d3cd0b988490c8edf298f9189c3443683b51b3da2106005dbd35bf7eb709738c",
+      "artifact_version": "cli1-r022-3.0-326367cfe617bf05dba71efed6960ce766a498a06d68883b24f3ec7198aded21",
       "entry_point": "app.rules.r022:evaluate",
       "path": "engine/R022/3.0",
-      "sha256": "8f58584442256eb4f28e729a3e1c0a9b93b7d69d4db1fa82bc9fe4552d4ad8dd",
+      "sha256": "fe2f702e9aaeac73f81b34f3f197fca018f6c3f88434e5906498ae4a0b94e26c",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[CarrierPage]",
       "source_record_sha256": "cd997d1effd8d16bdbdd2dd9e0ba5f436a458a31eaeb333fe13ecbc39ea19b67",
       "rule_version": "3.0",
-      "build_seconds": "0.032917800",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.046896500",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577383453100,
-          48577389426500
+          9246006610600,
+          9246013614400
         ],
         [
           "write",
           "engine/executor.json",
-          48579037248100,
-          48579041888300
+          9249991559500,
+          9249997348500
         ],
         [
           "write",
           "policy/config.json",
-          48579042377700,
-          48579044920000
+          9249998741100,
+          9250003392600
         ],
         [
           "write",
           "policy/policy.json",
-          48579045296300,
-          48579049851400
+          9250004754400,
+          9250011375400
         ],
         [
           "write",
           "rules/general.md",
-          48579050229900,
-          48579052879100
+          9250012903100,
+          9250017422200
         ],
         [
           "write",
           "rules/record.json",
-          48579053277300,
-          48579056075600
+          9250018843700,
+          9250023334300
         ],
         [
           "write",
           "rules/supplement.md",
-          48579056444400,
-          48579059158800
+          9250024723000,
+          9250030286700
         ],
         [
           "write",
           "shared/runtime.json",
-          48579059528700,
-          48579063164600
+          9250031656200,
+          9250036281600
         ],
         [
           "write",
           "sop/sop.json",
-          48579063583900,
-          48579066992900
+          9250037564600,
+          9250041197000
         ]
       ]
     },
     "R023": {
-      "artifact_version": "cli1-r023-3.0-99993fb5038acf3404593dfd356839d45ccc74de548842b851942716f5372723",
+      "artifact_version": "cli1-r023-3.0-7d75259c9d6084e5496e5cb5b65726baaeecc3c046aaa2ab9b4edb203ec0482d",
       "entry_point": "app.rules.r023:evaluate",
       "path": "engine/R023/3.0",
-      "sha256": "e4abcfc2c5a9a807fc386985d0f2511b4b1ae3b346abed305a3bed0a45815fea",
+      "sha256": "c9628defe49322bc7a8790d159afa5364418ee947c661b63fbb747d49e94cbdd",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[LabelPage]",
       "source_record_sha256": "8f0534014356528846cb61c921225d5054bc48ef1259b330f32cd0df07e52c4d",
       "rule_version": "3.0",
-      "build_seconds": "0.035700000",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.049652600",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577389444800,
-          48577393731000
+          9246013638600,
+          9246021497900
         ],
         [
           "write",
           "engine/executor.json",
-          48579067491700,
-          48579071902600
+          9250042311700,
+          9250049235200
         ],
         [
           "write",
           "policy/config.json",
-          48579072437800,
-          48579075876300
+          9250050414300,
+          9250055316400
         ],
         [
           "write",
           "policy/policy.json",
-          48579076503300,
-          48579082064000
+          9250056593800,
+          9250063310500
         ],
         [
           "write",
           "rules/general.md",
-          48579082819400,
-          48579085857200
+          9250064465500,
+          9250069291900
         ],
         [
           "write",
           "rules/record.json",
-          48579086462800,
-          48579090007400
+          9250070394300,
+          9250075335100
         ],
         [
           "write",
           "rules/supplement.md",
-          48579090548300,
-          48579093851900
+          9250076464600,
+          9250080271800
         ],
         [
           "write",
           "shared/runtime.json",
-          48579094462200,
-          48579097871700
+          9250081381400,
+          9250085411500
         ],
         [
           "write",
           "sop/sop.json",
-          48579098373500,
-          48579103081700
+          9250086628600,
+          9250092275100
         ]
       ]
     },
     "R024": {
-      "artifact_version": "cli1-r024-3.0-e806464229afc4e455e70c2d618292ee45844ccb0436ed58b0113937f36ce04a",
+      "artifact_version": "cli1-r024-3.0-cd056e301a12e18d271db9566ae78acf893194df13b74697208ddb945b3c5e5b",
       "entry_point": "app.rules.r024:evaluate",
       "path": "engine/R024/3.0",
-      "sha256": "f9cadf95e5250066171d7bd9fc8b973e3b60b1500a4690db407af77c6ca08602",
+      "sha256": "be1dac642f2ffb5a31c911a38d0888b1cad62a7833d153b1ecd62525a6bd2fda",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[BadgePage]",
       "source_record_sha256": "5ebadeafafb39509a898866bdbd67c155fb8a16a06e02b1f26623fb854614003",
       "rule_version": "3.0",
-      "build_seconds": "0.032909200",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.048360600",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577393743600,
-          48577399853000
+          9246021522600,
+          9246028935400
         ],
         [
           "write",
           "engine/executor.json",
-          48579103504400,
-          48579107939900
+          9250093706800,
+          9250100238700
         ],
         [
           "write",
           "policy/config.json",
-          48579108362900,
-          48579110878800
+          9250102197200,
+          9250106243600
         ],
         [
           "write",
           "policy/policy.json",
-          48579111248600,
-          48579115881900
+          9250107839400,
+          9250114278600
         ],
         [
           "write",
           "rules/general.md",
-          48579116251200,
-          48579118876100
+          9250115683500,
+          9250120355600
         ],
         [
           "write",
           "rules/record.json",
-          48579119253300,
-          48579122582400
+          9250121549600,
+          9250126258700
         ],
         [
           "write",
           "rules/supplement.md",
-          48579122974900,
-          48579126036100
+          9250127394000,
+          9250132365200
         ],
         [
           "write",
           "shared/runtime.json",
-          48579126425600,
-          48579129881900
+          9250133510100,
+          9250138553600
         ],
         [
           "write",
           "sop/sop.json",
-          48579130262500,
-          48579133006100
+          9250139791200,
+          9250144325600
         ]
       ]
     },
     "R025": {
-      "artifact_version": "cli1-r025-3.0-ddf66e4793cefc1ccaec763a6d6169a1df856da9bf972e63e39367c1a3c84b47",
+      "artifact_version": "cli1-r025-3.0-d8240f871b48db9b51086ecb760676f0d67ded764c0170ee82274932c2c74456",
       "entry_point": "app.rules.r025:evaluate",
       "path": "engine/R025/3.0",
-      "sha256": "f2510e6b7ed57a7e255dc832ae127d588973ef085dae5c425423593642bad85a",
+      "sha256": "86114e5aff3fa350d1e39baad6e6bf050db5505382315d9e3d7ba3fc8dfa6679",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[ShapePage]",
       "source_record_sha256": "5c8a1bd7606d8fcdd083e7509d782e405e028a8ea3f95d5681c447160b3e2eab",
       "rule_version": "3.0",
-      "build_seconds": "0.039225200",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.048107300",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577399866600,
-          48577404381000
+          9246029002800,
+          9246036075500
         ],
         [
           "write",
           "engine/executor.json",
-          48579133446700,
-          48579140903700
+          9250145785800,
+          9250151368000
         ],
         [
           "write",
           "policy/config.json",
-          48579141354900,
-          48579143907500
+          9250152728500,
+          9250158323700
         ],
         [
           "write",
           "policy/policy.json",
-          48579144418600,
-          48579149986700
+          9250159892000,
+          9250166220900
         ],
         [
           "write",
           "rules/general.md",
-          48579150586500,
-          48579154019500
+          9250167426600,
+          9250171394500
         ],
         [
           "write",
           "rules/record.json",
-          48579154654000,
-          48579160140100
+          9250172691200,
+          9250178249800
         ],
         [
           "write",
           "rules/supplement.md",
-          48579160755200,
-          48579163976400
+          9250179635300,
+          9250184308300
         ],
         [
           "write",
           "shared/runtime.json",
-          48579164567700,
-          48579167894000
+          9250185694700,
+          9250190265000
         ],
         [
           "write",
           "sop/sop.json",
-          48579168503500,
-          48579172170000
+          9250191544900,
+          9250196303400
         ]
       ]
     },
     "R026": {
-      "artifact_version": "cli1-r026-3.0-f7c87975f491132ab5685a6f672dc8ec77a3b5224786e0a253f6567f867fb7e9",
+      "artifact_version": "cli1-r026-3.0-1fe71beb28331a06d1100b83b347a857e22cbb8ea9a38daf8c8c5e472534760a",
       "entry_point": "app.rules.r026:evaluate",
       "path": "engine/R026/3.0",
-      "sha256": "f015b53ba64347708e4f294cafd70cda575947424e4fe1183d1cd184e61c55d7",
+      "sha256": "c1a5839743126633ad30af2ac1be55788b3f83e5d190bce1973664199745aa80",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[Mark]",
       "source_record_sha256": "e442e2c0aca72a06df687d66d4ec2ac5d8c089c369970a6f865a232339c49b39",
       "rule_version": "3.0",
-      "build_seconds": "0.038638500",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.053044800",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577404396100,
-          48577408793800
+          9246036099300,
+          9246043018000
         ],
         [
           "write",
           "engine/executor.json",
-          48579172810200,
-          48579177895600
+          9250198763200,
+          9250206222300
         ],
         [
           "write",
           "policy/config.json",
-          48579178507900,
-          48579181943500
+          9250207580000,
+          9250211350800
         ],
         [
           "write",
           "policy/policy.json",
-          48579182368300,
-          48579187002200
+          9250212490100,
+          9250220470900
         ],
         [
           "write",
           "rules/general.md",
-          48579187591600,
-          48579190863600
+          9250222238500,
+          9250226313600
         ],
         [
           "write",
           "rules/record.json",
-          48579191452800,
-          48579195914600
+          9250227380700,
+          9250233202700
         ],
         [
           "write",
           "rules/supplement.md",
-          48579196580400,
-          48579199980800
+          9250234684400,
+          9250239223200
         ],
         [
           "write",
           "shared/runtime.json",
-          48579200430500,
-          48579203971200
+          9250240628100,
+          9250245330300
         ],
         [
           "write",
           "sop/sop.json",
-          48579204567100,
-          48579210978100
+          9250246586400,
+          9250254363700
         ]
       ]
     },
     "R027": {
-      "artifact_version": "cli1-r027-3.0-a4cb510ced757b583229831581e3046697c84dcb116cbd889d3c9746a9f28f80",
+      "artifact_version": "cli1-r027-3.0-382fa67a6516a1d7245e9e2b000e2cc0ab0b9b5f747ab357c2a71d3b464c7074",
       "entry_point": "app.rules.r027:evaluate",
       "path": "engine/R027/3.0",
-      "sha256": "4e19a921eb60c5081eee2039a44a3152fcd0aa20f2a25f7c16657e8d76f8c714",
+      "sha256": "d4fcd869d4e0409b594e92a45ede1a8fc6c03266a0cd5abe0f291485737792c9",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[ShapePage]",
       "source_record_sha256": "7c2af1ffda2502f0708e0d1f45ee01322bf0a4addc6aa3badd16b103b54b7e55",
       "rule_version": "3.0",
-      "build_seconds": "0.039974800",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.051664200",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577408803100,
-          48577412925700
+          9246043043200,
+          9246050405600
         ],
         [
           "write",
           "engine/executor.json",
-          48579211589100,
-          48579217953600
+          9250255527400,
+          9250262487800
         ],
         [
           "write",
           "policy/config.json",
-          48579218568800,
-          48579222110800
+          9250264278100,
+          9250268535700
         ],
         [
           "write",
           "policy/policy.json",
-          48579222760700,
-          48579227905800
+          9250270212700,
+          9250276402300
         ],
         [
           "write",
           "rules/general.md",
-          48579228615200,
-          48579232054900
+          9250277623500,
+          9250282329500
         ],
         [
           "write",
           "rules/record.json",
-          48579232717000,
-          48579237916600
+          9250283453400,
+          9250289313100
         ],
         [
           "write",
           "rules/supplement.md",
-          48579238525500,
-          48579241987100
+          9250290461000,
+          9250295384200
         ],
         [
           "write",
           "shared/runtime.json",
-          48579242602400,
-          48579245985800
+          9250296530700,
+          9250301421200
         ],
         [
           "write",
           "sop/sop.json",
-          48579246617000,
-          48579251933300
+          9250302751500,
+          9250309266300
         ]
       ]
     },
     "R028": {
-      "artifact_version": "cli1-r028-3.0-074b86419cb37ba7cbbce9517537df6d0a73e58afb38019855f220d1097bc69a",
+      "artifact_version": "cli1-r028-3.0-7762bdf9400986dab1c594be98412229a4409172659617d46a6151cefafd8ef4",
       "entry_point": "app.rules.r028:evaluate",
       "path": "engine/R028/3.0",
-      "sha256": "daa04726976d6e7952e92f74f50e3f8ae7a46702529ed3ef6483d42b0d32eb13",
+      "sha256": "db1bd8f5f28a84fa65a4b230e14cf87467cb7cebf1380910d89a41d7b7d11b8c",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[MeasurePage]",
       "source_record_sha256": "ffa7f804706956c86da4ab9b0269117b60c33c4df6c50a7eeb7771f2b950ae05",
       "rule_version": "3.0",
-      "build_seconds": "0.038782100",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.054529100",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577412935800,
-          48577416500700
+          9246050433600,
+          9246057965000
         ],
         [
           "write",
           "engine/executor.json",
-          48579252393000,
-          48579257946400
+          9250310947200,
+          9250318297900
         ],
         [
           "write",
           "policy/config.json",
-          48579258433500,
-          48579260951300
+          9250319786000,
+          9250324286100
         ],
         [
           "write",
           "policy/policy.json",
-          48579261568700,
-          48579267916900
+          9250325780600,
+          9250333505000
         ],
         [
           "write",
           "rules/general.md",
-          48579268548600,
-          48579272107800
+          9250334767700,
+          9250339677700
         ],
         [
           "write",
           "rules/record.json",
-          48579272730200,
-          48579277998100
+          9250341250000,
+          9250348319200
         ],
         [
           "write",
           "rules/supplement.md",
-          48579278617600,
-          48579281950600
+          9250349511500,
+          9250354286000
         ],
         [
           "write",
           "shared/runtime.json",
-          48579282571200,
-          48579285904100
+          9250355473800,
+          9250360326000
         ],
         [
           "write",
           "sop/sop.json",
-          48579286566700,
-          48579291871500
+          9250361477700,
+          9250367294300
         ]
       ]
     },
     "R029": {
-      "artifact_version": "cli1-r029-3.0-65c92992cc5ab48bdea537dd7864708b9ef301b333b1de756062faeade62e667",
+      "artifact_version": "cli1-r029-3.0-3e586a943a9eb9006b3b029a6877ef05838a7e5cf84c743a45d7207cbf60140f",
       "entry_point": "app.rules.r029:evaluate",
       "path": "engine/R029/3.0",
-      "sha256": "3c9a52e8cb56814b82d9e44e62c5066c98d3891ecbf50867352bf941e863762f",
+      "sha256": "5cfd2f4a8213328afd3dd619e47b747ffefc5cffd110c66ee54c67f342db886d",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[ShapePage]",
       "source_record_sha256": "63824a8842cdcf1cbe166eb8dc65d52c861444efec337232c9f7930bc14fa5f0",
       "rule_version": "3.0",
-      "build_seconds": "0.038541500",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.057060000",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577416511200,
-          48577420666200
+          9246057990700,
+          9246066154900
         ],
         [
           "write",
           "engine/executor.json",
-          48579292566300,
-          48579299143300
+          9250368611000,
+          9250375486600
         ],
         [
           "write",
           "policy/config.json",
-          48579299947700,
-          48579304010900
+          9250376861700,
+          9250381566400
         ],
         [
           "write",
           "policy/policy.json",
-          48579304677500,
-          48579311011600
+          9250382843800,
+          9250390321100
         ],
         [
           "write",
           "rules/general.md",
-          48579311561700,
-          48579314908600
+          9250391576500,
+          9250396260300
         ],
         [
           "write",
           "rules/record.json",
-          48579315690500,
-          48579319865600
+          9250397508500,
+          9250404387100
         ],
         [
           "write",
           "rules/supplement.md",
-          48579320231800,
-          48579322904300
+          9250405674800,
+          9250411368700
         ],
         [
           "write",
           "shared/runtime.json",
-          48579323297100,
-          48579325922200
+          9250412504900,
+          9250417451300
         ],
         [
           "write",
           "sop/sop.json",
-          48579326288000,
-          48579330880600
+          9250418745200,
+          9250426380700
         ]
       ]
     },
     "R030": {
-      "artifact_version": "cli1-r030-3.0-b7f8a49e86c97af67767b5491bef06a90efecaefcf54aa739e70cb307da828ee",
+      "artifact_version": "cli1-r030-3.0-3fb59b31c10ffde123bb7c93928aced631ef6b5152b97f12d95736e4a1be7037",
       "entry_point": "app.rules.r030:evaluate",
       "path": "engine/R030/3.0",
-      "sha256": "00b829f3c3bf44cc251cc2ab2602d4e18289809a1c466d9aa48a766ef9e4e823",
+      "sha256": "926af27a44f5f33922769e1459c815340e035f6252ff86ebdc2ed76b64f6517d",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[MeasurePage]",
       "source_record_sha256": "0ad2a423e341647d01284e2e34794b8badc22d701edd88adab4efb20ae5bb7b5",
       "rule_version": "3.0",
-      "build_seconds": "0.041715300",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.052418400",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577420677200,
-          48577427303900
+          9246066181000,
+          9246073491600
         ],
         [
           "write",
           "engine/executor.json",
-          48579331386600,
-          48579335972800
+          9250427999800,
+          9250435292500
         ],
         [
           "write",
           "policy/config.json",
-          48579336508900,
-          48579340099400
+          9250436744700,
+          9250441340700
         ],
         [
           "write",
           "policy/policy.json",
-          48579340621100,
-          48579345978000
+          9250442666000,
+          9250449360400
         ],
         [
           "write",
           "rules/general.md",
-          48579346852000,
-          48579350056800
+          9250450706700,
+          9250455433700
         ],
         [
           "write",
           "rules/record.json",
-          48579350733500,
-          48579356720400
+          9250456589800,
+          9250463531100
         ],
         [
           "write",
           "rules/supplement.md",
-          48579357322600,
-          48579360970400
+          9250464833300,
+          9250470264100
         ],
         [
           "write",
           "shared/runtime.json",
-          48579361665100,
-          48579366985500
+          9250471490100,
+          9250476372200
         ],
         [
           "write",
           "sop/sop.json",
-          48579367598900,
-          48579370994000
+          9250477861600,
+          9250482405100
         ]
       ]
     },
     "R031": {
-      "artifact_version": "cli1-r031-3.0-c1040c87cebb584e7aa8971ec2192e24baafc3a7a986ba147a9308482250e60c",
+      "artifact_version": "cli1-r031-3.0-f7d6422b4dda1e8df63174269a32f91848165e5d41beb3721fd7d46c246d389f",
       "entry_point": "app.rules.r031:evaluate",
       "path": "engine/R031/3.0",
-      "sha256": "708f03bb92032f41315f1b058e5f58ac32025487f83ecc7fdb62928f3e3039e7",
+      "sha256": "ea0adbcfc710aa1a28a1eba46a797043a26057d8f89344cb80ef41bdd9082066",
       "shared_capabilities": "qwen3.6-plus | list[WarningPage]",
       "source_record_sha256": "aaa0fae6b5c98adf4adafbc2d127b5a20454ef6935fdeee15873c17d5a9ca4ec",
       "rule_version": "3.0",
-      "build_seconds": "0.039150200",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.052137300",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577427315300,
-          48577430682500
+          9246073515300,
+          9246081007400
         ],
         [
           "write",
           "engine/executor.json",
-          48579371617000,
-          48579376875000
+          9250483563100,
+          9250491411600
         ],
         [
           "write",
           "policy/config.json",
-          48579377503200,
-          48579380984200
+          9250492776600,
+          9250497425900
         ],
         [
           "write",
           "policy/policy.json",
-          48579381608200,
-          48579386902100
+          9250498570800,
+          9250505359900
         ],
         [
           "write",
           "rules/general.md",
-          48579387554000,
-          48579390971000
+          9250506509400,
+          9250511402400
         ],
         [
           "write",
           "rules/record.json",
-          48579391609000,
-          48579397837700
+          9250512571300,
+          9250518283200
         ],
         [
           "write",
           "rules/supplement.md",
-          48579398509400,
-          48579401962700
+          9250519787200,
+          9250524243600
         ],
         [
           "write",
           "shared/runtime.json",
-          48579402562500,
-          48579405866500
+          9250525667500,
+          9250530260800
         ],
         [
           "write",
           "sop/sop.json",
-          48579406502500,
-          48579411849600
+          9250531658000,
+          9250537361700
         ]
       ]
     },
     "R032": {
-      "artifact_version": "cli1-r032-3.0-278486fe083aac57e9bb5a0a04990ffb24bc603d8a3cb8e99a6826e13c3c56aa",
+      "artifact_version": "cli1-r032-3.0-dbc7e18ca39910c449c7075ac9f966882d7311af2a1c4768d7e865526906094f",
       "entry_point": "app.rules.r032:evaluate",
       "path": "engine/R032/3.0",
-      "sha256": "05b95278df9359e80816401d2b08b0d974828c7f69a70e53de1ab756f73ee93b",
+      "sha256": "35c84bdb0589315eba70731b5da7932ca932bc7372f81bcee8b27c08efdd6e92",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[WarningPage]",
       "source_record_sha256": "d91d8ea58e73cbe1d09e3ac930d70b8d95de8c99b2a48ed6d04ba08692375938",
       "rule_version": "3.0",
-      "build_seconds": "0.041529700",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.047921300",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577430693100,
-          48577434019200
+          9246081029300,
+          9246088286200
         ],
         [
           "write",
           "engine/executor.json",
-          48579412492000,
-          48579418891800
+          9250538670900,
+          9250544283100
         ],
         [
           "write",
           "policy/config.json",
-          48579419579400,
-          48579422966400
+          9250545429900,
+          9250549422000
         ],
         [
           "write",
           "policy/policy.json",
-          48579423718400,
-          48579428887100
+          9250550811500,
+          9250558239800
         ],
         [
           "write",
           "rules/general.md",
-          48579429609700,
-          48579434860900
+          9250559708200,
+          9250564291200
         ],
         [
           "write",
           "rules/record.json",
-          48579435630200,
-          48579438969500
+          9250565443700,
+          9250570376800
         ],
         [
           "write",
           "rules/supplement.md",
-          48579439621600,
-          48579442953300
+          9250571587000,
+          9250576369100
         ],
         [
           "write",
           "shared/runtime.json",
-          48579443630100,
-          48579451023500
+          9250577849700,
+          9250582369600
         ],
         [
           "write",
           "sop/sop.json",
-          48579452032300,
-          48579455964800
+          9250583593600,
+          9250588407300
         ]
       ]
     },
     "R033": {
-      "artifact_version": "cli1-r033-3.0-e3e198ce300b9e48f0fa974f7700f8ece39d0fafa6683fe79e5a0897f0fbefa3",
+      "artifact_version": "cli1-r033-3.0-abf37d25a95abc95a7d445539dd3b1d5d12c31f15247abce9e663fbb9e6ace3a",
       "entry_point": "app.rules.r033:evaluate",
       "path": "engine/R033/3.0",
-      "sha256": "ce35643774f46ae8d2fea0c13ffe5940671bcc466d53d2f285628a92d0a1fba8",
+      "sha256": "53222b0c0210e11d49b40f08d7dd3dd2b3ee43606b7d4a397a1943aa0a9da1a1",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[StepPage]",
       "source_record_sha256": "f4fc12ea66bfd6b0cfe35beb21fdb0c81afb0a53231ffae469d25b383a03bced",
       "rule_version": "3.0",
-      "build_seconds": "0.036564600",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.054563900",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577434029700,
-          48577437132100
+          9246088308800,
+          9246096316500
         ],
         [
           "write",
           "engine/executor.json",
-          48579456713900,
-          48579462967700
+          9250589952600,
+          9250597297600
         ],
         [
           "write",
           "policy/config.json",
-          48579463572600,
-          48579467539600
+          9250598633400,
+          9250603287600
         ],
         [
           "write",
           "policy/policy.json",
-          48579468121000,
-          48579472991700
+          9250604732900,
+          9250611276100
         ],
         [
           "write",
           "rules/general.md",
-          48579473413900,
-          48579475908200
+          9250612597600,
+          9250618426300
         ],
         [
           "write",
           "rules/record.json",
-          48579476367000,
-          48579480840700
+          9250619713300,
+          9250626293700
         ],
         [
           "write",
           "rules/supplement.md",
-          48579481227400,
-          48579483941200
+          9250627464300,
+          9250632333200
         ],
         [
           "write",
           "shared/runtime.json",
-          48579484555000,
-          48579488074400
+          9250633448000,
+          9250638359200
         ],
         [
           "write",
           "sop/sop.json",
-          48579488704400,
-          48579493873900
+          9250639500000,
+          9250645324600
         ]
       ]
     },
     "R034": {
-      "artifact_version": "cli1-r034-3.0-3cf6dc96f9a25d4aae41e09cf4e671627049bbbaeb2cacd15a4d40d6a2641814",
+      "artifact_version": "cli1-r034-3.0-6682c8943c0a46846f889acd0203e36772855a932893d472982783cbfec657c1",
       "entry_point": "app.rules.r034:evaluate",
       "path": "engine/R034/3.0",
-      "sha256": "4029b32c0e15a28d0c4d8abd25382484d962064036dc772f74d830fe71d0a119",
+      "sha256": "eb1cc2b7bce7387eed8a29642a89f1d18a4ee4c1284c5a1e259b89aa7d8aed9e",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[StepPage]",
       "source_record_sha256": "e3f31aba63c697cb1ec221eeb6ee0760df0993cdb1f785fa14a0cf4076dfe00a",
       "rule_version": "3.0",
-      "build_seconds": "0.041400600",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.047571700",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577437141100,
-          48577441460100
+          9246096348400,
+          9246103473700
         ],
         [
           "write",
           "engine/executor.json",
-          48579494425900,
-          48579501405300
+          9250646497300,
+          9250652266700
         ],
         [
           "write",
           "policy/config.json",
-          48579502233200,
-          48579508984100
+          9250653870300,
+          9250658357700
         ],
         [
           "write",
           "policy/policy.json",
-          48579509543700,
-          48579517189800
+          9250659785200,
+          9250666243600
         ],
         [
           "write",
           "rules/general.md",
-          48579517785200,
-          48579520976600
+          9250667647200,
+          9250672411100
         ],
         [
           "write",
           "rules/record.json",
-          48579521603400,
-          48579525007000
+          9250673692800,
+          9250678316500
         ],
         [
           "write",
           "rules/supplement.md",
-          48579525582800,
-          48579528872200
+          9250679577200,
+          9250684674700
         ],
         [
           "write",
           "shared/runtime.json",
-          48579529713900,
-          48579532977300
+          9250685919600,
+          9250690350500
         ],
         [
           "write",
           "sop/sop.json",
-          48579533353100,
-          48579535910500
+          9250691658600,
+          9250696473800
         ]
       ]
     },
     "R035": {
-      "artifact_version": "cli1-r035-3.0-5c5b8949307d0ba7cb6f59aef2af3d69121f66966558d7995f3c8dccaa610fec",
+      "artifact_version": "cli1-r035-3.0-684350ed59797d6c107649990eb5f63ce934487d2703f827d1cc21c053af6fb3",
       "entry_point": "app.rules.r035:evaluate",
       "path": "engine/R035/3.0",
-      "sha256": "020958cc8f75152578ea325a2a0d976aa7e9b8c7bda2c1276b7c881d3061f15c",
+      "sha256": "ac48f54956c2272f1573b0a25e288dbb8ebe540296824b4e1e9f763dfc3707d2",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[LanguagePage]",
       "source_record_sha256": "5a76d51324e3135613914979b963bd6b31b56846552e0819bf249eb256b979e2",
       "rule_version": "3.0",
-      "build_seconds": "0.034886400",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.053210600",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577441469100,
-          48577445029700
+          9246103496000,
+          9246111159800
         ],
         [
           "write",
           "engine/executor.json",
-          48579536280700,
-          48579541200900
+          9250697792800,
+          9250704390900
         ],
         [
           "write",
           "policy/config.json",
-          48579541571900,
-          48579543926400
+          9250705735700,
+          9250710376400
         ],
         [
           "write",
           "policy/policy.json",
-          48579544295900,
-          48579549189000
+          9250711677200,
+          9250719384000
         ],
         [
           "write",
           "rules/general.md",
-          48579549634200,
-          48579553145400
+          9250720683400,
+          9250725251100
         ],
         [
           "write",
           "rules/record.json",
-          48579554649900,
-          48579557913200
+          9250726725100,
+          9250731586000
         ],
         [
           "write",
           "rules/supplement.md",
-          48579558399300,
-          48579561870700
+          9250732852500,
+          9250737224900
         ],
         [
           "write",
           "shared/runtime.json",
-          48579562386600,
-          48579565973300
+          9250738561100,
+          9250743289800
         ],
         [
           "write",
           "sop/sop.json",
-          48579566474500,
-          48579571799900
+          9250744391000,
+          9250752462500
         ]
       ]
     },
     "R036": {
-      "artifact_version": "cli1-r036-3.0-28dfd486ed2b34cf724c4863d7c94002db4dc813a2aa3621d932064bcfcb0c11",
+      "artifact_version": "cli1-r036-3.0-41c7897151b43e73f9cf401796f2d6093b3368360ee08bd3203e89d21f58ef70",
       "entry_point": "app.rules.r036:evaluate",
       "path": "engine/R036/3.0",
-      "sha256": "116f1f2d3226a28ac39dbed32de8cb817b97c6d48689a67fb3ff386fde9ab435",
+      "sha256": "9fa33bce2394d77b53c57e8823276b5bf01b472280785472e8a60a66ec23fc34",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[WarningPage]",
       "source_record_sha256": "788a0b1664b433cbe8e71b0ec6f09a0b9d8f7b485716e6809e8f9bc257b2ad53",
       "rule_version": "3.0",
-      "build_seconds": "0.031933500",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.049949400",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577445038500,
-          48577447896000
+          9246111184600,
+          9246119093500
         ],
         [
           "write",
           "engine/executor.json",
-          48579572358900,
-          48579576809800
+          9250754030900,
+          9250761287200
         ],
         [
           "write",
           "policy/config.json",
-          48579577438800,
-          48579580920300
+          9250762659200,
+          9250767294500
         ],
         [
           "write",
           "policy/policy.json",
-          48579581967300,
-          48579586906900
+          9250768661300,
+          9250775266700
         ],
         [
           "write",
           "rules/general.md",
-          48579587580500,
-          48579590986200
+          9250776602900,
+          9250781294900
         ],
         [
           "write",
           "rules/record.json",
-          48579591632500,
-          48579594805100
+          9250782559700,
+          9250787395200
         ],
         [
           "write",
           "rules/supplement.md",
-          48579595441700,
-          48579598990300
+          9250788558800,
+          9250792367000
         ],
         [
           "write",
           "shared/runtime.json",
-          48579599644700,
-          48579602843000
+          9250793683900,
+          9250799346700
         ],
         [
           "write",
           "sop/sop.json",
-          48579603917000,
-          48579606795800
+          9250800760600,
+          9250805305600
         ]
       ]
     },
     "R037": {
-      "artifact_version": "cli1-r037-3.0-8431a6e2edeee59103397d51a71c06d83024ebec81e30c02a1555e1a77ebaad5",
+      "artifact_version": "cli1-r037-3.0-4f60799c0fb2fc7f67a7c0c8efbc27af437d7bc2ef3fc5c7a1de9b6571f5c7a2",
       "entry_point": "app.rules.r037:evaluate",
       "path": "engine/R037/3.0",
-      "sha256": "2aa4925b5c6a700fc092c5f64c266f015679b40b03205cbf0acb23d990e0ddb6",
+      "sha256": "8c1cbb856a141800b9925005fdba7be84021affce5a406cd7c0926c037a2378e",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[UnitsPage]",
       "source_record_sha256": "341b9c90936d254b70e2c67649e7255d0c4a2f8c372c2e3511f008b7e883e667",
       "rule_version": "3.0",
-      "build_seconds": "0.042175100",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.052178100",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577447903200,
-          48577450741300
+          9246119119700,
+          9246128336500
         ],
         [
           "write",
           "engine/executor.json",
-          48579607473000,
-          48579612946400
+          9250806598700,
+          9250813280100
         ],
         [
           "write",
           "policy/config.json",
-          48579613782800,
-          48579616951000
+          9250814794800,
+          9250819345000
         ],
         [
           "write",
           "policy/policy.json",
-          48579617561200,
-          48579623925000
+          9250820616400,
+          9250827288200
         ],
         [
           "write",
           "rules/general.md",
-          48579624785200,
-          48579627903200
+          9250828570000,
+          9250833352300
         ],
         [
           "write",
           "rules/record.json",
-          48579628600500,
-          48579633779500
+          9250834489400,
+          9250840357100
         ],
         [
           "write",
           "rules/supplement.md",
-          48579634694500,
-          48579639004000
+          9250841530900,
+          9250845280500
         ],
         [
           "write",
           "shared/runtime.json",
-          48579639720600,
-          48579646847000
+          9250846553300,
+          9250851398300
         ],
         [
           "write",
           "sop/sop.json",
-          48579647456500,
-          48579652055200
+          9250852537000,
+          9250858350300
         ]
       ]
     },
     "R038": {
-      "artifact_version": "cli1-r038-3.0-6d9252853367265e0971085f03f1980efc81ba4f83903a5159353c430f357442",
+      "artifact_version": "cli1-r038-3.0-334b3dddb3bbbc9763890a940db9e5d4831ad8b3e9346f008c7ad4a6c35f89bf",
       "entry_point": "app.rules.r038:evaluate",
       "path": "engine/R038/3.0",
-      "sha256": "4b88ca530b6565fb45575c1dd2b22ec02a61fb69da1180de72d788e00469001c",
+      "sha256": "26482f8cf27e2cbc06111fa0bbd3b27860198a4f99cdc52ab410fbd77486eb16",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[UnitsPage]",
       "source_record_sha256": "7486809ba826642beda9c0df9098269035aa8b60d1ae9adfa0a60c7743707d53",
       "rule_version": "3.0",
-      "build_seconds": "0.047379800",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.051953400",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577450750800,
-          48577454385900
+          9246128369100,
+          9246135534000
         ],
         [
           "write",
           "engine/executor.json",
-          48579652833400,
-          48579657851800
+          9250859537100,
+          9250867342800
         ],
         [
           "write",
           "policy/config.json",
-          48579658696900,
-          48579663073100
+          9250868482400,
+          9250872340000
         ],
         [
           "write",
           "policy/policy.json",
-          48579663721400,
-          48579672997000
+          9250873629300,
+          9250879280400
         ],
         [
           "write",
           "rules/general.md",
-          48579673755500,
-          48579678619900
+          9250880485200,
+          9250885281100
         ],
         [
           "write",
           "rules/record.json",
-          48579679455400,
-          48579686598600
+          9250886588000,
+          9250893232600
         ],
         [
           "write",
           "rules/supplement.md",
-          48579687194200,
-          48579690098400
+          9250894487900,
+          9250899379300
         ],
         [
           "write",
           "shared/runtime.json",
-          48579691011700,
-          48579694966400
+          9250900777600,
+          9250905274200
         ],
         [
           "write",
           "sop/sop.json",
-          48579695718300,
-          48579701926300
+          9250906629600,
+          9250913275200
         ]
       ]
     },
     "R039": {
-      "artifact_version": "cli1-r039-3.0-29049cdaf6bba62f8a2912d58542b23cd121a79a8a39193a40e42f6854af91f2",
+      "artifact_version": "cli1-r039-3.0-1b695039d9c46026baffe23eaf690cd05fbb9cb6ff02b00ac2a764b22cce2ab6",
       "entry_point": "app.rules.r039:evaluate",
       "path": "engine/R039/3.0",
-      "sha256": "c6338413262b6436212ff1e27a3f6352536678e5c84fb4f24813f5fd8a9e8060",
+      "sha256": "72af1da0db695980631e48e8c9f574a498370377fd2c9c4bcb8ea13c21594528",
       "shared_capabilities": "qwen3.6-plus | list[UnitsPage]",
       "source_record_sha256": "7d28e3a2840d39bf884b7fe534e720d26c007997b8768ad22742ab42ca804e18",
       "rule_version": "3.0",
-      "build_seconds": "0.043297400",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.050132600",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577454393100,
-          48577457361800
+          9246135558500,
+          9246143097000
         ],
         [
           "write",
           "engine/executor.json",
-          48579702527700,
-          48579708842300
+          9250914412400,
+          9250921302900
         ],
         [
           "write",
           "policy/config.json",
-          48579709496300,
-          48579713211800
+          9250922486900,
+          9250926221100
         ],
         [
           "write",
           "policy/policy.json",
-          48579714453500,
-          48579719942600
+          9250927568000,
+          9250933308000
         ],
         [
           "write",
           "rules/general.md",
-          48579720639800,
-          48579724964600
+          9250934438800,
+          9250938413100
         ],
         [
           "write",
           "rules/record.json",
-          48579725598100,
-          48579732436900
+          9250939652000,
+          9250947331900
         ],
         [
           "write",
           "rules/supplement.md",
-          48579733185900,
-          48579736869000
+          9250948777800,
+          9250953349300
         ],
         [
           "write",
           "shared/runtime.json",
-          48579737451700,
-          48579741003800
+          9250955073900,
+          9250959323100
         ],
         [
           "write",
           "sop/sop.json",
-          48579741543900,
-          48579747954600
+          9250960469700,
+          9250966224200
         ]
       ]
     },
     "R040": {
-      "artifact_version": "cli1-r040-3.0-4b8b553f5ebf7a23f81fe334b56414bfd49bdc9215d15d7afae4f65bb0bddc05",
+      "artifact_version": "cli1-r040-3.0-f87839cc4598e590ffd2ae994cf11e1690d65dec9cecac9a3d2a3bc0f519ef0c",
       "entry_point": "app.rules.r040:evaluate",
       "path": "engine/R040/3.0",
-      "sha256": "7bff061ce1c7150a679462429a048c4e510a091c6b6fd86796ce62cb30892aab",
+      "sha256": "0824252c5f66f4f48d5c6f8fe0c3ab2ca3a5c86c4a066982de3dc7db32c57d7e",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[PartsPage]",
       "source_record_sha256": "d425ab0915b0fd58e0fb07f5b630e43a51551a21a4b89af1d1a45955a4cd6872",
       "rule_version": "3.0",
-      "build_seconds": "0.034666100",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.052745000",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577457371300,
-          48577460615700
+          9246143121600,
+          9246150286500
         ],
         [
           "write",
           "engine/executor.json",
-          48579748350300,
-          48579752871300
+          9250967502500,
+          9250975327100
         ],
         [
           "write",
           "policy/config.json",
-          48579753310600,
-          48579756976300
+          9250977035300,
+          9250981522700
         ],
         [
           "write",
           "policy/policy.json",
-          48579757354300,
-          48579761946200
+          9250982758100,
+          9250988336000
         ],
         [
           "write",
           "rules/general.md",
-          48579762366500,
-          48579764949700
+          9250989539100,
+          9250994363900
         ],
         [
           "write",
           "rules/record.json",
-          48579765359800,
-          48579769771000
+          9250995556100,
+          9251002354500
         ],
         [
           "write",
           "rules/supplement.md",
-          48579771011500,
-          48579773937500
+          9251003741200,
+          9251008335600
         ],
         [
           "write",
           "shared/runtime.json",
-          48579774583500,
-          48579777833900
+          9251009643300,
+          9251014452400
         ],
         [
           "write",
           "sop/sop.json",
-          48579778430000,
-          48579783902300
+          9251015657400,
+          9251022320900
         ]
       ]
     },
     "R041": {
-      "artifact_version": "cli1-r041-3.0-776d412cf29cb29eb2618d3e59c8634b163c2c37d9eeae7a76f98500bfd3deb1",
+      "artifact_version": "cli1-r041-3.0-3e45a9f9d09da9c7845f730783114184b43768a4d4f21421e262b3db9808743a",
       "entry_point": "app.rules.r041:evaluate",
       "path": "engine/R041/3.0",
-      "sha256": "326766933c72eb0fa382c8aa3289cfec101626a0be03a58c64640cd16f730efc",
+      "sha256": "7e85d07c8a8cf09906ad80970b77cd0f68fed97aec5e293a0283b0b4d8374e33",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[WeightPage]",
       "source_record_sha256": "06a70310d44457c205ed51ac232fac15d444bdea02115a94ac76f578f31b5360",
       "rule_version": "3.0",
-      "build_seconds": "0.042534700",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.052065200",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577460624900,
-          48577463420200
+          9246150309700,
+          9246158233600
         ],
         [
           "write",
           "engine/executor.json",
-          48579784669200,
-          48579791021800
+          9251023422000,
+          9251029367300
         ],
         [
           "write",
           "policy/config.json",
-          48579791822400,
-          48579796227600
+          9251030569400,
+          9251035300900
         ],
         [
           "write",
           "policy/policy.json",
-          48579797450100,
-          48579803814300
+          9251036594900,
+          9251043257400
         ],
         [
           "write",
           "rules/general.md",
-          48579804405600,
-          48579808149000
+          9251044658100,
+          9251049301900
         ],
         [
           "write",
           "rules/record.json",
-          48579809031100,
-          48579814057500
+          9251050504900,
+          9251057278600
         ],
         [
           "write",
           "rules/supplement.md",
-          48579814842600,
-          48579818986000
+          9251058485400,
+          9251063351000
         ],
         [
           "write",
           "shared/runtime.json",
-          48579819702400,
-          48579822942500
+          9251064520300,
+          9251069359400
         ],
         [
           "write",
           "sop/sop.json",
-          48579823505600,
-          48579829969700
+          9251070506700,
+          9251076186500
         ]
       ]
     },
     "R042": {
-      "artifact_version": "cli1-r042-3.0-4c58a527387d7a472b9042d84cfe99c02a4f93de30bde8ad5cd226e944822f48",
+      "artifact_version": "cli1-r042-3.0-e99a1c752682969a74242e10eff87b79e87dc860b896c276d836b53f07d7da23",
       "entry_point": "app.rules.r042:evaluate",
       "path": "engine/R042/3.0",
-      "sha256": "3a04e80755b1c35b0d3a47f7e3645f3864579669dc7004ec74610c9cb1d97e79",
+      "sha256": "f22ba412b0dbba65ef1fe89c008f7f6ad514ba08c305645c278390ac6464203a",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[PartsPage]",
       "source_record_sha256": "613e4f7c13151392a7f81f47f1479e6dff9eafdfec9fb5f6d60769c93e3a644e",
       "rule_version": "3.0",
-      "build_seconds": "0.036403100",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.046265400",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577463427300,
-          48577466543700
+          9246158259000,
+          9246165159600
         ],
         [
           "write",
           "engine/executor.json",
-          48579830571100,
-          48579835975800
+          9251077410600,
+          9251084232200
         ],
         [
           "write",
           "policy/config.json",
-          48579836546800,
-          48579840029000
+          9251085728800,
+          9251090234500
         ],
         [
           "write",
           "policy/policy.json",
-          48579840649800,
-          48579847354200
+          9251091756400,
+          9251098237300
         ],
         [
           "write",
           "rules/general.md",
-          48579848557100,
-          48579851931600
+          9251099566800,
+          9251104282800
         ],
         [
           "write",
           "rules/record.json",
-          48579852605600,
-          48579855931000
+          9251105467900,
+          9251110273100
         ],
         [
           "write",
           "rules/supplement.md",
-          48579856576800,
-          48579859998300
+          9251111651300,
+          9251114433200
         ],
         [
           "write",
           "shared/runtime.json",
-          48579860754900,
-          48579865071200
+          9251115588200,
+          9251120274900
         ],
         [
           "write",
           "sop/sop.json",
-          48579865792300,
-          48579869050000
+          9251121704600,
+          9251126271400
         ]
       ]
     },
     "R043": {
-      "artifact_version": "cli1-r043-3.0-4de818540348d42847b95d7ee91f658de1379f665fcd8921808814abf4bd2488",
+      "artifact_version": "cli1-r043-3.0-21c10c253a49260fc085cac12167ce3380c28f8362e6e9b6574ce2e07183b32b",
       "entry_point": "app.rules.r043:evaluate",
       "path": "engine/R043/3.0",
-      "sha256": "f1fa395f4eb1d3488b0b8eb11341a0875de0eaae9e96dec909bba01f26e5996d",
+      "sha256": "c0aea0a18cce417d7cf84b2d2b9ae2f614f31b4f24dc41d0e82cb2c40f3ff4b6",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[FieldsPage]",
       "source_record_sha256": "8afb5693ae6ed5e1d2d61e733810ba8394ac96699a4fd37642db65d52582649e",
       "rule_version": "3.0",
-      "build_seconds": "0.043146800",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.051936100",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577466553200,
-          48577469436600
+          9246165185900,
+          9246172404100
         ],
         [
           "write",
           "engine/executor.json",
-          48579869717000,
-          48579877011000
+          9251127530200,
+          9251133508600
         ],
         [
           "write",
           "policy/config.json",
-          48579878205900,
-          48579882107200
+          9251134880400,
+          9251139307100
         ],
         [
           "write",
           "policy/policy.json",
-          48579882806100,
-          48579889033900
+          9251140608800,
+          9251146308900
         ],
         [
           "write",
           "rules/general.md",
-          48579889749900,
-          48579893101000
+          9251147562700,
+          9251152357900
         ],
         [
           "write",
           "rules/record.json",
-          48579894154100,
-          48579900030700
+          9251153743900,
+          9251161427300
         ],
         [
           "write",
           "rules/supplement.md",
-          48579900858700,
-          48579905160500
+          9251162666200,
+          9251167410700
         ],
         [
           "write",
           "shared/runtime.json",
-          48579905930400,
-          48579908944400
+          9251168700900,
+          9251173317700
         ],
         [
           "write",
           "sop/sop.json",
-          48579909795700,
-          48579916092500
+          9251174566300,
+          9251181339100
         ]
       ]
     },
     "R044": {
-      "artifact_version": "cli1-r044-3.0-81816fe8838ff3a61d3337fc63dae1613a4b683a5499457585b88f2cd492982c",
+      "artifact_version": "cli1-r044-3.0-60d87852a04532ba056269bad28a302323a4f6b8f3e1ba17dd9042f5ec400d4d",
       "entry_point": "app.rules.r044:evaluate",
       "path": "engine/R044/3.0",
-      "sha256": "d54db2f3820c7d302d56e70c99843a4d2b353bf15fc0656406e574217581f862",
+      "sha256": "7da784eeeabf33f79497560507c2dca463fc9b7ab90a27ae32eb5e32be870ddd",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[StatusPage]",
       "source_record_sha256": "e8d14711df129fe412be75d892f5d14dfd59537236238c2d9745b76381b2ac79",
       "rule_version": "3.0",
-      "build_seconds": "0.040176700",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.058481600",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577469444900,
-          48577472655400
+          9246172431000,
+          9246179225100
         ],
         [
           "write",
           "engine/executor.json",
-          48579916782200,
-          48579922969000
+          9251182687300,
+          9251190304900
         ],
         [
           "write",
           "policy/config.json",
-          48579923633500,
-          48579926968000
+          9251191547400,
+          9251196475200
         ],
         [
           "write",
           "policy/policy.json",
-          48579927629000,
-          48579933274600
+          9251197644900,
+          9251204261000
         ],
         [
           "write",
           "rules/general.md",
-          48579934137800,
-          48579938090300
+          9251205540600,
+          9251210279400
         ],
         [
           "write",
           "rules/record.json",
-          48579938913800,
-          48579944008900
+          9251211511500,
+          9251221066800
         ],
         [
           "write",
           "rules/supplement.md",
-          48579944861400,
-          48579947878400
+          9251222388400,
+          9251229324200
         ],
         [
           "write",
           "shared/runtime.json",
-          48579948599800,
-          48579951997500
+          9251230775700,
+          9251235290900
         ],
         [
           "write",
           "sop/sop.json",
-          48579952615800,
-          48579958952800
+          9251236480000,
+          9251243260900
         ]
       ]
     },
     "R045": {
-      "artifact_version": "cli1-r045-3.0-eb5ff6317aa817e578ed25ff6b36acf5edd86dac7578aa0a2d3858807b61705f",
+      "artifact_version": "cli1-r045-3.0-916264f7b92b1c4a40b3414431957aa467b206e4c7096a1cc4a355ef21a44862",
       "entry_point": "app.rules.r045:evaluate",
       "path": "engine/R045/3.0",
-      "sha256": "6757504fb6709d8e8795524b626efa944192c2e8bdf562608e21b62cc4204007",
+      "sha256": "d225389719acc2b361b13e428695f7db3a004feb729fd69ecc223dbca30a401e",
       "shared_capabilities": "qwen3.6-plus | list[FieldsPage]",
       "source_record_sha256": "97015fd467ed82c3177cd702bc9fa3fe9c894ecaf3150f2d7d28ea1915dd8702",
       "rule_version": "3.0",
-      "build_seconds": "0.038342400",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.053525600",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577472663900,
-          48577475545800
+          9246179249100,
+          9246187047200
         ],
         [
           "write",
           "engine/executor.json",
-          48579959415700,
-          48579963871600
+          9251244505400,
+          9251252296400
         ],
         [
           "write",
           "policy/config.json",
-          48579964301500,
-          48579966909900
+          9251253803400,
+          9251258327800
         ],
         [
           "write",
           "policy/policy.json",
-          48579967286100,
-          48579972976600
+          9251259587900,
+          9251265408700
         ],
         [
           "write",
           "rules/general.md",
-          48579973354800,
-          48579976306300
+          9251266605100,
+          9251271419200
         ],
         [
           "write",
           "rules/record.json",
-          48579976814800,
-          48579982150900
+          9251272595900,
+          9251279365200
         ],
         [
           "write",
           "rules/supplement.md",
-          48579982540600,
-          48579984873700
+          9251280600100,
+          9251285358100
         ],
         [
           "write",
           "shared/runtime.json",
-          48579985430000,
-          48579990988200
+          9251286675400,
+          9251291229200
         ],
         [
           "write",
           "sop/sop.json",
-          48579991709000,
-          48579998235800
+          9251292537500,
+          9251299233600
         ]
       ]
     },
     "R046": {
-      "artifact_version": "cli1-r046-3.0-c98abca0a02a2efffb0f6e817d1dd85c8b6da9e58b7757a1b3534315ef13097d",
+      "artifact_version": "cli1-r046-3.0-60789182e6f93d8699b6d510bf2fadc9715e1db82cb97ce50be56f80d54ea02d",
       "entry_point": "app.rules.r046:evaluate",
       "path": "engine/R046/3.0",
-      "sha256": "4926bc2de658e96dd1610510204ac79c28eb55effe5450bd3951ceca5006acec",
+      "sha256": "318fa9020c625ad2402c5fd2edae285af7c547ebb5e1a9ca7aa9bab33268e026",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[StatusPage]",
       "source_record_sha256": "288bc8dd1731825756248b100f6dbc8aec160f59779adcd0adde80c2d9f85c0f",
       "rule_version": "3.0",
-      "build_seconds": "0.042270000",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.049381300",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577475554300,
-          48577478378600
+          9246187071300,
+          9246194472000
         ],
         [
           "write",
           "engine/executor.json",
-          48579998946000,
-          48580009021200
+          9251300552500,
+          9251306342500
         ],
         [
           "write",
           "policy/config.json",
-          48580009642400,
-          48580012990200
+          9251307525800,
+          9251311253300
         ],
         [
           "write",
           "policy/policy.json",
-          48580013631600,
-          48580020382700
+          9251312402100,
+          9251318317900
         ],
         [
           "write",
           "rules/general.md",
-          48580021314700,
-          48580024835100
+          9251319542900,
+          9251324313600
         ],
         [
           "write",
           "rules/record.json",
-          48580025358900,
-          48580030087100
+          9251325651700,
+          9251334335000
         ],
         [
           "write",
           "rules/supplement.md",
-          48580030627800,
-          48580033998600
+          9251335592000,
+          9251340286600
         ],
         [
           "write",
           "shared/runtime.json",
-          48580034889000,
-          48580037876300
+          9251341671400,
+          9251346319600
         ],
         [
           "write",
           "sop/sop.json",
-          48580038415400,
-          48580043080300
+          9251347501700,
+          9251351252200
         ]
       ]
     },
     "R047": {
-      "artifact_version": "cli1-r047-3.0-b51fe4189ea04e4b0fd794b7056325258d05521f030e5051b30581da86b99331",
+      "artifact_version": "cli1-r047-3.0-9066c3b4bce41c8f73ba67e03a724c16f8c963bdd6c3f625fed1692590611c25",
       "entry_point": "app.rules.r047:evaluate",
       "path": "engine/R047/3.0",
-      "sha256": "edab44262a8c8e8e231f87d911021017eae06947127f1d0f085e672ad57da5c2",
+      "sha256": "5428d993543c02718cab2d1e1cf5e34c94831f3bd03d0a6c2f97314c7b6cc3b5",
       "shared_capabilities": "qwen3.6-plus | list[FieldsPage]",
       "source_record_sha256": "d3f50266bb9001b7f944f016cdb9a29cdffb556320b1c083e77ad23e781a5574",
       "rule_version": "3.0",
-      "build_seconds": "0.039907900",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.052174700",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577478385100,
-          48577481292600
+          9246194494900,
+          9246201941300
         ],
         [
           "write",
           "engine/executor.json",
-          48580043541400,
-          48580050000700
+          9251352725400,
+          9251359275400
         ],
         [
           "write",
           "policy/config.json",
-          48580050550500,
-          48580053861200
+          9251360530500,
+          9251365399700
         ],
         [
           "write",
           "policy/policy.json",
-          48580054282000,
-          48580059327500
+          9251366746100,
+          9251374331300
         ],
         [
           "write",
           "rules/general.md",
-          48580059787600,
-          48580064189800
+          9251375497400,
+          9251379275300
         ],
         [
           "write",
           "rules/record.json",
-          48580064807000,
-          48580069895800
+          9251380452100,
+          9251386345600
         ],
         [
           "write",
           "rules/supplement.md",
-          48580070359600,
-          48580072789100
+          9251387555900,
+          9251392381300
         ],
         [
           "write",
           "shared/runtime.json",
-          48580073268000,
-          48580075851700
+          9251393573100,
+          9251398223000
         ],
         [
           "write",
           "sop/sop.json",
-          48580076327700,
-          48580084008400
+          9251399751100,
+          9251406328300
         ]
       ]
     },
     "R048": {
-      "artifact_version": "cli1-r048-3.0-872db124293a3b763bdee9fd7eb5eaa521b2168ba8065b0a01964e12303e4a5b",
+      "artifact_version": "cli1-r048-3.0-0a2bf161e2736e9814ae03c59d8b61e3cc843e612c161a1fc8cfe4f9cbb2f34f",
       "entry_point": "app.rules.r048:evaluate",
       "path": "engine/R048/3.0",
-      "sha256": "0e08017a0883ed9b27f95f85d3cde689285aa51185ac4e59ab21f76fa6a2150f",
+      "sha256": "fcc9765ec3f3cac88e34269eed5e365fdf2d42546096febe77aae898a35da05c",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[CertificateDates]",
       "source_record_sha256": "1e7d27e3577645ad78a6da0ddd06d825040d564fd7a818434fc5d2e3a58d7076",
       "rule_version": "3.0",
-      "build_seconds": "0.033568000",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.048769100",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577481299000,
-          48577484292300
+          9246201964300,
+          9246208841300
         ],
         [
           "write",
           "engine/executor.json",
-          48580084390900,
-          48580088858400
+          9251407562800,
+          9251413237800
         ],
         [
           "write",
           "policy/config.json",
-          48580089353100,
-          48580092963000
+          9251414469000,
+          9251419324300
         ],
         [
           "write",
           "policy/policy.json",
-          48580093356900,
-          48580099297600
+          9251420663300,
+          9251427246200
         ],
         [
           "write",
           "rules/general.md",
-          48580099712600,
-          48580104984100
+          9251428490800,
+          9251433316500
         ],
         [
           "write",
           "rules/record.json",
-          48580105370000,
-          48580107996200
+          9251434624400,
+          9251439303300
         ],
         [
           "write",
           "rules/supplement.md",
-          48580108366600,
-          48580110930500
+          9251440592500,
+          9251445387100
         ],
         [
           "write",
           "shared/runtime.json",
-          48580111444600,
-          48580114997600
+          9251446602800,
+          9251452366500
         ],
         [
           "write",
           "sop/sop.json",
-          48580115436600,
-          48580117978600
+          9251453614600,
+          9251458330600
         ]
       ]
     },
     "R049": {
-      "artifact_version": "cli1-r049-3.0-46fcae2a022fbb2dd63ff29cac097b41dd9294426649be1e14cd3494b5715a2d",
+      "artifact_version": "cli1-r049-3.0-6b060a6325fecf8d6b913b68e0fd3c407b824a74b7cf5ddbeac4ec3217632cf6",
       "entry_point": "app.rules.r049:evaluate",
       "path": "engine/R049/3.0",
-      "sha256": "8e9f14e3d408eb538170689ef1c4c6b48d10ad6948d32eeaf5cab277c36eff0d",
+      "sha256": "52a4dd7b93ebb995f859448595f8dfcfca145e28418298f3b70d285820976fd3",
       "shared_capabilities": "qwen3.6-plus | list[IdentityPage]",
       "source_record_sha256": "78a2141a77f4416f3a945c3dc2c617c818d33e31a8ffc8e02ede3fc472b30a9a",
       "rule_version": "3.0",
-      "build_seconds": "0.043049700",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.054645100",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577484299700,
-          48577487194900
+          9246208863200,
+          9246216109300
         ],
         [
           "write",
           "engine/executor.json",
-          48580118684900,
-          48580124986800
+          9251459552400,
+          9251466324900
         ],
         [
           "write",
           "policy/config.json",
-          48580125546100,
-          48580128947600
+          9251467548900,
+          9251472318400
         ],
         [
           "write",
           "policy/policy.json",
-          48580129932100,
-          48580134987800
+          9251473512100,
+          9251480279300
         ],
         [
           "write",
           "rules/general.md",
-          48580135803100,
-          48580143242700
+          9251481748500,
+          9251486384100
         ],
         [
           "write",
           "rules/record.json",
-          48580144307400,
-          48580150069100
+          9251487816500,
+          9251495468600
         ],
         [
           "write",
           "rules/supplement.md",
-          48580150627100,
-          48580153910000
+          9251496950200,
+          9251501335800
         ],
         [
           "write",
           "shared/runtime.json",
-          48580154468800,
-          48580157930000
+          9251502571400,
+          9251507479500
         ],
         [
           "write",
           "sop/sop.json",
-          48580158500000,
-          48580163950000
+          9251508991000,
+          9251516499400
         ]
       ]
     },
     "R050": {
-      "artifact_version": "cli1-r050-3.0-e748eaa6dc0a5bdf43dcea2dd042e41def2f98d3a6ca5b60163975b4b582be04",
+      "artifact_version": "cli1-r050-3.0-e64f2d2416ef7e8b6b364620ebdca68326b880ffa8301b0d3a5e8baba51207f2",
       "entry_point": "app.rules.r050:evaluate",
       "path": "engine/R050/3.0",
-      "sha256": "735489803476293c47d7f3b32e32859df358f739992b620afb3696035c8b9f29",
+      "sha256": "39433520f8b9503c8d6c535e1c16fb92f787499bc7a01d5f7ae26864a6f59ffe",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[ComponentTable]",
       "source_record_sha256": "e9ce30255b0308e5d1f3270bc7be7a2a163a81a570000c6951a1b5a17877e062",
       "rule_version": "3.0",
-      "build_seconds": "0.037988400",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.047350100",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577487203400,
-          48577490140200
+          9246216135000,
+          9246223147300
         ],
         [
           "write",
           "engine/executor.json",
-          48580164583000,
-          48580170955500
+          9251517884300,
+          9251525369000
         ],
         [
           "write",
           "policy/config.json",
-          48580171427900,
-          48580174073100
+          9251526819900,
+          9251531376600
         ],
         [
           "write",
           "policy/policy.json",
-          48580174762200,
-          48580180912900
+          9251532763400,
+          9251538374000
         ],
         [
           "write",
           "rules/general.md",
-          48580181884500,
-          48580184898200
+          9251539700100,
+          9251542882000
         ],
         [
           "write",
           "rules/record.json",
-          48580185503300,
-          48580188902400
+          9251544079400,
+          9251547977300
         ],
         [
           "write",
           "rules/supplement.md",
-          48580189655800,
-          48580193506100
+          9251549262000,
+          9251553391000
         ],
         [
           "write",
           "shared/runtime.json",
-          48580194382600,
-          48580197969300
+          9251554631300,
+          9251559333700
         ],
         [
           "write",
           "sop/sop.json",
-          48580201521400,
-          48580207554800
+          9251560527300,
+          9251567301900
         ]
       ]
     },
     "R051": {
-      "artifact_version": "cli1-r051-3.0-abb27fa53b25963ddf844d2846d22a32669ebbf0f920979ff145387007e271c1",
+      "artifact_version": "cli1-r051-3.0-8040546835ab65318ed318135f08f6d6eda5d722445151ce5cda4e26237b57d8",
       "entry_point": "app.rules.r051:evaluate",
       "path": "engine/R051/3.0",
-      "sha256": "d6980bdda5bb53b4691374b829a3828cfe051a15f43554363ce3cdc860525810",
+      "sha256": "2c331f4a82979caaa1786621d98677cf5c4f2e4f46d0e7fc0e971a723a97faf6",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[SpecPage]",
       "source_record_sha256": "80ae4d2a16846118c95e898b24709a9e0f1d924191df4054ccd3929ab3028f31",
       "rule_version": "3.0",
-      "build_seconds": "0.039015600",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.049592600",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577490149500,
-          48577493022900
+          9246223170400,
+          9246230522100
         ],
         [
           "write",
           "engine/executor.json",
-          48580208117700,
-          48580212828500
+          9251568640400,
+          9251575286600
         ],
         [
           "write",
           "policy/config.json",
-          48580213402700,
-          48580216851700
+          9251576450200,
+          9251579787000
         ],
         [
           "write",
           "policy/policy.json",
-          48580217401200,
-          48580225036800
+          9251580952400,
+          9251589348200
         ],
         [
           "write",
           "rules/general.md",
-          48580225740000,
-          48580228908700
+          9251590713100,
+          9251595290100
         ],
         [
           "write",
           "rules/record.json",
-          48580229661000,
-          48580233026300
+          9251596503100,
+          9251599591700
         ],
         [
           "write",
           "rules/supplement.md",
-          48580233793400,
-          48580237901900
+          9251600788700,
+          9251605338200
         ],
         [
           "write",
           "shared/runtime.json",
-          48580238610100,
-          48580241901000
+          9251606494500,
+          9251611343700
         ],
         [
           "write",
           "sop/sop.json",
-          48580242500500,
-          48580248913900
+          9251612531400,
+          9251619329200
         ]
       ]
     },
     "R052": {
-      "artifact_version": "cli1-r052-3.0-15bfb59307388deea24184d2816528048a8aa61151a535a7daf1cb3b66a65dda",
+      "artifact_version": "cli1-r052-3.0-50ed8dfe3b9488441b33ed0c6662d0814bb6145be642d8726a1a1bdb7136e817",
       "entry_point": "app.rules.r052:evaluate",
       "path": "engine/R052/3.0",
-      "sha256": "8c2afefa6b438b2e612e21e3f74a08ce6ac49f7c457ecd94cb351ac8a3cbe2d1",
+      "sha256": "01ce308831314cb17892f80218169191126a2d13ec417523995b37071e3f298a",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[SpecPage]",
       "source_record_sha256": "1dfab240e5fe4a1352585d3947b36405a2e935ee05f8fc0fa14b3a60957585c9",
       "rule_version": "3.0",
-      "build_seconds": "0.036059800",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.047601400",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577493031700,
-          48577495906200
+          9246230549700,
+          9246239611100
         ],
         [
           "write",
           "engine/executor.json",
-          48580249539100,
-          48580254924600
+          9251620583900,
+          9251626511800
         ],
         [
           "write",
           "policy/config.json",
-          48580255599000,
-          48580259062000
+          9251627769000,
+          9251632365400
         ],
         [
           "write",
           "policy/policy.json",
-          48580259779400,
-          48580265914200
+          9251633860500,
+          9251639214900
         ],
         [
           "write",
           "rules/general.md",
-          48580266518100,
-          48580269872900
+          9251640568600,
+          9251644263400
         ],
         [
           "write",
           "rules/record.json",
-          48580270651200,
-          48580273875500
+          9251645401700,
+          9251649354300
         ],
         [
           "write",
           "rules/supplement.md",
-          48580274464600,
-          48580277978400
+          9251650933500,
+          9251655201700
         ],
         [
           "write",
           "shared/runtime.json",
-          48580278456600,
-          48580281908200
+          9251656394900,
+          9251661257000
         ],
         [
           "write",
           "sop/sop.json",
-          48580282285800,
-          48580286943300
+          9251662510300,
+          9251668393900
         ]
       ]
     },
     "R053": {
-      "artifact_version": "cli1-r053-3.0-6bc3a14e6153752fbfd62609469a6a54d97cdc2eefe4bb74aa0c8011baadedcc",
+      "artifact_version": "cli1-r053-3.0-849abbbb9ef60638d7ff29b01cc8f5ae2d0f13868c1fe7098a6fd42bd9801a82",
       "entry_point": "app.rules.r053:evaluate",
       "path": "engine/R053/3.0",
-      "sha256": "84430151fa574cfa281a5b63bce76de8a83144649fe415c5704ac42dbcc82bc7",
+      "sha256": "a40c9d91021ed824f6bb201b0a6e98f16a77d47114780e72c98b902b6524f59a",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[IdentityPage]",
       "source_record_sha256": "9caa2d902ba973150cd334ab44c4e3ac938361676f37a8c93f821cf00e3ae6c2",
       "rule_version": "3.0",
-      "build_seconds": "0.032826400",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.050078000",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577495913100,
-          48577498691300
+          9246239680300,
+          9246247238000
         ],
         [
           "write",
           "engine/executor.json",
-          48580287469900,
-          48580291752500
+          9251669674200,
+          9251677286300
         ],
         [
           "write",
           "policy/config.json",
-          48580292127300,
-          48580294833400
+          9251678716200,
+          9251683339700
         ],
         [
           "write",
           "policy/policy.json",
-          48580295235900,
-          48580301003500
+          9251684717500,
+          9251690386300
         ],
         [
           "write",
           "rules/general.md",
-          48580301379300,
-          48580304007100
+          9251691602600,
+          9251696361000
         ],
         [
           "write",
           "rules/record.json",
-          48580304440100,
-          48580307881100
+          9251697562800,
+          9251701301500
         ],
         [
           "write",
           "rules/supplement.md",
-          48580308389400,
-          48580310934700
+          9251702608200,
+          9251707324700
         ],
         [
           "write",
           "shared/runtime.json",
-          48580311505500,
-          48580314907800
+          9251708797100,
+          9251713347100
         ],
         [
           "write",
           "sop/sop.json",
-          48580315497800,
-          48580320773300
+          9251714484700,
+          9251721337000
         ]
       ]
     },
     "R054": {
-      "artifact_version": "cli1-r054-3.0-cbfdc23881a1e416ae64c29086aa4014224cb6065a484269e58f58af4934ebcc",
+      "artifact_version": "cli1-r054-3.0-ccee8321cc7127955c8885301d42f1e2f12abbad202f75260764ffb9e827ad55",
       "entry_point": "app.rules.r054:evaluate",
       "path": "engine/R054/3.0",
-      "sha256": "a33ebe58e4e2b1bf3d29dcd4d77c272d130cc0085ffbf64b6d568d84972a488b",
+      "sha256": "46331d01fcbf2a404a319b83e30e42f690390ace6355433e64502807f032a108",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[IdentityPage]",
       "source_record_sha256": "f9f8ba5896ecbee3456bc26eff214d194b0b993b84432eda8263f2ec3f53dbe2",
       "rule_version": "3.0",
-      "build_seconds": "0.035405800",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.051169700",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577498699500,
-          48577501552700
+          9246247416700,
+          9246256037900
         ],
         [
           "write",
           "engine/executor.json",
-          48580321577700,
-          48580327935900
+          9251722550600,
+          9251730219900
         ],
         [
           "write",
           "policy/config.json",
-          48580328532000,
-          48580331794000
+          9251731661000,
+          9251736284200
         ],
         [
           "write",
           "policy/policy.json",
-          48580332366800,
-          48580336867700
+          9251737687300,
+          9251743280200
         ],
         [
           "write",
           "rules/general.md",
-          48580337362400,
-          48580339958200
+          9251744557600,
+          9251749285400
         ],
         [
           "write",
           "rules/record.json",
-          48580340406600,
-          48580343925300
+          9251750599800,
+          9251755278900
         ],
         [
           "write",
           "rules/supplement.md",
-          48580344486100,
-          48580347911100
+          9251756652100,
+          9251761308000
         ],
         [
           "write",
           "shared/runtime.json",
-          48580348393800,
-          48580351962800
+          9251762487500,
+          9251766308500
         ],
         [
           "write",
           "sop/sop.json",
-          48580352702900,
-          48580358025900
+          9251767454400,
+          9251774233700
         ]
       ]
     },
     "R055": {
-      "artifact_version": "cli1-r055-3.0-ad016bb9e4f74285079e8ec91dc0b9fa9d4b176ed20d57ab2dc79498b2747ed2",
+      "artifact_version": "cli1-r055-3.0-ee497e8428a9cac50648aad799fafafcc3ba2354e79b88fa4c2ffbbc571d9959",
       "entry_point": "app.rules.r055:evaluate",
       "path": "engine/R055/3.0",
-      "sha256": "53ee283a744c93b98fdb4f171c090be746731501aa60f0fe7997bb482bc11b76",
+      "sha256": "aabaabf4eec87cb469f7d77e374b25f702d311ac7e6ffebe5d03627777f1bffb",
       "shared_capabilities": "qwen3.6-plus | list[ConditionPage]",
       "source_record_sha256": "b5acee69d391a19ace29e4aed6a2d6ff9b34fc549d1cbf15d6f578c902b83e37",
       "rule_version": "3.0",
-      "build_seconds": "0.039792500",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.048778400",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577501561500,
-          48577504456200
+          9246256060600,
+          9246263276900
         ],
         [
           "write",
           "engine/executor.json",
-          48580358525300,
-          48580365049200
+          9251775484700,
+          9251782246900
         ],
         [
           "write",
           "policy/config.json",
-          48580365567800,
-          48580369142800
+          9251783472700,
+          9251788310800
         ],
         [
           "write",
           "policy/policy.json",
-          48580369830900,
-          48580374999300
+          9251789518600,
+          9251795298000
         ],
         [
           "write",
           "rules/general.md",
-          48580375743400,
-          48580382020800
+          9251796599500,
+          9251801421300
         ],
         [
           "write",
           "rules/record.json",
-          48580382968100,
-          48580387056700
+          9251802827000,
+          9251808309800
         ],
         [
           "write",
           "rules/supplement.md",
-          48580387650500,
-          48580390835700
+          9251809555100,
+          9251814307300
         ],
         [
           "write",
           "shared/runtime.json",
-          48580391410200,
-          48580395961600
+          9251815699000,
+          9251820332200
         ],
         [
           "write",
           "sop/sop.json",
-          48580396465900,
-          48580399993800
+          9251821786700,
+          9251826279100
         ]
       ]
     },
     "R056": {
-      "artifact_version": "cli1-r056-3.0-d60261200a9cfb1d787139dcba3724f54ee3d30cce2e97521b3f93563e3e8713",
+      "artifact_version": "cli1-r056-3.0-99ffe04dbd942cd87515f78bf5e45fb08b0b1dbd67d9fa4fba3161af95ed5050",
       "entry_point": "app.rules.r056:evaluate",
       "path": "engine/R056/3.0",
-      "sha256": "e1be801cde29b25c9c9ce2a9c3c2afe2c99faaa8b1f86f1e3700f11c5c46d1cf",
+      "sha256": "b304d0ed40bbf5cc54005adff06af7836d2e4d7f72ecdb6f20e9248dd16bf9a4",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[ConditionPage]",
       "source_record_sha256": "cd2f91f65d223ac382e125171bc6ec740becff06adc6863168ed0cdef644d9a4",
       "rule_version": "3.0",
-      "build_seconds": "0.030115100",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.048703500",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577504465800,
-          48577507391900
+          9246263298400,
+          9246270247100
         ],
         [
           "write",
           "engine/executor.json",
-          48580400420900,
-          48580405827300
+          9251827560200,
+          9251833351200
         ],
         [
           "write",
           "policy/config.json",
-          48580406207100,
-          48580408783400
+          9251834630400,
+          9251839309700
         ],
         [
           "write",
           "policy/policy.json",
-          48580409160800,
-          48580413806000
+          9251840498100,
+          9251848486000
         ],
         [
           "write",
           "rules/general.md",
-          48580414193500,
-          48580416821900
+          9251849875400,
+          9251855296100
         ],
         [
           "write",
           "rules/record.json",
-          48580417212900,
-          48580419855700
+          9251856524200,
+          9251861296200
         ],
         [
           "write",
           "rules/supplement.md",
-          48580420455700,
-          48580423785800
+          9251862450000,
+          9251867293900
         ],
         [
           "write",
           "shared/runtime.json",
-          48580424169000,
-          48580426843300
+          9251868469400,
+          9251873337500
         ],
         [
           "write",
           "sop/sop.json",
-          48580427214000,
-          48580430499500
+          9251874505500,
+          9251877897400
         ]
       ]
     },
     "R057": {
-      "artifact_version": "cli1-r057-3.0-b8c1798dc1aa7575f77b1164f5d115a6ab18024b73376e477d77d9bcf2e3d80e",
+      "artifact_version": "cli1-r057-3.0-90160ff501f136ad672f1016f9300b6daf2e1a7a68feedf5497881842ed2616e",
       "entry_point": "app.rules.r057:evaluate",
       "path": "engine/R057/3.0",
-      "sha256": "ac2023f9414172e67a2b6e3783c4cdb7a82cee79572f6e63b30f60ccc3ab0912",
+      "sha256": "223ecfba471623837cd1e85645778b88fc9fafea66be9ed0d812eb226cfe473b",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[BoundaryPage]",
       "source_record_sha256": "ac52323ee51e9ab41057168184e525b79872c1775e973e8217c834aad15cca8a",
       "rule_version": "3.0",
-      "build_seconds": "0.031956100",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.046958100",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577507401200,
-          48577510176400
+          9246270270300,
+          9246277172800
         ],
         [
           "write",
           "engine/executor.json",
-          48580430872600,
-          48580435880300
+          9251879019700,
+          9251884219000
         ],
         [
           "write",
           "policy/config.json",
-          48580436264500,
-          48580438989600
+          9251885437100,
+          9251890288300
         ],
         [
           "write",
           "policy/policy.json",
-          48580439364000,
-          48580443847100
+          9251891625900,
+          9251898301300
         ],
         [
           "write",
           "rules/general.md",
-          48580444211500,
-          48580447981500
+          9251899656000,
+          9251904290600
         ],
         [
           "write",
           "rules/record.json",
-          48580448328200,
-          48580450889100
+          9251905529600,
+          9251910245800
         ],
         [
           "write",
           "rules/supplement.md",
-          48580451438600,
-          48580454835300
+          9251911621300,
+          9251916282900
         ],
         [
           "write",
           "shared/runtime.json",
-          48580455206800,
-          48580459452400
+          9251917708800,
+          9251922289200
         ],
         [
           "write",
           "sop/sop.json",
-          48580459845800,
-          48580462837600
+          9251923557800,
+          9251928294700
         ]
       ]
     },
     "R058": {
-      "artifact_version": "cli1-r058-3.0-611b5177b638ef2bc03fef80efb92e33f650495d83085f499f5a56ddf1a32391",
+      "artifact_version": "cli1-r058-3.0-c35cad1e46910869e2bd8d25bf9a6892aae2b21af7b6b52d7db173be450f5cb7",
       "entry_point": "app.rules.r058:evaluate",
       "path": "engine/R058/3.0",
-      "sha256": "6da37049665ce9292eac67d88062e4c4629a1004128523de7d621770de333795",
+      "sha256": "d04ac147d317ba5a1db9b3bc3ade51fa25ac6520beefbe0537aa42986a0aab4e",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[ConditionPage]",
       "source_record_sha256": "222cc9cb76b9a0d189cd1089c856cad11502390253b8cc74bf99d8c0054772f5",
       "rule_version": "3.0",
-      "build_seconds": "0.032595500",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.047758900",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577510183800,
-          48577512893200
+          9246277195500,
+          9246284542700
         ],
         [
           "write",
           "engine/executor.json",
-          48580463215000,
-          48580467773600
+          9251929469700,
+          9251935300300
         ],
         [
           "write",
           "policy/config.json",
-          48580468155100,
-          48580470810900
+          9251936433600,
+          9251940230500
         ],
         [
           "write",
           "policy/policy.json",
-          48580471198400,
-          48580475773200
+          9251941388400,
+          9251947343700
         ],
         [
           "write",
           "rules/general.md",
-          48580476204900,
-          48580478824700
+          9251948657400,
+          9251953363000
         ],
         [
           "write",
           "rules/record.json",
-          48580479206900,
-          48580482754000
+          9251954497900,
+          9251959360700
         ],
         [
           "write",
           "rules/supplement.md",
-          48580483194900,
-          48580485811000
+          9251960564300,
+          9251965323500
         ],
         [
           "write",
           "shared/runtime.json",
-          48580486185200,
-          48580488909200
+          9251966503900,
+          9251971346100
         ],
         [
           "write",
           "sop/sop.json",
-          48580489299600,
-          48580495889500
+          9251972527300,
+          9251978186400
         ]
       ]
     },
     "R059": {
-      "artifact_version": "cli1-r059-3.0-84542be1eac42d13d2451d7f381f69f368f59e2ece815f9423a2b4d0d8f7cb4e",
+      "artifact_version": "cli1-r059-3.0-0409f585cd90f0f3ae5a034b07df7db8865ffe7d513163874d81a578876e1887",
       "entry_point": "app.rules.r059:evaluate",
       "path": "engine/R059/3.0",
-      "sha256": "3ade34aad53f7cd44cb6782d9d892e853a5f9dfc832d088a4a83fc3cf807fff5",
+      "sha256": "fddd570ebd0a9a0492eda640b4b0f344353a7a5bdb0f31a5286a175615924ddd",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[BoundaryPage]",
       "source_record_sha256": "bbbf312b120edf080d27883d02b087c3865245bc4811edfe0719cdbfb605dd27",
       "rule_version": "3.0",
-      "build_seconds": "0.031714500",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.047312500",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577512899800,
-          48577515773100
+          9246284567300,
+          9246292496900
         ],
         [
           "write",
           "engine/executor.json",
-          48580496286000,
-          48580500769300
+          9251979388600,
+          9251984341900
         ],
         [
           "write",
           "policy/config.json",
-          48580501183400,
-          48580503818500
+          9251985495200,
+          9251990313800
         ],
         [
           "write",
           "policy/policy.json",
-          48580504251900,
-          48580508855600
+          9251991824300,
+          9251997341100
         ],
         [
           "write",
           "rules/general.md",
-          48580509341600,
-          48580512822600
+          9251998746500,
+          9252003538200
         ],
         [
           "write",
           "rules/record.json",
-          48580513357100,
-          48580517017400
+          9252004896200,
+          9252010386900
         ],
         [
           "write",
           "rules/supplement.md",
-          48580517594900,
-          48580520756700
+          9252011987700,
+          9252016372900
         ],
         [
           "write",
           "shared/runtime.json",
-          48580521424700,
-          48580525007100
+          9252017657800,
+          9252022286300
         ],
         [
           "write",
           "sop/sop.json",
-          48580525607700,
-          48580528841300
+          9252023502500,
+          9252028300600
         ]
       ]
     },
     "R060": {
-      "artifact_version": "cli1-r060-3.0-2797e23729852aea7be379a3a5c4a83287f22f6837ac11e155ea521e3d20d60b",
+      "artifact_version": "cli1-r060-3.0-c7b4c05187b08e703f8069de6b230d13f36f41d7b20f9c3d68a5f12995371770",
       "entry_point": "app.rules.r060:evaluate",
       "path": "engine/R060/3.0",
-      "sha256": "05b37dd9d4843b7c9e424a4b9cadc64a349787a4991b15a962e0faecdced83c9",
+      "sha256": "6e31e3d21d7b484ac39e5d1977d2e7a66986ca960626246041b85945adb35c77",
       "shared_capabilities": "local Windows OCR zh-Hans-CN | list[Placement]",
       "source_record_sha256": "7b1f28bdaa619b910146b5492570256295af794f3d2ccd63a262c712a2c01f93",
       "rule_version": "3.0",
-      "build_seconds": "0.035525700",
-      "root_sha256": "18d5932426fea97eb494da0e378aed81baf02fd9544cdc92d2ecbe5ae592266c",
-      "source_artifacts": "C:\\Users\\lenovo\\Desktop\\RulePilot\\runtime\\delivery-parallel\\round-58\\首次构建\\artifacts",
+      "build_seconds": "0.046466600",
+      "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
+      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
       "intervals_ns": [
         [
           "plan",
           "",
-          48577515781100,
-          48577518559400
+          9246292524000,
+          9246300072200
         ],
         [
           "write",
           "engine/executor.json",
-          48580529557800,
-          48580535876000
+          9252029699900,
+          9252035348300
         ],
         [
           "write",
           "policy/config.json",
-          48580536760800,
-          48580541014900
+          9252036690900,
+          9252041368400
         ],
         [
           "write",
           "policy/policy.json",
-          48580541719400,
-          48580546883300
+          9252042568700,
+          9252048376800
         ],
         [
           "write",
           "rules/general.md",
-          48580547483500,
-          48580550804600
+          9252049544100,
+          9252054372300
         ],
         [
           "write",
           "rules/record.json",
-          48580551481800,
-          48580554917500
+          9252055613700,
+          9252060429100
         ],
         [
           "write",
           "rules/supplement.md",
-          48580555486400,
-          48580559069600
+          9252061658700,
+          9252066225200
         ],
         [
           "write",
           "shared/runtime.json",
-          48580559690700,
-          48580562923500
+          9252067577400,
+          9252072283900
         ],
         [
           "write",
           "sop/sop.json",
-          48580563463200,
-          48580566901600
+          9252073492800,
+          9252077360600
         ]
       ]
     }

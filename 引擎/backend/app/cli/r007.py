@@ -571,9 +571,9 @@ def inspect_task(task, job, trace, artifact_version):
             return prediction(task, [], artifact_version, trace["trace_id"])
     if task["rule_id"] in {"R037", "R038", "R039"}:
         from .f07_units import inspect_page as reader
-        if task["rule_id"] == "R039":
+        if task["rule_id"] in {"R037", "R039"}:
             from functools import partial
-            reader = partial(reader, height=True)
+            reader = partial(reader, capacity=task["rule_id"] == "R037", height=task["rule_id"] == "R039")
     if task["rule_id"] in {"R040", "R042"}:
         from .f07_parts import inspect_page as reader
     if task["rule_id"] in {"R043", "R045", "R047"}:
@@ -699,6 +699,19 @@ def inspect_task(task, job, trace, artifact_version):
         from .r005 import inspect_page as reader
     if task["rule_id"] in {"R022","R023","R024"}:
         trace["geometry_context"] = dict(task["metadata"])
+    if task["rule_id"] in {"R009","R011"}:
+        from functools import partial
+        from .f02_identity import inspect_bound_identity
+        reader = partial(inspect_bound_identity, task["rule_id"])
+    elif task["rule_id"] in {"R007","R008","R010","R012"}:
+        from .f02_card import card
+        original_reader=reader
+        def reader(data,material,log):
+            fact=original_reader(data,material,log)
+            if (getattr(fact,"complete",False) or getattr(fact,"visibility",None)=="complete"
+                    or getattr(fact,"fields",None) and all(f.status=="value" for f in fact.fields)):
+                return fact
+            return card(task["rule_id"],data,material,log) or fact
     facts = []
     for material in task["materials"]:
         log = {"material": material}

@@ -77,12 +77,18 @@ def main():
         def select(scope,target,rev):
             return api("/"+registrations[scope]+"/select",dict(target=target,revision=rev))
         from urllib.error import HTTPError
-        bad=releases[registrations["wide"]]
-        try:select("wide","candidate",bad["revision"])
-        except HTTPError as err:
-            blocked=dict(status=err.code,detail=json.load(err))
-            assert err.code==409,blocked
-        else:raise AssertionError("保护门槛未阻止激活")
+        wide=releases[registrations["wide"]]
+        blocked=wide_active=None
+        if wide["gate"]["eligible"]:
+            wide_active=select("wide","candidate",wide["revision"])
+            assert wide_active["active"]=="candidate"
+            select("wide","baseline",wide_active["revision"])
+        else:
+            try:select("wide","candidate",wide["revision"])
+            except HTTPError as err:
+                blocked=dict(status=err.code,detail=json.load(err))
+                assert err.code==409,blocked
+            else:raise AssertionError("保护门槛未阻止激活")
         good=releases[registrations["narrow"]]
         active=select("narrow","candidate",good["revision"])
         back=select("narrow","baseline",active["revision"])
@@ -100,7 +106,7 @@ def main():
         save(out/"旧版重建收据.json",rebuilt)
         assert rebuilt["root_sha256"]==back["baseline"]
         assert original==hashes(work/"artifacts")==hashes(out/"旧版重建") and frozen==hashes(source)
-        save(out/"验收.json",dict(baseline=read(base)["root_sha256"],registered=releases,blocked=blocked,active=active,rollback=back,baseline_files=len(original)))
+        save(out/"验收.json",dict(baseline=read(base)["root_sha256"],registered=releases,blocked=blocked,wide_active=wide_active,active=active,rollback=back,baseline_files=len(original)))
     finally:
         p.terminate();p.wait(15)
     print(out/"验收.json")

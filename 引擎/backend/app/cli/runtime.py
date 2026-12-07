@@ -8,14 +8,17 @@ import importlib.abc
 import importlib.machinery
 import importlib.metadata
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
+import re
 import stat
 import subprocess
 import sys
 from functools import lru_cache
 from types import ModuleType
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
 EXECUTORS = {("B001", "3.0"): 100, ("B001", "3.1"): 80}
@@ -116,7 +119,9 @@ PROJECT_FILES = (
     "docs/a1-official-files.json", "backend/requirements.txt", "backend/requirements.lock.txt",
     "backend/app/cli/__init__.py", "backend/app/cli/__main__.py",
     "backend/app/cli/infer.py", "backend/app/cli/iterate.py", "backend/app/cli/b001_extract.py", "backend/app/cli/b001_surface.py", "backend/app/cli/windows_ocr.ps1",
-    "backend/app/cli/f02_identity.py", "backend/app/rules/f02_identity.py",
+    "backend/app/cli/f02_identity.py", "backend/app/cli/f02_card.py", "backend/app/rules/f02_identity.py",
+    "backend/app/cli/r009_serial.py", "backend/app/cli/r011_proof.py",
+    "backend/app/cli/r011_document.py",
     "backend/app/rules/r009.py", "backend/app/rules/r011.py", "backend/app/rules/r012.py",
     "backend/app/cli/f01_boundary.py", "backend/app/rules/f01_boundary.py",
     "backend/app/rules/r001.py", "backend/app/rules/r004.py",
@@ -323,6 +328,53 @@ def runtime_files():
         raise BuildError("runtime_file_budget")
     return paths, versions
 
+def launcher_fingerprint(data):
+    """Keep the distlib stub and ZIP bytes, except for pip's local path and ZIP clock."""
+    interpreter = sys.executable.encode("utf-8")
+    try:
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            entries = archive.infolist()
+            if len(entries) != 1 or entries[0].filename != "__main__.py":
+                return data
+            start, central = entries[0].header_offset, archive.start_dir
+    except zipfile.BadZipFile:
+        return data
+    stub, script = data[:start], bytearray(data[start:])
+    for name in (interpreter, b'"' + interpreter + b'"'):
+        shebang = b"#!" + name + b"\n"
+        if not stub.endswith(shebang):
+            continue
+        directory = central - start
+        if script[:4] != b"PK\x03\x04" or script[directory:directory+4] != b"PK\x01\x02":
+            return data
+        # DOS file time/date in the local and central headers (APPNOTE 4.3.7/4.3.12).
+        script[10:14] = script[directory+12:directory+16] = bytes(4)
+        return stub[:-len(shebang)] + b"#!<venv-python>\n" + script
+    return data
+
+
+def portable_record(data, distribution_name, stack, directories):
+    """Verify the installed console launchers, then hash their location-independent content."""
+    distribution = importlib.metadata.distribution(distribution_name)
+    names = {entry.name + ".exe" for entry in distribution.entry_points if entry.group == "console_scripts"}
+
+    def replace(match):
+        name = match[2].decode("ascii")
+        if name not in names:
+            return match[0]
+        path = Path(sys.executable).parent / name
+        raw = stack.enter_context(locked_file(path, directories=directories))
+        def digest(payload):
+            return base64.urlsafe_b64encode(hashlib.sha256(payload).digest()).rstrip(b"=")
+        if digest(raw) != match[3] or str(len(raw)).encode() != match[4]:
+            raise BuildError("dependency_launcher_record_mismatch", name)
+        portable = launcher_fingerprint(raw)
+        return match[1] + b",sha256=" + digest(portable) + b"," + str(len(portable)).encode()
+
+    return re.sub(rb"^(\.\./\.\./Scripts/([A-Za-z0-9_.-]+\.exe)),sha256=([\w-]+),([0-9]+)(?=\r?$)",
+                  replace, data, flags=re.MULTILINE)
+
+
 def capture_runtime(stack=None):
     own = stack is None
     stack = stack or ExitStack()
@@ -332,7 +384,10 @@ def capture_runtime(stack=None):
         hashes, buffers = {}, {}
         for key, path in sorted(paths.items()):
             data = stack.enter_context(locked_file(path, directories=directories))
-            hashes[key] = sha(data)
+            if key.startswith("dependency/") and key.endswith(".dist-info/RECORD"):
+                hashes[key] = sha(portable_record(data, key.split("/")[1], stack, directories))
+            else:
+                hashes[key] = sha(data)
             buffers[os.path.normcase(str(path.resolve()))] = data
         return {"format": 1, "python": sys.version, "platform": sys.platform,
                 "dependencies": versions, "files": hashes}, buffers
