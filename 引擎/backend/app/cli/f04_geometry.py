@@ -95,6 +95,42 @@ def single_flat_face(rows, *, jpeg=False):
     return left, top, right, bottom
 
 
+def _decode_color_bytes(data, w, h):
+    """Decode image to tightly packed 3-byte-per-pixel rows (RGB or BGR; channel order invariant)."""
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        return im.tobytes() if im.size == (w, h) else None
+    except Exception:
+        pass
+    try:
+        import os
+        import subprocess
+        exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+        script = (
+            "Add-Type -AssemblyName System.Drawing;"
+            "$in=[Console]::OpenStandardInput();$ms=New-Object IO.MemoryStream;$in.CopyTo($ms);$ms.Position=0;"
+            "$bmp=New-Object Drawing.Bitmap($ms);"
+            "if($bmp.Width -ne " + str(w) + " -or $bmp.Height -ne " + str(h) + "){exit 2};"
+            "$rect=New-Object Drawing.Rectangle(0,0,$bmp.Width,$bmp.Height);"
+            "$bd=$bmp.LockBits($rect,[Drawing.Imaging.ImageLockMode]::ReadOnly,[Drawing.Imaging.PixelFormat]::Format24bppRgb);"
+            "$stride=$bd.Stride;$rw=$bmp.Width*3;$h=$bmp.Height;"
+            "$buf=New-Object byte[] ($stride*$h);[Runtime.InteropServices.Marshal]::Copy($bd.Scan0,$buf,0,$buf.Length);"
+            "$bmp.UnlockBits($bd);$bmp.Dispose();"
+            "if($stride -eq $rw){$out=$buf}else{$out=New-Object byte[] ($rw*$h);"
+            "for($y=0;$y -lt $h;$y++){[Array]::Copy($buf,$y*$stride,$out,$y*$rw,$rw)}};"
+            "[Console]::OpenStandardOutput().Write($out,0,$out.Length)"
+        )
+        res = subprocess.run([exe, "-NoProfile", "-NonInteractive", "-Command", script],
+                             input=data, capture_output=True, timeout=20)
+        if res.returncode == 0 and len(res.stdout) == w * h * 3:
+            return res.stdout
+    except Exception:
+        pass
+    return None
+
+
 def graphic_package_face(data, rows):
     """Locate one clean uncropped rectangular packaging card on a uniform solid backdrop."""
     h, w = len(rows), len(rows[0])
@@ -105,14 +141,8 @@ def graphic_package_face(data, rows):
             return face
     if not data:
         return None
-    try:
-        import io
-        from PIL import Image
-        im = Image.open(io.BytesIO(data)).convert("RGB")
-        if im.size != (w, h):
-            return None
-        px = im.tobytes()
-    except Exception:
+    px = _decode_color_bytes(data, w, h)
+    if px is None:
         return None
     bg = (px[0], px[1], px[2])
     tol = 12

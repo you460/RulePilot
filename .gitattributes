@@ -9,3 +9,8 @@
 /tests/annotation_images.ps1 -text
 /evaluation/tests/fixtures/r010/**/*.jsonl -text
 /evaluation/tests/fixtures/r010/predictions.jsonl -text
+
+/引擎/** -text
+/启动工作台.py -text
+/先读我.md -text
+/文件校验.json -text

@@ -366,6 +366,17 @@ def run(review):
         if cached is not None:
             _REVIEW_CACHE.move_to_end(ckey)
             cached_copy = deepcopy(cached)
+            fresh_id = uuid4().hex
+            cached_copy["task"]["audit_unit_id"] = fresh_id
+            cached_copy["task"]["sample_id"] = fresh_id
+            cached_copy["prediction"]["audit_unit_id"] = fresh_id
+            if isinstance(cached_copy.get("trace_record"), dict):
+                cached_copy["trace_record"]["audit_unit_id"] = fresh_id
+            if isinstance(cached_copy.get("annotation"), dict):
+                if isinstance(cached_copy["annotation"].get("target"), dict):
+                    cached_copy["annotation"]["target"]["audit_unit_id"] = fresh_id
+                if isinstance(cached_copy["annotation"].get("row"), dict):
+                    cached_copy["annotation"]["row"]["audit_unit_id"] = fresh_id
             cached_copy["cache_hit"] = True
             return save_review(cached_copy, review)
         source, answer = inputs / "tasks.jsonl", outputs / "rows.jsonl"

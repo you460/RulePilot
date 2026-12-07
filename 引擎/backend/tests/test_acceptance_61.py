@@ -6,8 +6,6 @@ import os
 from pathlib import Path
 import sys
 
-from PIL import Image
-
 ENGINE_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_ROOT = ENGINE_ROOT / "backend"
 EVIDENCE_DIR = ENGINE_ROOT / "evaluation" / "evidence"
