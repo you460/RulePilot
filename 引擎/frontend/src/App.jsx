@@ -36,6 +36,14 @@ export default function App() {
     setRestore({ ...d, token: crypto.randomUUID() });
     location.hash = '#/review';
   }
+  function openRuleInReview(ruleId, version) {
+    setRestore({
+      submission: { rule_id: ruleId, version: version || '3.0', metadata: {} },
+      pages: [],
+      token: crypto.randomUUID(),
+    });
+    location.hash = '#/review';
+  }
   const page = route.page;
   return (
     <>
@@ -96,7 +104,10 @@ export default function App() {
           </>
         )}
         {page === 'rules' && (
-          <RuleLibrary batchId={route.tab === 'batches' ? route.id : null} />
+          <RuleLibrary
+            batchId={route.tab === 'batches' ? route.id : null}
+            onReviewRule={openRuleInReview}
+          />
         )}
         {page === 'evaluation' && (
           <Evaluation tab={route.tab || 'public'} id={route.id} />

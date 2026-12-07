@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { request, fields, onlineRules, roles } from '../reviewData.js';
+import { request, fields, roles } from '../reviewData.js';
 import { currentSetting } from '../workspaceSettings.js';
 import { unpackRules } from '../ruleStorage.js';
 import RuleImport from './RuleImport.jsx';
@@ -9,10 +9,9 @@ import Icon from './Icon.jsx';
 
 const materialNames = {
   ...roles,
-  product_photos: '商品实拍图',
   listing_images: '商品展示图',
 };
-function Detail({ item, batchId }) {
+function Detail({ item, onReviewRule }) {
   const { record: r, executor, imported } = item,
     basic = r.rule_id === 'B001';
   const text = r.rule_text.split(/\n+/).filter(Boolean);
@@ -20,17 +19,22 @@ function Detail({ item, batchId }) {
     r.required_metadata ||
     r.rule_text.match(/\b(?:declared|package|old)_[a-z_]+\b/g) ||
     [];
-  const ways = executor
-    ? onlineRules.includes(r.rule_id)
-      ? '在线图片审核、批量审核'
-      : '批量审核'
-    : '仅供查阅';
+  const ways = executor ? '在线审核、批量审核' : '仅供查阅';
   return (
     <article className="sheet rule-detail">
       <header className="sheet-head">
         <Icon name="rules" />
         <h2>规则详情</h2>
-        <span className="push code">{r.rule_id}</span>
+        <span className="code">{r.rule_id}</span>
+        {executor && onReviewRule && (
+          <button
+            type="button"
+            className="text-btn push"
+            onClick={() => onReviewRule(r.rule_id, r.version)}
+          >
+            在线审核此规则
+          </button>
+        )}
       </header>
       <section>
         <div className="line muted">
@@ -89,19 +93,11 @@ function Detail({ item, batchId }) {
           {imported && <p>导入来源　{imported}</p>}
           <pre>{JSON.stringify({ record: r, executor }, null, 2)}</pre>
         </details>
-        <details>
-          <summary>构建当前规则</summary>
-          <SingleBuild key={r.rule_id + r.version} selected={r} />
-        </details>
-        <details open={batchId ? true : undefined}>
-          <summary>批量构建与检查</summary>
-          <RuleBatches batchId={batchId} />
-        </details>
       </section>
     </article>
   );
 }
-export default function RuleLibrary({ batchId }) {
+export default function RuleLibrary({ batchId, onReviewRule }) {
   const [records, setRecords] = useState([]),
     [error, setError] = useState(''),
     [q, search] = useState(''),
@@ -241,7 +237,7 @@ export default function RuleLibrary({ batchId }) {
           </div>
         </aside>
         {selected ? (
-          <Detail item={selected} batchId={batchId} />
+          <Detail item={selected} onReviewRule={onReviewRule} />
         ) : (
           <div className="sheet pad">
             {records.length ? '没有匹配的规则。' : '正在读取已构建规则…'}

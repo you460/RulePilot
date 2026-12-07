@@ -257,6 +257,7 @@ export default function AuditReport({ result, pages = [], busy = false }) {
       <header className="sheet-head">
         <Icon name="report" />
         <h2>商品审核报告</h2>
+        {result.cache_hit && <span className="tag">缓存命中</span>}
         <span className="push muted">
           {result.created_at && dateText(result.created_at)}
         </span>

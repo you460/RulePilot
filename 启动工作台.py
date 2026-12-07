@@ -13,7 +13,7 @@ import sys
 import zipfile
 
 HERE = Path(__file__).resolve().parent / "安装资源"
-PACKAGE_SHA = "98072f390b7d53fcd004b2d204167913f7b6a6577ea08e235356f307b06ca445"
+PACKAGE_SHA = "3932df0f3b1e6c05bc28c6b1b8c8cd6c68816044609b883aa830cb371c0e16b3"
 
 
 def sha(path):

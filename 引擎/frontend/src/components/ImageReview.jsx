@@ -43,12 +43,12 @@ const FALLBACK_B001 = {
 
 const FACE_CHOICES = [
   ['', '未指定'],
-  ['front', '正面 (front)'],
-  ['back', '背面 (back)'],
-  ['left', '左侧面 (left)'],
-  ['right', '右侧面 (right)'],
-  ['top', '顶面 (top)'],
-  ['bottom', '底面 (bottom)'],
+  ['front', '正面'],
+  ['back', '背面'],
+  ['left', '左侧面'],
+  ['right', '右侧面'],
+  ['top', '顶面'],
+  ['bottom', '底面'],
 ];
 
 const today = () => new Date().toLocaleDateString('sv-SE');
@@ -184,8 +184,8 @@ function TaskImport({ catalogById, load, onError }) {
 
   return (
     <details className="import-box">
-      <summary>从任务文件（JSONL）导入</summary>
-      <p className="muted">完整保留嵌套申报字段、材料编号与引用关系，提交时生成新的审核编号。</p>
+      <summary>导入任务文件</summary>
+      <p className="muted">从 JSONL 载入申报字段、材料编号与引用关系，提交时生成新审核编号。</p>
       <label>
         任务文件（JSONL）
         <input
@@ -1020,7 +1020,7 @@ export default function ImageReview({ restore }) {
 
                 {pages.length > 0 && (
                   <div className="field-block">
-                    <span className="field-label">自定义材料编号（material_id）</span>
+                    <span className="field-label">自定义材料编号</span>
                     <div className="form-grid compact">
                       {pages.map((p, i) => (
                         <label key={i}>
@@ -1041,7 +1041,7 @@ export default function ImageReview({ restore }) {
                 <label className="field-block">
                   附加申报字段（JSON）
                   <small className="muted">
-                    保留 JSONL 导入的嵌套字段或扩展属性（如 scenario、designated_regions、exception_list）
+                    用于保留导入的嵌套字段或补充参数
                   </small>
                   <textarea
                     rows={3}

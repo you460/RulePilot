@@ -49,7 +49,6 @@ export const fields = {
   declared_component_models: '组件型号清单',
   review_date: '审核日期',
 };
-export const onlineRules = ['B001', 'R024', 'R027', 'R039'];
 export const modes = {
   local: '本机识别',
   replay: '历史答卷回放',
