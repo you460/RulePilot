@@ -251,6 +251,15 @@ def resolve_universal_field(target: dict, task: dict, observed: dict, data_root=
             rows = None
 
     all_lines = list(lines_by_row(ocr))
+    raw_ocr_lines = []
+    for line in ocr.get("lines", []):
+        rects = [wd["rect"] for wd in line.get("words", [])]
+        if rects:
+            lx0 = min(r[0] for r in rects)
+            ly0 = min(r[1] for r in rects)
+            lx1 = max(r[0] + r[2] for r in rects)
+            ly1 = max(r[1] + r[3] for r in rects)
+            raw_ocr_lines.append((line.get("text", ""), normalize([lx0, ly0, lx1, ly1], w, h)))
     for field_name in parsed["fields"]:
         # Match key with optional OCR-garbled colon (:, ：, 。, ., ·) or whitespace
         key_pat = r"^\s*" + r"\s*".join(re.escape(ch) for ch in field_name) + r"(?:\s*([:：。.·．])\s*|\s+|$)(.*)$"
@@ -259,6 +268,12 @@ def resolve_universal_field(target: dict, task: dict, observed: dict, data_root=
             m = re.match(key_pat, raw_line)
             if m:
                 matches.append((raw_line, bbox, m.group(1) or "：", m.group(2).strip()))
+        # Fallback to unmerged raw OCR lines when same-Y side-by-side columns were merged by lines_by_row
+        if not matches and raw_ocr_lines:
+            for raw_line, bbox in raw_ocr_lines:
+                m = re.match(key_pat, raw_line)
+                if m:
+                    matches.append((raw_line, bbox, m.group(1) or "：", m.group(2).strip()))
         if len(matches) != 1:
             continue
         raw_line, bbox_norm, sep, val_part = matches[0]

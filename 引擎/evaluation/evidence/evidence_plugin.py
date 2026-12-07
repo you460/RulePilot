@@ -323,10 +323,11 @@ def check_content(row, material, pages, cache):
             return "unknown", "structured_region_unreadable"
         row["observed_text"] = joined
         flat = re.sub(r"[\s]+", "", joined).replace("一", "-").replace("．", ".").casefold()
+        flat_hyphen = re.sub(r"(?<=[a-z0-9])[.·](?=[a-z0-9])", "-", flat)
         matched_any = False
         for key_label, val in claim:
             val_flat = re.sub(r"[\s]+", "", _norm_text(val)).casefold()
-            if val_flat and val_flat in flat:
+            if val_flat and (val_flat in flat or ("-" in val_flat and val_flat in flat_hyphen)):
                 matched_any = True
             elif key_label in joined and val_flat:
                 # Same key appears in the cited region, but the claimed value does not.
