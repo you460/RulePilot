@@ -306,6 +306,38 @@ def resolve_universal_field(target: dict, task: dict, observed: dict, data_root=
                     "bbox": normalize(box_px, w, h),
                     "basis": "universal_field_mask_token",
                 }
+            # Two-line key + value layout (e.g., "可调高度" on line 1, "330–470 mm" below it)
+            lh = max(8, box_px[3] - box_px[1])
+            below = []
+            for cand_raw, cand_bbox in all_lines:
+                cpx = pixels(cand_bbox, w, h)
+                dy = cpx[1] - box_px[3]
+                if 0 <= dy <= 3.2 * lh and abs(cpx[0] - box_px[0]) <= max(40, int(0.18 * w)):
+                    below.append((dy, cand_raw, cpx))
+            if below:
+                below.sort(key=lambda item: item[0])
+                _, next_raw, next_px = below[0]
+                next_clean = normalize_text(next_raw)
+                # Ensure next line is not another field heading
+                if next_clean and not any(next_clean.startswith(kf) for kf in KNOWN_FIELDS):
+                    if rows:
+                        next_px = printed_ink_box(rows, next_px, [0, 0, w, h])
+                    val_text = re.sub(r"(\d)\s*[一–—]\s*(\d)", r"\1-\2", next_clean)
+                    val_text = re.sub(r"\s+(mm|cm|mL|ml|kg|g)\b", r" \1", val_text)
+                    val_text = re.sub(r"(?<=m)\s+(?=m\b)", "", val_text)
+                    clean_sep = "：" if re.search(r"[\u4e00-\u9fff]", field_name) else ": "
+                    status = classify_field_status(field_name, val_text, task["rule_id"])
+                    final_value = f"{field_name}{clean_sep}{val_text}" if parsed["include_key"] else val_text
+                    union_px = [
+                        min(box_px[0], next_px[0]), min(box_px[1], next_px[1]),
+                        max(box_px[2], next_px[2]), max(box_px[3], next_px[3]),
+                    ] if parsed["include_key"] else next_px
+                    return {
+                        "status": status,
+                        "value": None if status == "unreadable" else final_value,
+                        "bbox": normalize(union_px, w, h),
+                        "basis": "universal_ocr_two_line_field",
+                    }
             continue
 
         reconstructed = crop_line_text or _reconstruct_line_text(ocr, bbox_norm, field_name) or f"{field_name}{sep}{val_part}"
@@ -338,6 +370,26 @@ def resolve_universal_field(target: dict, task: dict, observed: dict, data_root=
             "bbox": normalize(box_px, w, h),
             "basis": "universal_ocr_field_line",
         }
+    # Keyless pure-value fallback for uniquely formatted identifiers (e.g., QLAB-358621 without key prefix)
+    if "材料编号" in parsed["fields"]:
+        code_hits = []
+        for raw_line, bbox_norm in all_lines:
+            cleaned = re.sub(r"\s+", "", normalize_text(raw_line))
+            m = re.fullmatch(r"(QLAB)[．.·一\-]?([0-9]{4,10})", cleaned)
+            if m:
+                code_hits.append((f"{m.group(1)}-{m.group(2)}", bbox_norm))
+        if len(code_hits) == 1:
+            code_val, bbox_norm = code_hits[0]
+            box_px = pixels(bbox_norm, w, h)
+            if rows:
+                box_px = printed_ink_box(rows, box_px, [0, 0, w, h])
+            status = classify_field_status("材料编号", code_val, task["rule_id"])
+            return {
+                "status": status,
+                "value": code_val,
+                "bbox": normalize(box_px, w, h),
+                "basis": "universal_ocr_keyless_code",
+            }
     # Phrase / warning / status / step line fallback across all 61 rules.
     target_raw = parsed["raw"]
     phrase_targets = []

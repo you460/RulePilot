@@ -136,30 +136,44 @@ def phrase_claim(text):
 def structured_claim(text):
     if not isinstance(text, str):
         return None
-    m = STRUCTURED_FACT.fullmatch(text.strip())
-    if not m:
-        return None
-    try:
-        obj = json.loads(m[1])
-    except ValueError:
-        return None
-    if not isinstance(obj, dict):
-        return None
-    pairs = []
-    field_map = {
-        "model": "型号",
-        "material_number": "材料编号",
-        "effective_start": "有效起始日",
-        "effective_end": "有效截止日",
-    }
-    for k, label in field_map.items():
-        val = obj.get(k)
-        if isinstance(val, str) and val.strip():
-            pairs.append((label, val.strip()))
-    covered = obj.get("covered_models")
-    if isinstance(covered, list) and covered and all(isinstance(v, str) and v.strip() for v in covered):
-        pairs.append(("覆盖型号", covered[0].strip()))
-    return pairs or None
+    stripped = text.strip()
+    m = STRUCTURED_FACT.fullmatch(stripped)
+    if m:
+        try:
+            obj = json.loads(m[1])
+        except ValueError:
+            return None
+        if not isinstance(obj, dict):
+            return None
+        pairs = []
+        field_map = {
+            "model": "型号",
+            "material_number": "材料编号",
+            "effective_start": "有效起始日",
+            "effective_end": "有效截止日",
+            "start_date": "有效起始日",
+            "end_date": "有效截止日",
+        }
+        for k, label in field_map.items():
+            raw = obj.get(k)
+            val = raw.get("value") if isinstance(raw, dict) and raw.get("status") == "value" else raw
+            if isinstance(val, str) and val.strip():
+                pairs.append((label, val.strip()))
+        covered = obj.get("covered_models")
+        if isinstance(covered, list) and covered and all(isinstance(v, str) and v.strip() for v in covered):
+            pairs.append(("覆盖型号", covered[0].strip()))
+        return pairs or None
+    # Explicit printed field reading facts from advanced rules (R060, R005, R014)
+    m_read = re.match(r"^(型号|材料编号|批次号|序列号)字段读数[:：]\s*([A-Za-z0-9_-]{3,40})[。.]?$", stripped)
+    if m_read:
+        return [(m_read.group(1), m_read.group(2))]
+    m_loc = re.search(r"定位“([^”]+)”字段。读数为\s*([A-Za-z0-9_-]{3,40})[。.]?", stripped)
+    if m_loc:
+        return [(m_loc.group(1), m_loc.group(2))]
+    m_full = re.search(r"完整读数\s*'([0-9]{6,10}-[0-9]{2,6})'[。.]?", stripped)
+    if m_full:
+        return [("批次号", m_full.group(1))]
+    return None
 
 
 def padded_lines(data, box):

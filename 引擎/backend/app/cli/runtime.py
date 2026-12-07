@@ -374,7 +374,9 @@ def launcher_fingerprint(data):
     stub, script = data[:start], bytearray(data[start:])
     for name in (interpreter, b'"' + interpreter + b'"'):
         shebang = b"#!" + name + b"\n"
-        if not stub.endswith(shebang):
+        matched = (stub.lower().endswith(shebang.lower())
+                   if sys.platform == "win32" else stub.endswith(shebang))
+        if not matched:
             continue
         directory = central - start
         if script[:4] != b"PK\x03\x04" or script[directory:directory+4] != b"PK\x01\x02":
