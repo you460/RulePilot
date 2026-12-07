@@ -1,5 +1,6 @@
 import React, {useEffect,useState} from 'react';
 import {API_BASE_URL} from '../api.js';
+import {labels,scopes} from '../reviewData.js';
 import {compareRuns} from '../compareRuns.js';
 
 const groups={fixed:'修复',new_error:'新增错误',unchanged:'联合对错未变',excluded:'范围外'};
@@ -13,11 +14,11 @@ function explain(issue){
 }
 function side(label,records){
   return <div><strong>{label}</strong>{records.length ? records.map((r,i)=><p key={i}>
-    {r.rule_id} {r.rule_version} · {r.artifact_version} · {r.label} / {r.applicability}</p>) : <p>无输出</p>}</div>;
+    {r.rule_id} · {r.rule_version}　{labels[r.label]||r.label} / {scopes[r.applicability]||r.applicability}</p>) : <p>无输出</p>}</div>;
 }
 
 export default function ResultCompare(){
-  const [example,select]=useState('paired'),[data,setData]=useState(null),[error,setError]=useState('');
+  const [example,select]=useState('repair'),[data,setData]=useState(null),[error,setError]=useState('');
   const [files,setFiles]=useState({baseline:null,candidate:null});
   useEffect(()=>{
     let active=true;
@@ -35,8 +36,8 @@ export default function ResultCompare(){
   },[example,files]);
   return <section className="panel">
     <label>对比来源 <select value={example} onChange={e=>{setData(null);setError('');select(e.target.value);}}>
-      <option value="files">选择两次实际运行</option>
-      <option value="paired">完整配对</option><option value="incomplete">含缺失与无效记录</option>
+      <option value="repair">反馈集 · 受控基线与通过门槛的候选</option><option value="protection">保护集 · 受控基线与被拦截的候选</option><option value="files">选择两次实际运行</option>
+      <option value="paired">合成样例 · 完整配对</option><option value="incomplete">合成样例 · 含缺失与无效记录</option>
     </select></label>
     {example==='files' && <><p>选择评估端为同一组任务导出的两份运行报告。</p>
       {Object.entries({baseline:'基线评估文件',candidate:'对比版评估文件'}).map(([key,label])=>
@@ -47,9 +48,9 @@ export default function ResultCompare(){
     {!error && !data && (example!=='files' || (files.baseline && files.candidate)) && <p role="status">正在读取结果…</p>}
     {data && <>
       <p>范围内 {data.scope_count} 个审核 ID，双方均有有效判定 {data.rows.filter(r=>r.decision_changed!==null).length} 个。</p>
-      {Object.entries(data.baseline_versions).map(([rule,version])=><p key={rule}>
-        {rule} · 基线 {version} · 对比版 {data.candidate_versions[rule]}</p>)}
-      <p>联合正确要求输出合法，标签与适用性均正确。范围内的缺失、执行错误和无效输出均计为该版答错。展开单元可查看原因。</p>
+      <details><summary>查看参与对比的执行版本</summary>{Object.entries(data.baseline_versions).map(([rule,version])=><p key={rule}>
+        {rule} · 基线 {version} · 对比版 {data.candidate_versions[rule]}</p>)}</details>
+
       <p>判定改变（标签或适用性变化）：{data.rows.filter(r=>r.decision_changed===true).length} 个双方均有有效判定的 ID。</p>
       {Object.entries(groups).map(([key,label])=>{
         const members=data.rows.filter(row=>row.group===key);

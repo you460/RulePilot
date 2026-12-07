@@ -64,10 +64,10 @@ export default function RuleBatches({batchId}) {
       const result = await request('/' + id, 'POST');
       if (result.id !== id) throw Error('新建批次响应与请求键不符');
       if (localStorage.getItem(pendingKey) === id) localStorage.removeItem(pendingKey);
-      if (mounted.current) window.location.hash = '#/batches/' + result.id;
+      if (mounted.current) window.location.hash = '#/rules/batches/' + result.id;
     })}>从官方 60 条规则新建批次</button>
     {items.length > 0 && <label>已有批次 <select value={batchId || ''} disabled={busy}
-      onChange={e => {window.location.hash = '#/batches/' + e.target.value;}}>
+      onChange={e => {window.location.hash = '#/rules/batches/' + e.target.value;}}>
       <option value="" disabled>选择批次</option>{items.map(item =>
         <option key={item.id} value={item.id}>{item.created} · {item.id.slice(0,8)}</option>)}</select></label>}
     {error && <p role="alert">{error}</p>}

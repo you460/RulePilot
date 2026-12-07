@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import RuleTrace from './RuleTrace.jsx';
 import { parseRows, locate } from '../evidence.js';
 
@@ -19,17 +19,24 @@ export function PageImage({ file, box, material }) {
   const src = image?.file === file ? image.url : '';
   const [size,setSize] = useState('');
   const [zoom,setZoom] = useState(100);
+  const viewer=useRef(null), region=useRef(null);
+  useEffect(()=>{
+    if(!region.current||!viewer.current)return;
+    const area=region.current.getBoundingClientRect(), frame=viewer.current.getBoundingClientRect();
+    viewer.current.scrollBy({left:area.left+area.width/2-frame.left-frame.width/2,
+      top:area.top+area.height/2-frame.top-frame.height/2});
+  },[box,size,zoom]);
   useEffect(() => {
     const url=URL.createObjectURL(file); setSize(''); setImage({file,url});
     return () => URL.revokeObjectURL(url);
   }, [file]);
-  return <><p>{material.relative_path} · 第 {material.page_index} 页 · {size}</p>
+  return <><div className="image-controls"><span>{material.relative_path} · 第 {material.page_index} 页 · {size}</span><label>显示比例<select aria-label="显示比例" value={zoom} onChange={e=>setZoom(Number(e.target.value))}>{[50,100,150,200].map(z=><option key={z} value={z}>{z}%</option>)}</select></label></div>
     {!box && <p>这条证据仅引用源页，没有区域框。</p>}
-    <label>显示比例 <select value={zoom} onChange={e=>setZoom(Number(e.target.value))}>{[50,100,150,200].map(z=><option key={z} value={z}>{z}%</option>)}</select></label>
-    <div style={{overflow:'auto'}}><div style={{position:'relative',width:zoom+'%'}}>
+
+    <div ref={viewer} className="evidence-view" style={{overflow:'auto'}}><div style={{position:'relative',width:zoom+'%'}}>
       {src && <img alt={'材料 '+material.material_id+' 原始页图'} key={src} src={src} style={{display:'block',width:'100%',height:'auto'}}
         onLoad={e=>setSize(e.target.naturalWidth+' × '+e.target.naturalHeight)} onError={()=>setSize('图像解码失败')}/>}
-      {src && size && size !== '图像解码失败' && box && <div aria-label="证据区域" style={{position:'absolute',left:100*box[0]+'%',top:100*box[1]+'%',width:100*(box[2]-box[0])+'%',height:100*(box[3]-box[1])+'%',outline:'2px solid #d91c45',pointerEvents:'none'}}/>}
+      {src && size && size !== '图像解码失败' && box && <div ref={region} aria-label="证据区域" style={{position:'absolute',left:100*box[0]+'%',top:100*box[1]+'%',width:100*(box[2]-box[0])+'%',height:100*(box[3]-box[1])+'%',outline:'2px solid #d91c45',pointerEvents:'none'}}/>}
     </div></div></>;
 }
 

@@ -53,7 +53,7 @@ export default function PluginBatches({batchId}) {
     pending.current=true;setBusy(true);setError('');
     try{
       const data=await read(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(enabled)});
-      window.location.hash='#/plugins/'+data.batch_id;
+      window.location.hash='#/evaluation/plugins/'+data.batch_id;
     } catch(e){setError(e.message);}
     finally{pending.current=false;setBusy(false);}
   }
@@ -78,7 +78,7 @@ export default function PluginBatches({batchId}) {
       setError('请输入完整的批次 ID。');return;
     }
     if(lookup.trim()===batchId)reload(x=>x+1);
-    else window.location.hash='#/plugins/'+lookup.trim();
+    else window.location.hash='#/evaluation/plugins/'+lookup.trim();
   }
   return <section className="panel">
     <h2>运行评估</h2>
@@ -87,7 +87,7 @@ export default function PluginBatches({batchId}) {
         {catalog.plugins.map(p=><label key={p.plugin_id}><input type="checkbox" checked={!!enabled[p.plugin_id]}
           disabled={!p.available} onChange={e=>choose(p.plugin_id,e.target.checked)}/>
           {names[p.plugin_id]} · {p.plugin_id} {p.plugin_version}{p.available?'':' · 登记已禁用'}</label>)}</fieldset>
-      <button disabled={busy} onClick={run}>{busy?'评估中…':'运行本批次'}</button></>}
+      <button disabled={busy||catalog.ready===false} onClick={run}>{busy?'评估中…':'运行本批次'}</button></>}
     <form onSubmit={open}><label>查询批次 ID <input value={lookup} onChange={e=>setLookup(e.target.value)}/></label>
       <button disabled={busy || !lookup}>查看批次</button></form>
     {error && <p role="alert">{error} <button onClick={()=>reload(x=>x+1)}>重新加载</button></p>}
@@ -98,8 +98,8 @@ export default function PluginBatches({batchId}) {
       {['complete','finished_with_errors'].includes(batch.status) &&
         <button onClick={downloadResults}>导出插件结果（JSONL，每个插件一行）</button>}
       {batch.results.map(row=><article key={row.plugin_id} style={{overflowWrap:'anywhere'}}>
-        <h3>{names[row.plugin_id]} · {row.plugin_id} · {states[row.status]}</h3>
-        <p>{row.status==='disabled'?'本批次禁用':'本批次启用'} · worker PID {row.worker_pid??'无'}</p>
+        <h3>{names[row.plugin_id]} · {states[row.status]}</h3>
+        
         {row.status==='error' && <p role="alert">{row.errors.map(e=>[e.code,e.detail].filter(Boolean).join(' · ')).join('；')}。请检查该插件的本机配置后重新运行；本批其他报告可继续查看。</p>}
         {row.status==='complete' && row.data && <p>{row.plugin_id==='quality'?'联合准确率 '+row.data.metrics.accuracy+' · Q '+row.data.metrics.quality:
           '支持 '+row.data.metrics.supported+' · 冲突 '+row.data.metrics.contradicted+' · 未知 '+row.data.metrics.unknown}</p>}

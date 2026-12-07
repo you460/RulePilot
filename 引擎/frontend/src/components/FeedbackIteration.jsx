@@ -28,9 +28,9 @@ export default function FeedbackIteration() {
       <button disabled={busy}>{busy ? '正在生成候选…' : '生成迭代候选'}</button></form>
     {message && <p role="alert">{message}</p>}
     {result && <div role="status" style={{overflowWrap:'anywhere'}}><p>候选已生成 · {result.action === 'changed' ? '策略已更新' : '策略无变化'}</p>
-      <p>基线 {result.baseline}<br/>候选 {result.candidate}</p>
+      <details><summary>版本与迭代记录</summary><p>基线 {result.baseline}<br/>候选 {result.candidate}<br/>{result.report}</p></details>
       <ul>{result.decisions.map(d=><li key={d.packet_id}>{d.packet_id} · {({accept:'采纳',reject:'拒绝',defer:'待澄清'})[d.decision]} · {d.reason}
         {' '}{d.rule_citations.map(c=>[c.rule_id,c.version,(c.clauses||[]).join('、')].filter(Boolean).join(' ')).join('；')}</li>)}</ul>
-      <p>迭代报告 {result.report}</p><p>评估侧完成反馈集与保护集对照后，运行 evaluation/register_release.py 登记，再刷新本页选择版本。</p></div>}
+      <p>完成反馈集与保护集验证后，可在下方选择已登记的版本。</p></div>}
   </section>;
 }

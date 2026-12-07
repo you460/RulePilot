@@ -2,14 +2,14 @@ import {currentSetting,saveSetting} from '../workspaceSettings.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { API_BASE_URL } from '../api.js';
 
-export default function SingleBuild() {
+export default function SingleBuild({selected}) {
 
   const [saved,setSaved] = useState(() => {
     try { return JSON.parse(currentSetting('last-build')); } catch { return null; }
   });
   const [id,setId] = useState(saved?.id || ''), [job,setJob] = useState(null);
   const [busy,setBusy] = useState(false), [error,setError] = useState('');
-  const [record,setRecord] = useState(null);
+  const [record,setRecord] = useState(selected||null);
   const [inputError,setInputError] = useState('');
   const pending = useRef(false);
   async function remember(value) {
@@ -59,7 +59,7 @@ export default function SingleBuild() {
   useEffect(() => { if (saved?.id) request('query',saved.id); }, []);
   return <section className="panel">
     <h2>单条规则构建</h2>
-    <label>官方单条规则 JSON<textarea disabled={busy} placeholder="留空使用 B001 3.0；可粘贴官方 JSON 对象或 JSONL 中的一条记录。" onChange={event=>{
+    <label>官方单条规则 JSON<textarea defaultValue={selected?JSON.stringify(selected):''} disabled={busy} placeholder="留空使用 B001 3.0；可粘贴官方 JSON 对象或 JSONL 中的一条记录。" onChange={event=>{
       const raw=event.target.value.trim();
       try {
         const value=raw ? JSON.parse(raw) : null;

@@ -1,0 +1,124 @@
+{
+  "repair": {
+    "scope_count": 2,
+    "baseline_versions": {
+      "B001@3.1": "cli1-b001-3.1-ede41831ad273f93e94ec924659b8b63a55928c44f2372e71e73f05b4a68c255",
+      "B001@3.0": "cli1-b001-3.0-fd71a11dc74491cfd1d77c29f05f887997648c39cb7760f48d2193f331bcd0bb"
+    },
+    "candidate_versions": {
+      "B001@3.1": "cli1-b001-3.1-ede41831ad273f93e94ec924659b8b63a55928c44f2372e71e73f05b4a68c255",
+      "B001@3.0": "cli1-b001-3.0-24b21dd1472a87ee783ed751b5001772234c13c1448c0dc708b1405c7ed709c0"
+    },
+    "rows": [
+      {
+        "id": "independent-closed-3.0",
+        "baseline": [
+          {
+            "rule_id": "B001",
+            "rule_version": "3.0",
+            "artifact_version": "cli1-b001-3.0-fd71a11dc74491cfd1d77c29f05f887997648c39cb7760f48d2193f331bcd0bb",
+            "label": "ambiguous",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "B001",
+            "rule_version": "3.0",
+            "artifact_version": "cli1-b001-3.0-24b21dd1472a87ee783ed751b5001772234c13c1448c0dc708b1405c7ed709c0",
+            "label": "reject",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [],
+        "group": "fixed",
+        "decision_changed": true
+      },
+      {
+        "id": "independent-closed-3.1",
+        "baseline": [
+          {
+            "rule_id": "B001",
+            "rule_version": "3.1",
+            "artifact_version": "cli1-b001-3.1-ede41831ad273f93e94ec924659b8b63a55928c44f2372e71e73f05b4a68c255",
+            "label": "ambiguous",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "B001",
+            "rule_version": "3.1",
+            "artifact_version": "cli1-b001-3.1-ede41831ad273f93e94ec924659b8b63a55928c44f2372e71e73f05b4a68c255",
+            "label": "ambiguous",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [],
+        "group": "unchanged",
+        "decision_changed": false
+      }
+    ]
+  },
+  "protection": {
+    "scope_count": 2,
+    "baseline_versions": {
+      "B001@3.1": "cli1-b001-3.1-ede41831ad273f93e94ec924659b8b63a55928c44f2372e71e73f05b4a68c255",
+      "B001@3.0": "cli1-b001-3.0-fd71a11dc74491cfd1d77c29f05f887997648c39cb7760f48d2193f331bcd0bb"
+    },
+    "candidate_versions": {
+      "B001@3.1": "cli1-b001-3.1-b963a5ac0f50790dc209fe9dd72c3e71bafc9c410f8953a3b8bca8a72b26b1d4",
+      "B001@3.0": "cli1-b001-3.0-24b21dd1472a87ee783ed751b5001772234c13c1448c0dc708b1405c7ed709c0"
+    },
+    "rows": [
+      {
+        "id": "protected-obscured",
+        "baseline": [
+          {
+            "rule_id": "B001",
+            "rule_version": "3.1",
+            "artifact_version": "cli1-b001-3.1-ede41831ad273f93e94ec924659b8b63a55928c44f2372e71e73f05b4a68c255",
+            "label": "ambiguous",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "B001",
+            "rule_version": "3.1",
+            "artifact_version": "cli1-b001-3.1-b963a5ac0f50790dc209fe9dd72c3e71bafc9c410f8953a3b8bca8a72b26b1d4",
+            "label": "reject",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [],
+        "group": "new_error",
+        "decision_changed": true
+      },
+      {
+        "id": "u6e8bf232b71ff6e70e628944fbad51ab",
+        "baseline": [
+          {
+            "rule_id": "B001",
+            "rule_version": "3.0",
+            "artifact_version": "cli1-b001-3.0-fd71a11dc74491cfd1d77c29f05f887997648c39cb7760f48d2193f331bcd0bb",
+            "label": "reject",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "B001",
+            "rule_version": "3.0",
+            "artifact_version": "cli1-b001-3.0-24b21dd1472a87ee783ed751b5001772234c13c1448c0dc708b1405c7ed709c0",
+            "label": "reject",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [],
+        "group": "unchanged",
+        "decision_changed": false
+      }
+    ]
+  }
+}

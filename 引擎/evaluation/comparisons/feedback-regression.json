@@ -1,0 +1,136 @@
+{
+  "source": "复现反馈.py",
+  "acceptance_sha256": "8ebc9a017c929c25e15fce8fe7129383e87e3ca65f516fe9f760a61b44958efe",
+  "items": [
+    {
+      "gate": {
+        "baseline": "a435ac5101261412c9c86666901fdfd7752c4dc5a18ebfe536150f23f5a842c1",
+        "candidate": "00b2597a720cc1eae0dc3c03ede125ec2aa0776c91f161bf14705fc40107e3b6",
+        "eligible": false,
+        "protection": {
+          "all": 2,
+          "baseline_correct": 2,
+          "candidate_correct": 1,
+          "files": {
+            "baseline": {
+              "outputs": "5488eb5fc585404e77bf8d46f874b319a18ec77805426f70073daaa0e2609f4c",
+              "trace": "1c04774c78db7166679c48d8f9922147cd101aad96eb830ae627b866ea01c71f"
+            },
+            "candidate": {
+              "outputs": "8b2c5ac1ed44c501a0c9303dd512dfaa15d74d0aca09d2c28ea5333ddff67a08",
+              "trace": "efa6e3c4befddd19881a99fe334dbe852bec142dd9d69f35b1fb801abd384686"
+            },
+            "inputs": "084a6fb36da270aa3f9e979d2bf3fb1f9ba791160b6564ab0808a462963b9b67",
+            "materials": "a1ae682a565e77d8514e05dcbc0268da1bd08e2dbbab671233ebe970af06cda7",
+            "references": "de0ad92459d68a0679870bedc5041e0b5e5ec3ac8d9dad6c183730d691e1c378"
+          },
+          "incomplete": 0,
+          "new_execution_failure": 0,
+          "new_wrong": 1
+        },
+        "repair": {
+          "all": 2,
+          "baseline_correct": 0,
+          "candidate_correct": 2,
+          "files": {
+            "baseline": {
+              "outputs": "a11534ee43fc7efd6e7b8d75e7d78c165f36d3a4ce8a61c24eb2ab29f34cb099",
+              "trace": "cd293becbf4998d0235decc4c7719e6993512f7c8b6f545e64ba32652df76943"
+            },
+            "candidate": {
+              "outputs": "81919fde90aeb7604d267182071a085f910f96ba23f5971b050b68d801d43dc3",
+              "trace": "e3570dbc99fb7944d115054d547907e35ea610377dbe319d621ca3f6fa57625c"
+            },
+            "inputs": "73c89987c7210ec0031e5a6eae7e1444c86cce37bc24f9f562e0a446572bc20a",
+            "materials": "26edbe1e3a9e8cb9722c21341724e722354a4a583c76c7994e48b99a7427a38f",
+            "references": "321565468115b65b7e131f2426b7709d17ff77215b5b39348defe0611493c84e"
+          },
+          "incomplete": 0,
+          "new_execution_failure": 0,
+          "new_wrong": 0
+        },
+        "scope": "local_development"
+      },
+      "decisions": [
+        {
+          "rule": "B001",
+          "before": "ambiguous",
+          "after": "reject",
+          "feedback": "复核包装标签的型号缺失与作废状态",
+          "reason": "同图复读确认未作废记录中型号缺失；正式推理改为拒绝。",
+          "decision": "accept"
+        },
+        {
+          "rule": "B001",
+          "before": "ambiguous",
+          "after": "reject",
+          "feedback": "复核包装标签的型号缺失与作废状态",
+          "reason": "同图复读确认未作废记录中型号缺失；正式推理改为拒绝。",
+          "decision": "accept"
+        }
+      ],
+      "candidate": "00b2597a720cc1eae0dc3c03ede125ec2aa0776c91f161bf14705fc40107e3b6"
+    },
+    {
+      "gate": {
+        "baseline": "a435ac5101261412c9c86666901fdfd7752c4dc5a18ebfe536150f23f5a842c1",
+        "candidate": "1d16058570bae8f8f105520d4f833b6e26af52cf7ea6617b1b5728c07582d0bc",
+        "eligible": true,
+        "protection": {
+          "all": 2,
+          "baseline_correct": 2,
+          "candidate_correct": 2,
+          "files": {
+            "baseline": {
+              "outputs": "5488eb5fc585404e77bf8d46f874b319a18ec77805426f70073daaa0e2609f4c",
+              "trace": "1c04774c78db7166679c48d8f9922147cd101aad96eb830ae627b866ea01c71f"
+            },
+            "candidate": {
+              "outputs": "9bdf3a31742a9d425c522d33d59f5cd8cf5be2c86d83e65da33b018a3d433ec3",
+              "trace": "a6dff97fa645b4c89c08a308087c0f85633cddd6e33670db078497572e5db94a"
+            },
+            "inputs": "084a6fb36da270aa3f9e979d2bf3fb1f9ba791160b6564ab0808a462963b9b67",
+            "materials": "a1ae682a565e77d8514e05dcbc0268da1bd08e2dbbab671233ebe970af06cda7",
+            "references": "de0ad92459d68a0679870bedc5041e0b5e5ec3ac8d9dad6c183730d691e1c378"
+          },
+          "incomplete": 0,
+          "new_execution_failure": 0,
+          "new_wrong": 0
+        },
+        "repair": {
+          "all": 2,
+          "baseline_correct": 0,
+          "candidate_correct": 1,
+          "files": {
+            "baseline": {
+              "outputs": "a11534ee43fc7efd6e7b8d75e7d78c165f36d3a4ce8a61c24eb2ab29f34cb099",
+              "trace": "cd293becbf4998d0235decc4c7719e6993512f7c8b6f545e64ba32652df76943"
+            },
+            "candidate": {
+              "outputs": "f976279dd9e11b7b8566a11e883238dbddb360f164ee72d0167b8f5a3399d914",
+              "trace": "3d87777f72104b7a01d4cac32bade89720f5eacb5a4784a7e680c21942da27f5"
+            },
+            "inputs": "73c89987c7210ec0031e5a6eae7e1444c86cce37bc24f9f562e0a446572bc20a",
+            "materials": "26edbe1e3a9e8cb9722c21341724e722354a4a583c76c7994e48b99a7427a38f",
+            "references": "321565468115b65b7e131f2426b7709d17ff77215b5b39348defe0611493c84e"
+          },
+          "incomplete": 0,
+          "new_execution_failure": 0,
+          "new_wrong": 0
+        },
+        "scope": "local_development"
+      },
+      "decisions": [
+        {
+          "rule": "B001",
+          "before": "ambiguous",
+          "after": "reject",
+          "feedback": "复核包装标签的型号缺失与作废状态",
+          "reason": "同图复读确认未作废记录中型号缺失；正式推理改为拒绝。",
+          "decision": "accept"
+        }
+      ],
+      "candidate": "1d16058570bae8f8f105520d4f833b6e26af52cf7ea6617b1b5728c07582d0bc"
+    }
+  ]
+}

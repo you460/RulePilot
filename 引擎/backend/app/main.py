@@ -32,3 +32,9 @@ app.include_router(image_review_router, prefix='/api')
 
 from app.api.workspace_settings import router as workspace_router
 app.include_router(workspace_router, prefix="/api")
+
+from app.api.workbench_data import router as data_router
+app.include_router(data_router, prefix="/api")
+
+from app.api.public_evaluation import router as public_router
+app.include_router(public_router, prefix="/api")
