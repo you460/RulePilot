@@ -8,8 +8,8 @@ from .f01_views import CAPTION, FACES
 from .count_geometry import align_text, ink_bbox
 from .r026 import INK, bounds, components, is_disk
 from .r035 import opaque_patch
-from .r008 import clear_panel
-from .r021 import clear_face, face_around
+from .r008 import clear_panel, jpeg_panel_clear
+from .r021 import clear_face, face_around, jpeg_face
 
 
 CARRIERS = {
@@ -61,11 +61,16 @@ def printed_package_panel(data, material, rows, frames, surfaces, recognized, lo
     child = next(box for box in frames if box != outer)
     if not encloses(outer, child) or len(frames[outer]) != 1:
         return False
-    stock = face_around(rows, child)
+    jpeg = material["media_type"] == "image/jpeg"
+    stock = jpeg_face(rows, child) if jpeg else face_around(rows, child)
     if not stock or not encloses(outer, stock[0]) or not encloses(stock[0], frames[outer][0][1]):
         return False
     if not clear_face(rows, stock[0], stock[1], [child, frames[outer][0][1]]):
-        return False
+        if not jpeg:
+            return False
+        from .f02_identity import jpeg_clear_face
+        if not jpeg_clear_face(rows, stock[0], stock[1], [child, frames[outer][0][1]]):
+            return False
     flat = single_flat_face(rows)
     if flat is None or not encloses(flat, outer):
         return False
@@ -73,7 +78,7 @@ def printed_package_panel(data, material, rows, frames, surfaces, recognized, lo
     if len(frames[child]) != 1:
         return False
     original, box, words = frames[child][0]
-    if not clear_panel(rows, child, [*words, box]) or opaque_patch(rows, box):
+    if not jpeg_panel_clear(data, rows, child, [*words, box]) or opaque_patch(rows, box):
         return False
     reads = []
     for scale in (1, 2):
@@ -146,7 +151,7 @@ def inspect_page(data, material, log):
         if len(captions) != 1:
             continue
         kind, caption = captions[0]
-        complete = not unknown and clear_panel(rows, frame, known_words)
+        complete = not unknown and jpeg_panel_clear(data, rows, frame, known_words)
         left, top, right, bottom = frame
         interior = [left+4, top+4, right-4, bottom-4]
         mask = opaque_patch(rows, interior)
@@ -197,6 +202,12 @@ def inspect_page(data, material, log):
         if parent.kind in {"front", "package"} and plate.kind == "model_label":
             parent.model.extend(plate.model)
     complete = printed_package_panel(data, material, rows, frames, surfaces, recognized, log, ref)
-    complete |= bool(surfaces) and clear_face(rows, [0, 0, w, h], 255, recognized)
+    outer_clear = bool(surfaces) and clear_face(rows, [0, 0, w, h], 255, recognized)
+    if not outer_clear and surfaces and material["media_type"] == "image/jpeg":
+        from .f02_identity import jpeg_clear_face
+        from .r035 import jpeg_surface_clear
+        outer_clear = (jpeg_clear_face(rows, [0, 0, w, h], 255, recognized)
+                       or jpeg_surface_clear(data, rows, [0, 0, w, h], 255, recognized))
+    complete |= outer_clear
     return FacePage(source=src, surfaces=surfaces, complete=complete)
 

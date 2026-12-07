@@ -64,13 +64,13 @@ def inspect_page(data,material,log):
                     regions.append(ref(link["relation_px"]))
                     carrier="tag"
                     accounted=True
-    elif len(surfaces)==1 and frame==surfaces[0][0] and material["role"]=="package_photos":
-        _,(face,shade)=surfaces[0]
+    elif len(surfaces)==1 and (frame==surfaces[0][0] or (jpeg and max(abs(a-b) for a,b in zip(frame,surfaces[0][0]))<=3)) and material["role"]=="package_photos":
+        sframe,(face,shade)=surfaces[0]
         admin=[bb for s,bb in lines if re.fullmatch(r"运输记录[0-9]+批次备注[A-Za-z0-9]+",compact(s))]
         x0,y0,x1,y1=face
-        bounded=all(rows[y][x0:x1].count(shade)<(x1-x0)*.1 for y in (y0-1,y1))
-        if bounded and (clear_face(rows,face,shade,[frame,*admin]) or
-                        (jpeg and jpeg_surface_clear(data,rows,face,shade,[frame,*admin]))):
+        bounded=all(sum(abs(v-shade)<=3 for v in rows[y][x0:x1])<(x1-x0)*.1 for y in (y0-1,y1)) if jpeg else all(rows[y][x0:x1].count(shade)<(x1-x0)*.1 for y in (y0-1,y1))
+        if bounded and (clear_face(rows,face,shade,[sframe,*admin]) or
+                        (jpeg and jpeg_surface_clear(data,rows,face,shade,[sframe,*admin]))):
             regions.append(ref(face))
             log["surface_px"]=face
             carrier="package"

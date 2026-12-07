@@ -6,7 +6,9 @@ import sys
 
 root = Path(__file__).resolve().parent
 env = dict(os.environ)
-env.setdefault("RULEPILOT_BUILD_RECEIPT",str(root/"trust/build.json"))
+default_receipt = root / "trust/build.json"
+if default_receipt.is_file():
+    env.setdefault("RULEPILOT_BUILD_RECEIPT", str(default_receipt))
 # Resolve path arguments before switching to the backend module's directory.
 args = list(sys.argv[1:])
 module = "build_timing" if args[:1] == ["build"] else "app.cli"

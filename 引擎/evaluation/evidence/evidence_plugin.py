@@ -8,12 +8,48 @@ from pathlib import Path
 import re
 import struct
 import subprocess
+import unicodedata
 
 from contracts import bbox_ok, input_errors, nonempty
 
 MANIFEST = json.loads(Path(__file__).with_name("manifest.json").read_bytes())
 SCRIPT = Path(__file__).resolve().parents[2] / "backend/app/cli/windows_ocr.ps1"
 FIELD = re.compile(r"\s*(编\s*号|批\s*号|CODE|LOT)\s*[:：]\s*([0-9]{4,12})\s*")
+GENERIC_FIELD_NAMES = (
+    "材料编号", "产品名称", "Product Name", "覆盖型号", "有效起始日", "有效截止日",
+    "兼容型号", "主型号", "旧型号", "支持地址", "生产日期", "可调高度", "包装容量",
+    "标称重量", "记录状态", "证书状态", "文件状态", "证明状态", "作废状态", "文件版本",
+    "型号", "批次号", "序列号", "启用日", "截止日", "件数", "版本", "规格", "容量", "净重", "总重",
+)
+GENERIC_FIELD = re.compile(
+    r"^\s*(" + "|".join(r"\s*".join(re.escape(c) for c in k) for k in sorted(GENERIC_FIELD_NAMES, key=len, reverse=True))
+    + r")\s*[:：]\s*(.+?)\s*$"
+)
+KNOWN_PHRASES = (
+    "仅供练习使用", "仅供实习使用", "仅供室内使用", "适合室外长期放置",
+    "充电前阅读说明", "请勿倒置", "请倒置", "保持干燥", "Keep dry", "keep dry",
+    "使用时不可拆卸", "收纳时可拆卸", "生产后30天内用于练习",
+    "1 连接底座", "2 固定主体", "3 检查连接", "未作废", "已作废", "作废",
+)
+PHRASE_QUOTED = re.compile(r"[“\"「]([^”\"」]{2,32})[”\"」]")
+STRUCTURED_FACT = re.compile(r"^Supplied (?:record|material observation):\s*(\{.*\})\s*$", re.DOTALL)
+
+
+def _norm_text(s):
+    return unicodedata.normalize("NFKC", s).strip()
+
+
+def _norm_key(k):
+    return "".join(_norm_text(k).split()) if re.search(r"[\u4e00-\u9fff]", k) else _norm_text(k)
+
+
+def generic_field(text):
+    if not isinstance(text, str):
+        return None
+    m = GENERIC_FIELD.fullmatch(_norm_text(text))
+    if not m:
+        return None
+    return (_norm_key(m[1]), _norm_text(m[2]))
 
 
 def field(text):
@@ -23,20 +59,31 @@ def field(text):
 
 def observe(data, box):
     x,y,r,b = box
-    exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    result = subprocess.run([str(exe),"-NoProfile","-NonInteractive","-File",str(SCRIPT),
-                             *map(str,(x,y,r-x,b-y))],input=data,capture_output=True,check=True,timeout=25)
-    ocr = json.loads(result.stdout.decode("utf-8"))
-    if (ocr["width"],ocr["height"]) != (2*(r-x),2*(b-y)):
-        raise ValueError("unexpected crop scale")
+    if os.name == "nt" and os.environ.get("SystemRoot"):
+        exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+        if exe.is_file() and SCRIPT.is_file():
+            result = subprocess.run([str(exe),"-NoProfile","-NonInteractive","-File",str(SCRIPT),
+                                     *map(str,(x,y,r-x,b-y))],input=data,capture_output=True,check=True,timeout=25)
+            ocr = json.loads(result.stdout.decode("utf-8"))
+            if (ocr["width"],ocr["height"]) != (2*(r-x),2*(b-y)):
+                raise ValueError("unexpected crop scale")
+            lines = []
+            for line in ocr["lines"]:
+                rects = [word["rect"] for word in line["words"]]
+                if rects:
+                    bounds = [x+min(t[0] for t in rects)/2,y+min(t[1] for t in rects)/2,
+                              x+max(t[0]+t[2] for t in rects)/2,y+max(t[1]+t[3] for t in rects)/2]
+                    lines.append({"text":line["text"],"page_xyxy":bounds})
+            return lines
+    from app.cli.media_loader import portable_ocr
+    ocr = portable_ocr(data, region=(x, y, r, b), scale=2)
     lines = []
     for line in ocr["lines"]:
         rects = [word["rect"] for word in line["words"]]
         if rects:
-            # The common OCR helper scales both axes by two on every crop.
-            bounds = [x+min(t[0] for t in rects)/2,y+min(t[1] for t in rects)/2,
-                      x+max(t[0]+t[2] for t in rects)/2,y+max(t[1]+t[3] for t in rects)/2]
-            lines.append({"text":line["text"],"page_xyxy":bounds})
+            bounds = [x+min(t[0] for t in rects)/2, y+min(t[1] for t in rects)/2,
+                      x+max(t[0]+t[2] for t in rects)/2, y+max(t[1]+t[3] for t in rects)/2]
+            lines.append({"text": line["text"], "page_xyxy": bounds})
     return lines
 
 
@@ -67,15 +114,76 @@ def read_model_row(lines):
     return model_line(left["text"]+" "+right["text"])
 
 
+def phrase_claim(text):
+    if not isinstance(text, str):
+        return None
+    norm = _norm_text(text)
+    compact = "".join(norm.split())
+    for phrase in KNOWN_PHRASES:
+        p_compact = "".join(phrase.split())
+        if compact == p_compact or norm == phrase:
+            return phrase
+    m = re.match(r"^(?:警示语?|包装警示|文案|步骤|条件|状态|标记)\s*[:：]\s*(.+?)[。.]?$", norm)
+    if m and 2 <= len(m[1].strip()) <= 36:
+        return m[1].strip()
+    for quoted in PHRASE_QUOTED.findall(norm):
+        q_compact = "".join(_norm_text(quoted).split())
+        if any(q_compact == "".join(p.split()) for p in KNOWN_PHRASES):
+            return _norm_text(quoted)
+    return None
+
+
+def structured_claim(text):
+    if not isinstance(text, str):
+        return None
+    m = STRUCTURED_FACT.fullmatch(text.strip())
+    if not m:
+        return None
+    try:
+        obj = json.loads(m[1])
+    except ValueError:
+        return None
+    if not isinstance(obj, dict):
+        return None
+    pairs = []
+    field_map = {
+        "model": "型号",
+        "material_number": "材料编号",
+        "effective_start": "有效起始日",
+        "effective_end": "有效截止日",
+    }
+    for k, label in field_map.items():
+        val = obj.get(k)
+        if isinstance(val, str) and val.strip():
+            pairs.append((label, val.strip()))
+    covered = obj.get("covered_models")
+    if isinstance(covered, list) and covered and all(isinstance(v, str) and v.strip() for v in covered):
+        pairs.append(("覆盖型号", covered[0].strip()))
+    return pairs or None
+
+
 def padded_lines(data, box):
     x,y,r,b = box
     w,h = r-x,b-y
     margin = min(64,max(12,h//2))
-    exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    script = Path(__file__).with_name("pad_crop.ps1")
-    png = subprocess.run([str(exe),"-NoProfile","-NonInteractive","-File",str(script),
-                          *map(str,(x,y,w,h,margin))],input=data,capture_output=True,check=True,timeout=25).stdout
-    lines = observe(png,(0,0,w+2*margin,h+2*margin))
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        crop = im.crop((max(0, x), max(0, y), min(im.width, r), min(im.height, b)))
+        canvas = Image.new("RGB", (crop.width + 2 * margin, crop.height + 2 * margin), (255, 255, 255))
+        canvas.paste(crop, (margin, margin))
+        buf = io.BytesIO()
+        canvas.save(buf, format="PNG")
+        png = buf.getvalue()
+        cw, ch = canvas.size
+    except Exception:
+        exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+        script = Path(__file__).with_name("pad_crop.ps1")
+        png = subprocess.run([str(exe),"-NoProfile","-NonInteractive","-File",str(script),
+                              *map(str,(x,y,w,h,margin))],input=data,capture_output=True,check=True,timeout=25).stdout
+        cw, ch = w + 2 * margin, h + 2 * margin
+    lines = observe(png,(0,0,cw,ch))
     for line in lines:
         a,b,c,d = line["page_xyxy"]
         line["page_xyxy"] = [a+x-margin,b+y-margin,c+x-margin,d+y-margin]
@@ -85,9 +193,10 @@ def padded_lines(data, box):
 def check_content(row, material, pages, cache):
     if row["bbox"] is None:
         return "unverified","no_region"
-    if material["media_type"] != "image/png":
+    if material["media_type"] not in ("image/png", "image/jpeg", "application/pdf"):
         return "unverified","unsupported_media"
-    page = pages.get(material["relative_path"],{})
+    page_key = f"{material['relative_path']}#p{material['page_index']}" if material["media_type"] == "application/pdf" else material["relative_path"]
+    page = pages.get(page_key) or pages.get(material["relative_path"]) or {}
     if "png" not in page:
         row["page_status"] = page.get("error","page_not_supplied")
         if "detail" in page:
@@ -101,10 +210,27 @@ def check_content(row, material, pages, cache):
     w,h = struct.unpack(">II",data[16:24])
     row["page_size"] = [w,h]
     claim = field(row["fact"])
+    mode = "numeric"
     model = (R010_FACT.fullmatch(row["fact"]) if
              (row["rule_id"],row["rule_version"]) == ("R010","3.0") else None)
     if model:
         claim = model.groups()
+        mode = "r010"
+    elif not claim:
+        gclaim = generic_field(row["fact"])
+        if gclaim:
+            claim = gclaim
+            mode = "generic"
+        else:
+            pclaim = phrase_claim(row["fact"])
+            if pclaim:
+                claim = pclaim
+                mode = "phrase"
+            else:
+                sclaim = structured_claim(row["fact"])
+                if sclaim:
+                    claim = sclaim
+                    mode = "structured"
     if not claim:
         return "unverified","unsupported_fact_type"
     if min(w,h)<1 or w*h>8_000_000:
@@ -119,7 +245,7 @@ def check_content(row, material, pages, cache):
         return cache[key]
     try:
         full = read((0,0,w,h))
-        if model:
+        if mode in ("r010", "generic", "phrase", "structured"):
             key = (fingerprint,box,"white_margin")
             if key not in cache:
                 cache[key] = padded_lines(data,box)
@@ -131,14 +257,69 @@ def check_content(row, material, pages, cache):
         row["reader_error"] = type(exc).__name__
         return "unknown","image_decode_or_ocr_failed"
     row["page_status"] = "decoded"
-    x1,y1,x2,y2 = box if model else (a*w,b*h,c*w,d*h)
+    x1,y1,x2,y2 = box if mode == "r010" else (a*w,b*h,c*w,d*h)
     in_box = [line for line in full if
-              x1<=line["page_xyxy"][0]<line["page_xyxy"][2]<=x2 and
-              y1<=line["page_xyxy"][1]<line["page_xyxy"][3]<=y2]
-    row.update(page_lines_in_region=in_box,crop_lines=cropped,reader="Windows.Media.Ocr/zh-Hans-CN")
-    if model:
+              x1 - 4 <= line["page_xyxy"][0] < line["page_xyxy"][2] <= x2 + 4 and
+              y1 - 4 <= line["page_xyxy"][1] < line["page_xyxy"][3] <= y2 + 4]
+    row.update(page_lines_in_region=in_box,crop_lines=cropped,reader="Windows.Media.Ocr/zh-Hans-CN" if os.name == "nt" else "portable_ocr")
+    if mode == "r010":
         actual = read_model_row(cropped)
         whole = read_model_row(in_box)
+    elif mode == "generic":
+        def parse_generic(lines):
+            if not lines:
+                return None
+            joined = " ".join(l["text"] for l in sorted(lines, key=lambda item: (item["page_xyxy"][1], item["page_xyxy"][0])))
+            return generic_field(joined)
+        actual = parse_generic(cropped)
+        whole = parse_generic(in_box)
+        if actual is None and whole is not None:
+            actual = whole
+        if whole is None and actual is not None:
+            whole = actual
+    elif mode == "phrase":
+        joined_crop = _norm_text(" ".join(l["text"] for l in sorted(cropped, key=lambda item: (item["page_xyxy"][1], item["page_xyxy"][0]))))
+        joined_box = _norm_text(" ".join(l["text"] for l in sorted(in_box, key=lambda item: (item["page_xyxy"][1], item["page_xyxy"][0]))))
+        observed_text = joined_crop or joined_box
+        if not observed_text:
+            return "unknown", "phrase_region_unreadable"
+        row["observed_text"] = observed_text
+        case_sensitive = bool(re.search(r"[A-Za-z]", claim))
+        def _flat(s):
+            t = re.sub(r"[\s:：.。·,，]+", "", _norm_text(s))
+            return t if case_sensitive else t.casefold()
+        target_flat = _flat(claim)
+        crop_flat = _flat(joined_crop)
+        box_flat = _flat(joined_box)
+        if target_flat and (target_flat in crop_flat or target_flat in box_flat):
+            # Guard against substring false positive: "未作废" vs "作废" and "请勿倒置" vs "倒置"
+            if claim == "作废" and ("未作废" in crop_flat or "未作废" in box_flat):
+                return "contradicted", "negated_phrase_in_region"
+            if claim == "请倒置" and ("请勿倒置" in crop_flat or "请勿倒置" in box_flat):
+                return "contradicted", "negated_phrase_in_region"
+            return "supported", "matching_quoted_phrase"
+        if joined_crop and joined_box and crop_flat == box_flat:
+            return "contradicted", "different_phrase_in_region"
+        if joined_crop and len(crop_flat) >= max(2, len(target_flat) // 2):
+            return "contradicted", "different_phrase_in_region"
+        return "unknown", "phrase_readings_inconclusive"
+    elif mode == "structured":
+        joined = _norm_text(" ".join(l["text"] for l in sorted(cropped or in_box, key=lambda item: (item["page_xyxy"][1], item["page_xyxy"][0]))))
+        if not joined:
+            return "unknown", "structured_region_unreadable"
+        row["observed_text"] = joined
+        flat = re.sub(r"[\s]+", "", joined).replace("一", "-").replace("．", ".").casefold()
+        matched_any = False
+        for key_label, val in claim:
+            val_flat = re.sub(r"[\s]+", "", _norm_text(val)).casefold()
+            if val_flat and val_flat in flat:
+                matched_any = True
+            elif key_label in joined and val_flat:
+                # Same key appears in the cited region, but the claimed value does not.
+                return "contradicted", f"structured_{key_label}_mismatch"
+        if matched_any:
+            return "supported", "matching_structured_record"
+        return "unknown", "structured_fields_not_found_in_region"
     else:
         if len(in_box)!=1 or len(cropped)!=1:
             return "unknown","single_complete_line_not_confirmed"
@@ -146,12 +327,18 @@ def check_content(row, material, pages, cache):
         whole = field(in_box[0]["text"])
     if actual is None or actual != whole:
         return "unknown","field_readings_inconclusive"
-    if model:
-        row["observed_field"], row["observed_value"] = actual
-        if actual[0] != claim[0]:
-            return "contradicted","different_model_field_in_region"
+    row["observed_field"], row["observed_value"] = actual
+    if mode == "r010" and actual[0] != claim[0]:
+        return "contradicted","different_model_field_in_region"
     if actual[0] != claim[0]:
         return "unknown","different_field_in_region"
+    if mode == "generic":
+        def norm_cmp(k, v):
+            nv = _norm_text(v)
+            if k in ("型号", "主型号", "兼容型号", "旧型号", "覆盖型号"):
+                return nv.replace(" ", "").replace("-", "").casefold()
+            return nv.replace(" ", "")
+        return ("supported","matching_field_value") if norm_cmp(*actual) == norm_cmp(*claim) else ("contradicted","different_field_value")
     return ("supported","matching_field_value") if actual==claim else ("contradicted","different_field_value")
 
 

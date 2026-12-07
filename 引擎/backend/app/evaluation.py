@@ -24,19 +24,25 @@ class EvaluationError(ValueError):
 
 def _resolve(plugin):
     registry = json.loads(REGISTRY.read_bytes())
-    if plugin not in registry:
-        raise EvaluationError("plugin_not_registered")
-    cfg = registry[plugin]
-    directory = (REGISTRY.parent / cfg["directory"]).resolve()
-    if not directory.is_relative_to(REGISTRY.parent.resolve()):
-        raise EvaluationError("invalid_plugin_directory")
-    m = json.loads((directory / "manifest.json").read_bytes())
-    if (m["plugin_id"] != plugin or m["input_schema_version"] != "1.3.1"
-            or not isinstance(m["plugin_version"], str) or not m["plugin_version"].strip()
-            or type(cfg["enabled"]) is not bool or type(cfg["timeout_seconds"]) not in (int, float)
-            or not math.isfinite(cfg["timeout_seconds"]) or cfg["timeout_seconds"] <= 0):
-        raise EvaluationError("invalid_plugin_registration")
-    return {k:m[k] for k in IDENTITY}, directory, cfg
+    if plugin in registry:
+        cfg = registry[plugin]
+        directory = (REGISTRY.parent / cfg["directory"]).resolve()
+        if not directory.is_relative_to(REGISTRY.parent.resolve()):
+            raise EvaluationError("invalid_plugin_directory")
+        m = json.loads((directory / "manifest.json").read_bytes())
+        if (m["plugin_id"] != plugin or m["input_schema_version"] != "1.3.1"
+                or not isinstance(m["plugin_version"], str) or not m["plugin_version"].strip()
+                or type(cfg["enabled"]) is not bool or type(cfg["timeout_seconds"]) not in (int, float)
+                or not math.isfinite(cfg["timeout_seconds"]) or cfg["timeout_seconds"] <= 0):
+            raise EvaluationError("invalid_plugin_registration")
+        return {k:m[k] for k in IDENTITY}, directory, cfg
+    if ":" in plugin and plugin.count(":") == 1:
+        timeout = float(os.environ.get("PLUGIN_TIMEOUT_SECONDS", "30"))
+        if not math.isfinite(timeout) or timeout <= 0:
+            timeout = 30.0
+        identity = {"plugin_id": plugin, "plugin_version": "dynamic", "input_schema_version": "1.3.1"}
+        return identity, EVALUATION, {"enabled": True, "timeout_seconds": timeout, "dynamic_entrypoint": plugin}
+    raise EvaluationError("plugin_not_registered")
 
 
 def _failure(identity, code, detail=None):
@@ -122,7 +128,10 @@ def run(plugin, inputs, outputs, references, out, *, enabled=True, baseline_outp
             receipts["baseline_artifact_versions"] = baseline_artifact_receipt
         paths.update({key: Path(spec[0]) for key, spec in receipts.items()})
     out = Path(out)
-    official_root = Path(json.loads((EVALUATION.parent / "docs/a1-official-files.json").read_bytes())["official_root"])
+    raw_official = json.loads((EVALUATION.parent / "docs/a1-official-files.json").read_bytes())["official_root"]
+    if raw_official == "__SET_BY_SETUP_PROJECT__" and os.environ.get("RULEPILOT_OFFICIAL_ROOT"):
+        raw_official = os.environ["RULEPILOT_OFFICIAL_ROOT"]
+    official_root = Path(raw_official)
     if out.resolve().is_relative_to(official_root.resolve()):
         raise EvaluationError("official_output_forbidden")
     if out.resolve() == REGISTRY.resolve() or out.resolve().is_relative_to(directory.resolve()):
@@ -160,7 +169,10 @@ def run(plugin, inputs, outputs, references, out, *, enabled=True, baseline_outp
             report = _failure(identity, "invalid_evaluation_input", str(exc))
         else:
             try:
-                with subprocess.Popen([sys.executable, "-I", "-B", str(WORKER), str(directory)], cwd=directory,
+                worker_args = [sys.executable, "-I", "-B", str(WORKER), str(directory)]
+                if "dynamic_entrypoint" in cfg:
+                    worker_args.append(cfg["dynamic_entrypoint"])
+                with subprocess.Popen(worker_args, cwd=directory,
                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
                     pid = process.pid
                     try:

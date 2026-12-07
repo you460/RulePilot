@@ -149,6 +149,128 @@ def flat_square(spans,box):
     return rectangular_outline(adjusted,box)
 
 
+def _jpeg_square(spans, box):
+    if flat_square(spans, box):
+        return True
+    l, t, r, b = box
+    w, h = r - l, b - t
+    if min(w, h) < 16 or abs(w - h) > max(3, int(0.05 * w)):
+        return False
+    area = sum(z - a for _, a, z in spans)
+    if area >= 0.95 * w * h:
+        return True
+    by_y = {}
+    for y, a, z in spans:
+        by_y.setdefault(y, []).append((a, z))
+    if len(by_y) < h - 2:
+        return False
+    top_ok = any(sum(z - a for a, z in by_y.get(yy, ())) >= 0.92 * w for yy in range(t, min(b, t + 4)))
+    bot_ok = any(sum(z - a for a, z in by_y.get(yy, ())) >= 0.92 * w for yy in range(max(t, b - 4), b))
+    if not (top_ok and bot_ok):
+        return False
+    mid_rows = [by_y[y] for y in range(t + h // 4, b - h // 4) if y in by_y]
+    if not mid_rows:
+        return False
+    two_sided = sum(len(parts) == 2 and parts[0][0] <= l + 2 and parts[-1][1] >= r - 2 for parts in mid_rows)
+    if two_sided < 0.90 * len(mid_rows):
+        return False
+    lefts = [parts[0][1] for parts in mid_rows if len(parts) == 2]
+    rights = [parts[1][0] for parts in mid_rows if len(parts) == 2]
+    return max(lefts) - min(lefts) <= 3 and max(rights) - min(rights) <= 3
+
+
+def _jpeg_ring(spans, box):
+    if is_ring(spans, box):
+        return True
+    by_y = {}
+    for y, a, z in spans:
+        by_y.setdefault(y, []).append((a, z))
+    silhouette = [(y, parts[0][0], parts[-1][1]) for y, parts in sorted(by_y.items())]
+    hole = [(y, parts[0][1], parts[-1][0]) for y, parts in sorted(by_y.items()) if len(parts) >= 2 and parts[-1][0] > parts[0][1]]
+    if not hole or not is_disk(silhouette, box):
+        return False
+    inner = bounds(hole)
+    l, t, r, b = box
+    return (abs(inner[0] + inner[2] - l - r) <= 4 and abs(inner[1] + inner[3] - t - b) <= 4
+            and is_disk(hole, inner))
+
+
+def flat_front_jpeg(rows, lines, ref, log):
+    """JPEG-tolerant counterpart of flat_front: single two-tone planar face with printed ring+square field."""
+    from collections import Counter
+    from statistics import median
+    from .f04_geometry import single_flat_face
+    if not lines or any(re.search(r"说明|附件|附页|背面|侧面|作废|INSERT|CARD|BACK|SIDE|VOID", s) for s, _ in lines):
+        return
+    face = single_flat_face(rows, jpeg=True)
+    if not face:
+        return
+    l, t, r, b = face
+    x0, y0, x1, y1 = l + 6, t + 6, r - 6, b - 6
+    if x1 - x0 < 80 or y1 - y0 < 80:
+        return
+    top = rows[y0][x0:x1]
+    side = bytes(row[x0] for row in rows[y0:y1])
+    if max(top) - min(top) > 50 and max(side) - min(side) <= 16:
+        profile, vertical = top, True
+        if any(abs(a - z) > 16 for a, z in zip(top, rows[y1 - 1][x0:x1])):
+            return
+    elif max(side) - min(side) > 50 and max(top) - min(top) <= 16:
+        profile, vertical = side, False
+        if any(abs(a - z) > 16 for a, z in zip(side, bytes(row[x1 - 1] for row in rows[y0:y1]))):
+            return
+    else:
+        return
+    p0, p1 = round(median(profile[:16])), round(median(profile[-16:]))
+    dark, stock = sorted((p0, p1))
+    if stock - dark < 50:
+        return
+    stock_indices = [i for i, v in enumerate(profile) if abs(v - stock) <= 12]
+    dark_indices = [i for i, v in enumerate(profile) if abs(v - dark) <= 12]
+    if not stock_indices or not dark_indices:
+        return
+    if len(profile) - len(stock_indices) - len(dark_indices) > 16:
+        return
+    a, z = stock_indices[0] + 4, stock_indices[-1] - 3
+    L, T, R, B = (x0 + a, y0, x0 + z, y1) if vertical else (x0, y0 + a, x1, y0 + z)
+    if R - L < 50 or B - T < 50:
+        return
+    body = [row[L:R] for row in rows[T:B]]
+    cutoff = (dark + stock) // 2
+    # Detect ring and square shapes in the stock region directly via dark threshold.
+    table = bytes(int(i <= cutoff) for i in range(256))
+    shapes = []
+    for spans in components([row.translate(table) for row in body], DARK):
+        bb = bounds(spans)
+        rect = [L + bb[0], T + bb[1], L + bb[2], T + bb[3]]
+        if min(bb[2] - bb[0], bb[3] - bb[1]) < 16:
+            continue
+        kind = "ring" if _jpeg_ring(spans, bb) else "square" if _jpeg_square(spans, bb) else None
+        if kind:
+            inside_word = any(
+                len(text) >= 3 and re.fullmatch(r"[A-Z一-鿿]+", text)
+                and encloses([i - 4, j - 4, k + 4, m + 4], rect) and (k - i) > 2 * (bb[2] - bb[0])
+                for text, (i, j, k, m) in lines
+            )
+            if not inside_word:
+                shapes.append((kind, rect))
+        else:
+            if not any(encloses([i - 8, j - 8, k + 8, m + 8], rect) for _, (i, j, k, m) in lines):
+                return
+    if sorted(k for k, _ in shapes) != ["ring", "square"]:
+        return
+    # Require a readable caption outside the two shapes.
+    caption = any(len(text) >= 2 and re.search(r"[A-Z一-鿿]", text) for text, _ in lines)
+    if not caption:
+        return
+    sbox = [min(s[0] for _, s in shapes), min(s[1] for _, s in shapes),
+            max(s[2] for _, s in shapes), max(s[3] for _, s in shapes)]
+    log.update(frame_px=[l, t, r, b], printed_field_px=sbox, shape_boxes_px=dict(shapes))
+    return ShapePage(source=ref([l, t, r, b]), face="package", complete=False,
+                     icons=[Icon(kind=k, source=ref(bb)) for k, bb in shapes],
+                     basis="标准正视图声明与单个完整平面一致，同一印刷区内定位到唯一圆环和方标。")
+
+
 def flat_front(rows, lines, ref, log):
     """Resolve only a single two-tone planar face with a flat printed icon field."""
     from collections import Counter
@@ -306,6 +428,8 @@ def inspect_page(data,material,log, *, select_front=False, contexts=None):
     if (select_front and not titles and isinstance(ctx,dict) and ctx.get("face_id")=="front"
             and ctx.get("source_type")=="photo" and ctx.get("is_standard_front_view") is True):
         flat = flat_front(rows,lines,ref,log)
+        if flat is None and material["media_type"]=="image/jpeg":
+            flat = flat_front_jpeg(rows,lines,ref,log)
         if flat is not None:
             return flat
     if len(titles)!=1:

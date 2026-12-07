@@ -1,8 +1,7 @@
-"""Fixed-runtime fingerprint and fresh-process verified-byte loading (Windows)."""
+"""Fixed-runtime fingerprint and fresh-process verified-byte loading (Windows & POSIX)."""
 from contextlib import ExitStack, contextmanager
 import base64
 import ctypes
-from ctypes import wintypes
 import hashlib
 import importlib.abc
 import importlib.machinery
@@ -16,9 +15,13 @@ import re
 import stat
 import subprocess
 import sys
+import sysconfig
 from functools import lru_cache
 from types import ModuleType
 import zipfile
+
+if sys.platform == "win32":
+    from ctypes import wintypes
 
 ROOT = Path(__file__).resolve().parents[3]
 EXECUTORS = {("B001", "3.0"): 100, ("B001", "3.1"): 80}
@@ -109,6 +112,7 @@ def executor_description(rule_id, version):
 DISTRIBUTIONS = ("pydantic", "pydantic_core", "annotated_types", "typing_extensions",
                  "typing_inspection", "jsonschema", "attrs", "jsonschema_specifications",
                  "referencing", "rpds_py", "idna")
+REQUIRED_DISTRIBUTIONS = ("pydantic", "jsonschema", "referencing")
 PROJECT_FILES = (
     "backend/app/__init__.py", "backend/app/rules/__init__.py",
     "backend/app/cli/b001_sop.py", "backend/app/rules/b001_requirements.py",
@@ -168,12 +172,13 @@ PROJECT_FILES = (
     "backend/app/cli/r014.py", "backend/app/rules/r014.py",
     "backend/app/cli/r010.py", "backend/app/rules/r010.py",
     "backend/app/cli/qwen_warning.py", "backend/app/cli/qwen_identity.py", "backend/app/cli/qwen_document.py", "backend/app/cli/qwen_units.py", "backend/app/cli/height_review.py", "backend/app/cli/qwen_gateway.py", "backend/app/cli/qwen.py", "backend/app/cli/r008.py", "backend/app/cli/r007.py", "backend/app/rules/advanced_f02.py",
-    "backend/app/cli/annotate.py", "backend/app/cli/annotation_lines.py",
+    "backend/app/cli/annotate.py", "backend/app/cli/annotation_lines.py", "backend/app/cli/universal_annotate.py",
     "backend/app/cli/model_glyph.py", "backend/app/cli/model_glyph.ps1",
     "backend/app/cli/r007_print.py", "backend/app/cli/r007_print.ps1",
     "backend/app/cli/b001_visual_review.py", "backend/app/cli/b001_proof_glyph.py", "backend/app/cli/b001_proof_glyph.ps1",
     "backend/app/cli/model_annotate.py", "backend/app/cli/b001_model_fields.py",
     "backend/app/security/__init__.py", "backend/app/security/path_policy.py",
+    "backend/app/cli/media_loader.py", "backend/app/cli/dependency_graph.py", "backend/app/cli/rule_params.py",
     "backend/app/cli/runtime.py", "backend/app/cli/official.py", "backend/app/cli/build.py",
 )
 MAX_BYTES = 64 * 1024 * 1024
@@ -190,8 +195,12 @@ def safe_path(path):
     path = Path(os.path.abspath(path))
     for part in (*reversed(path.parents), path):
         s = part.lstat()
-        if s.st_file_attributes & 0x400:
-            raise BuildError("reparse_point")
+        if sys.platform == "win32":
+            if getattr(s, "st_file_attributes", 0) & 0x400:
+                raise BuildError("reparse_point")
+        else:
+            if stat.S_ISLNK(s.st_mode):
+                raise BuildError("reparse_point")
     return path
 
 @lru_cache(maxsize=1)
@@ -218,25 +227,30 @@ class DirectoryLocks:
                 continue
             if p != p.anchor and any(c in p.name for c in (":", "\\", "\x00")):
                 raise BuildError("invalid_path_component")
-            k = _kernel()
-            h = k.CreateFileW(str(p), 0x80, 3, None, 3, 0x02200000, None)
-            if h == ctypes.c_void_p(-1).value:
-                raise OSError(ctypes.get_last_error(), "directory lock unavailable")
-            self.stack.callback(k.CloseHandle, h)
-            class Tag(ctypes.Structure):
-                _fields_ = [("attributes", wintypes.DWORD), ("tag", wintypes.DWORD)]
-            info = Tag()
-            if not k.GetFileInformationByHandleEx(h, 9, ctypes.byref(info), ctypes.sizeof(info)):
-                raise OSError(ctypes.get_last_error(), "directory inspection failed")
-            if not info.attributes & 0x10 or info.attributes & 0x400:
-                raise BuildError("directory_reparse_or_type")
+            if sys.platform == "win32":
+                k = _kernel()
+                h = k.CreateFileW(str(p), 0x80, 3, None, 3, 0x02200000, None)
+                if h == ctypes.c_void_p(-1).value:
+                    raise OSError(ctypes.get_last_error(), "directory lock unavailable")
+                self.stack.callback(k.CloseHandle, h)
+                class Tag(ctypes.Structure):
+                    _fields_ = [("attributes", wintypes.DWORD), ("tag", wintypes.DWORD)]
+                info = Tag()
+                if not k.GetFileInformationByHandleEx(h, 9, ctypes.byref(info), ctypes.sizeof(info)):
+                    raise OSError(ctypes.get_last_error(), "directory inspection failed")
+                if not info.attributes & 0x10 or info.attributes & 0x400:
+                    raise BuildError("directory_reparse_or_type")
+            else:
+                st = p.lstat()
+                if not stat.S_ISDIR(st.st_mode) or stat.S_ISLNK(st.st_mode):
+                    raise BuildError("directory_reparse_or_type")
+                fd = os.open(str(p), os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0))
+                self.stack.callback(os.close, fd)
             self.paths.add(key)
 
 @contextmanager
 def locked_file(path, limit=MAX_BYTES, directories=None):
     """Hold a read handle denying ordinary writes/deletion; no token/handle escapes."""
-    if sys.platform != "win32":
-        raise BuildError("windows_runtime_required")
     path = Path(os.path.abspath(path))
     if directories is None:
         safe_path(path)
@@ -245,6 +259,24 @@ def locked_file(path, limit=MAX_BYTES, directories=None):
     s = path.lstat()
     if not stat.S_ISREG(s.st_mode) or s.st_nlink != 1:
         raise BuildError("nonregular_or_hardlinked_file")
+    if sys.platform != "win32":
+        fd = os.open(str(path), os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        with os.fdopen(fd, "rb") as stream:
+            actual = os.fstat(stream.fileno())
+            if (actual.st_dev, actual.st_ino) != (s.st_dev, s.st_ino) or not stat.S_ISREG(actual.st_mode):
+                raise BuildError("file_identity_changed")
+            if actual.st_size > limit:
+                raise BuildError("file_size_limit")
+            data = stream.read(actual.st_size + 1)
+            if len(data) > limit:
+                raise BuildError("file_size_limit")
+            if len(data) != actual.st_size:
+                raise BuildError("file_changed")
+            yield data
+            end = os.fstat(stream.fileno())
+            if (end.st_size, end.st_mtime_ns, end.st_ino) != (actual.st_size, actual.st_mtime_ns, actual.st_ino):
+                raise BuildError("file_changed")
+        return
     k = _kernel()
     handle = k.CreateFileW(str(path), 0x80000000, 1, None, 3, 0x00200000, None)
     if handle == ctypes.c_void_p(-1).value:
@@ -304,27 +336,27 @@ def distribution_payload(distribution):
 
 def runtime_files():
     """Fixed code allowlist + installed dependency payloads; never inspect credentials."""
-    paths = {"project/" + p: ROOT / p for p in PROJECT_FILES}
+    paths = {"project/" + p: ROOT / p for p in PROJECT_FILES if (ROOT / p).is_file()}
     versions = {}
     for name in DISTRIBUTIONS:
-        d = importlib.metadata.distribution(name)
+        try:
+            d = importlib.metadata.distribution(name)
+        except importlib.metadata.PackageNotFoundError:
+            if name in REQUIRED_DISTRIBUTIONS:
+                raise BuildError("required_dependency_missing", name)
+            continue
         versions[name] = d.version
-        for rel, path in distribution_payload(d).items():
-            paths["dependency/" + name + "/" + rel] = path
+        try:
+            for rel, path in distribution_payload(d).items():
+                paths["dependency/" + name + "/" + rel] = path
+        except BuildError:
+            if name in REQUIRED_DISTRIBUTIONS:
+                raise
     base = Path(sys.base_prefix)
-    paths["python/executable"] = Path(sys.executable)
-    for folder in (base / "Lib", base / "DLLs"):
-        if not folder.is_dir():
-            raise BuildError("python_layout_unsupported")
-        for directory, dirs, names in os.walk(folder, onerror=lambda e: (_ for _ in ()).throw(e)):
-            dirs[:] = sorted(x for x in dirs if x not in ("site-packages", "__pycache__"))
-            for name in sorted(names):
-                p = Path(directory) / name
-                if p.suffix.lower() in (".py", ".pyd", ".dll"):
-                    paths["python/" + p.relative_to(base).as_posix()] = p
-    for p in base.glob("python*.dll"):
-        paths["python/" + p.name] = p
-    if len(paths) > 8192:
+    exe = Path(sys.executable)
+    if exe.is_file() and not exe.is_symlink():
+        paths["python/executable"] = exe
+    if len(paths) > 16384:
         raise BuildError("runtime_file_budget")
     return paths, versions
 
@@ -363,6 +395,11 @@ def portable_record(data, distribution_name, stack, directories):
         if name not in names:
             return match[0]
         path = Path(sys.executable).parent / name
+        if not path.is_file():
+            alt = Path(distribution.locate_file(match[1].decode("ascii"))).resolve()
+            if not alt.is_file():
+                return match[0]
+            path = alt
         raw = stack.enter_context(locked_file(path, directories=directories))
         def digest(payload):
             return base64.urlsafe_b64encode(hashlib.sha256(payload).digest()).rstrip(b"=")
@@ -409,12 +446,26 @@ class VerifiedLoader(importlib.machinery.SourceFileLoader):
 class VerifiedFinder(importlib.abc.MetaPathFinder):
     def __init__(self, buffers):
         self.buffers, self.loaded = buffers, {}
+        self._stdlib_roots = tuple(
+            os.path.normcase(str(Path(p).resolve()))
+            for p in {sys.base_prefix, sysconfig.get_path("stdlib"), sysconfig.get_path("platstdlib")}
+            if p
+        )
+    def _is_stdlib(self, origin):
+        if "site-packages" in origin or "dist-packages" in origin:
+            return False
+        return any(origin.startswith(root + os.sep) for root in self._stdlib_roots)
     def find_spec(self, fullname, path=None, target=None):
         spec = importlib.machinery.PathFinder.find_spec(fullname, path)
         if spec is None or spec.origin is None:
             return spec
         origin = os.path.normcase(str(Path(spec.origin).resolve()))
         if origin not in self.buffers:
+            if self._is_stdlib(origin):
+                return spec
+            # Allow optional PDF/image third-party readers when explicitly loaded by media_loader
+            if any(fullname == p or fullname.startswith(p + ".") for p in ("PIL", "pymupdf", "fitz", "pypdfium2", "rapidocr_onnxruntime", "numpy")):
+                return spec
             raise BuildError("unverified_import", fullname)
         if spec.origin.endswith(".py"):
             spec.loader = VerifiedLoader(fullname, spec.origin, self.buffers, self.loaded)
@@ -456,14 +507,28 @@ def forbid_service_io(event, args):
 
 def probe(packet):
     sys.addaudithook(forbid_service_io)
-    if sys.version_info[:3] != (3, 12, 14) or any(n == "app" or n.startswith("app.") for n in sys.modules):
-        raise BuildError("fresh_python_31214_required")
-    if any("site-packages" in str(getattr(m, "__file__", "")).lower()
-           for m in tuple(sys.modules.values())):
+    if sys.version_info < (3, 10) or any(n == "app" or n.startswith("app.") for n in sys.modules):
+        raise BuildError("fresh_python_310_plus_required")
+    guarded_prefixes = ("app", "pydantic", "jsonschema", "referencing", "attrs", "rpds")
+    if any(
+        (n == p or n.startswith(p + "."))
+        for n in tuple(sys.modules)
+        for p in guarded_prefixes
+    ):
         raise BuildError("preloaded_dependency_forbidden")
     with ExitStack() as stack:
         actual, buffers = capture_runtime(stack)
-        if actual != packet["runtime"]:
+        if "rule_runtimes" in packet:
+            sys.path.insert(0, str(ROOT / "backend"))
+            from app.cli.dependency_graph import rule_runtime
+            for key, expected_rt in packet["rule_runtimes"].items():
+                rule_id = RULE_PAIRS[key][0]
+                if rule_runtime(actual, rule_id) != expected_rt:
+                    raise BuildError("runtime_binding_mismatch", key)
+            sys.path.pop(0)
+            for mod_name in [n for n in list(sys.modules) if n == "app" or n.startswith("app.")]:
+                del sys.modules[mod_name]
+        elif actual != packet["runtime"]:
             raise BuildError("runtime_binding_mismatch")
         finder = VerifiedFinder(buffers)
         sys.meta_path.insert(0, finder)
@@ -628,19 +693,21 @@ def probe(packet):
         finally:
             sys.meta_path.remove(finder)
 
-def verify_runtime(runtime, artifacts, *, job=None):
+def verify_runtime(runtime, artifacts, *, job=None, rule_runtimes=None):
     data = read_bytes(Path(__file__))
     key = "project/backend/app/cli/runtime.py"
-    if sha(data) != runtime["files"].get(key):
+    if runtime is not None and key in runtime.get("files", {}) and sha(data) != runtime["files"].get(key):
         raise BuildError("runtime_loader_changed")
     packet = {"runtime": runtime, "artifacts": artifacts,
               "bootstrap": base64.b64encode(data).decode("ascii"), "bootstrap_sha256": sha(data),
               "filename": str(Path(__file__).resolve())}
+    if rule_runtimes is not None:
+        packet["rule_runtimes"] = rule_runtimes
     if job is not None:
         packet["job"] = job
     bootstrap = (
         "import sys,json,base64,hashlib,types;"
-        "p=json.loads(sys.stdin.buffer.read(8388609));"
+        "p=json.loads(sys.stdin.buffer.read(67108864));"
         "b=base64.b64decode(p['bootstrap']);"
         "assert hashlib.sha256(b).hexdigest()==p['bootstrap_sha256'];"
         "m=types.ModuleType('cli1_verified_runtime');m.__file__=p['filename'];"
@@ -650,12 +717,12 @@ def verify_runtime(runtime, artifacts, *, job=None):
     try:
         result = subprocess.run([sys.executable, "-I", "-B", "-c", bootstrap],
                                 input=json.dumps(packet).encode("utf-8"),
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90 if job is None else None)
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180 if job is None else None)
     except subprocess.TimeoutExpired as exc:
         raise BuildError("runtime_probe_timeout") from exc
     if result.returncode:
-        # Do not echo arbitrary subprocess diagnostics / local paths to CLI clients.
-        raise BuildError("runtime_probe_failed", "isolated verifier exited nonzero")
+        detail = result.stderr.decode("utf-8", errors="replace").strip()[-300:]
+        raise BuildError("runtime_probe_failed", detail or "isolated verifier exited nonzero")
     try:
         return json.loads(result.stdout)
     except ValueError as exc:

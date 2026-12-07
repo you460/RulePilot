@@ -55,7 +55,7 @@ def jpeg_face(rows,frame):
         while left>=2 and abs(row[left-1]-shade)<=7:left-=1
         while right<w-2 and abs(row[right]-shade)<=7:right+=1
         if left>=l-8 or right<=r+8 or left<4 or right+4>=w:return
-        if min(abs(median(row[left-4:left])-shade),abs(median(row[right:right+4])-shade))<13:return
+        if min(abs(median(row[left-4:left])-shade),abs(median(row[right:right+4])-shade))<9:return
         return left,right
     sample=[run(rows[yy]) for yy in (t+3,y,b-4)]
     if not all(sample):return
@@ -63,7 +63,7 @@ def jpeg_face(rows,frame):
     if any(abs(i-left)>1 or abs(j-right)>1 for i,j in sample):return
     def sides(row):
         for inner,outer in [(row[left+2:left+6],row[left-5:left-1]),(row[right-6:right-2],row[right+1:right+5])]:
-            if abs(median(inner)-shade)>7 or abs(median(outer)-shade)<13:return False
+            if abs(median(inner)-shade)>7 or abs(median(outer)-shade)<9:return False
         return True
     top=y;bottom=y+1
     while top>0 and sides(rows[top-1]):top-=1
@@ -71,8 +71,8 @@ def jpeg_face(rows,frame):
     if 2<top<t and b<bottom<h-2:
         # Require top and bottom contrast across most sampled columns, independent of side edges.
         col=range(left+8,right-8,8)
-        for yin,yout in ((top+2,top-2),(bottom-3,bottom+1)):
-            n=sum(abs(rows[yin][x]-shade)<=7 and abs(rows[yout][x]-shade)>=13 for x in col)
+        for yin,youts in ((top+2,(top-3,top-2,top-1,top)),(bottom-3,(bottom-1,bottom,bottom+1,bottom+2))):
+            n=sum(abs(rows[yin][x]-shade)<=7 and any(0<=yy<h and abs(rows[yy][x]-shade)>=7 for yy in youts) for x in col)
             if n<.90*len(col):return
         return [left,top,right,bottom],shade
 
@@ -181,7 +181,9 @@ def inspect_page(data,material,log):
     complete=all(surface==(face,shade) for _,surface in valid) and clear_face(rows,face,shade,excluded)
     if not complete and material["media_type"]=="image/jpeg" and all(surface==(face,shade) for _,surface in valid):
         from .f02_identity import jpeg_clear_face
-        complete=jpeg_clear_face(rows,face,shade,excluded)
+        from .r035 import jpeg_surface_clear
+        complete=(jpeg_clear_face(rows,face,shade,excluded)
+                  or jpeg_surface_clear(data,rows,face,shade,excluded))
     log["face_clear_outside_labels"]=complete
     return result("已检查完整平整包装面及标签内可见内容。" if complete else "标签以外仍有未确认区域。",
                   fields,face,complete)

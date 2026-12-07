@@ -5,7 +5,7 @@ import unicodedata
 from app.rules.f06_steps import StepLine,StepPage
 from .annotation_lines import page_box
 from .b001_extract import encloses,enclosing_frame,lines_by_row,normalize,pixel_rows,pixels,recognize
-from .r008 import clear_panel
+from .r008 import clear_panel, jpeg_panel_clear
 from .r035 import opaque_patch
 from .r026 import bounds,components
 
@@ -99,11 +99,18 @@ def inspect_page(data,material,log):
     inner=[panel[0]+4,panel[1]+4,panel[2]-4,panel[3]-4]
     left,top,right,bottom=inner
     shade=rows[top][left]
+    panel_bg=None
     if (175<=shade<250 and all(rows[y][left:right].count(shade)>.95*(right-left)
                                 for y in (top,bottom-1))):
         # White-balance only the verified flat stock colour for residual-ink checks.
         table=bytes(255 if value==shade else value for value in range(256))
         rows=[row.translate(table) for row in rows]
+    elif data.startswith(b"\xff\xd8\xff"):
+        from statistics import median
+        samples=list(rows[top][left:right])+list(rows[bottom-1][left:right])
+        med=round(median(samples)) if samples else 255
+        if 210<=med<=255 and sum(abs(v-med)<=5 for v in samples)>.92*len(samples):
+            panel_bg=med
     patch=opaque_patch(rows,inner)
     if patch:
         log["mask_px"]=patch
@@ -136,7 +143,7 @@ def inspect_page(data,material,log):
     recognized=sum(bool(heading_type(s)) for s,_ in stable)
     complete=(not patch and accepted+recognized==len(stable)==len(first)==len(local)
               and all(s in PAGE_TITLES for s in outside)
-              and clear_panel(rows,panel,[b for _,b in aligned]))
+              and jpeg_panel_clear(data,rows,panel,[b for _,b in aligned],background=panel_bg))
     has_steps=any(re.fullmatch(r"[0-9]{1,3}[.、)]?(连接底座|固定主体|检查连接)",r.text) for r in records)
     section="组装说明" if heading_type(title) in {"组装说明","组装步骤","安装说明","安装步骤"} or has_steps else title
     unresolved_number=any(re.match(r"[0-9]",s) and (s,b) not in stable for s,b in first)

@@ -13,6 +13,7 @@ def main(argv=None):
     b.add_argument("--rules", required=True)
     b.add_argument("--config", required=True)
     b.add_argument("--out", required=True)
+    b.add_argument("--base-artifacts", help="Optional baseline artifacts directory for change-impact and selective reuse reporting")
     load = subs.add_parser("load", help="verify a build using an external root receipt")
     for option in ("--artifacts", "--config", "--root-sha256", "--rule-id", "--rule-version"):
         load.add_argument(option, required=True)
@@ -81,7 +82,12 @@ def main(argv=None):
         if args.command == "infer":
             from .infer import infer
             cache = args.qwen_cache or os.environ.get("RULEPILOT_QWEN_CACHE")
-            live = args.qwen_live or os.environ.get("RULEPILOT_QWEN_LIVE") == "1"
+            live_flag = os.environ.get("RULEPILOT_QWEN_LIVE")
+            live = (
+                args.qwen_live
+                or live_flag == "1"
+                or (live_flag != "0" and args.qwen_local_port is None and bool(os.environ.get("OPENAI_API_KEY") or os.environ.get("DASHSCOPE_API_KEY")))
+            )
             if args.qwen_local_port is not None:
                 if live or not 1 <= args.qwen_local_port <= 65535:
                     raise BuildError("invalid_qwen_local_transport")
@@ -102,7 +108,7 @@ def main(argv=None):
                               "artifact_version": dict(result.artifact_versions)[ARTIFACT_KEYS[args.rule_id, args.rule_version]],
                               "root_sha256": result.root_sha256}))
             return 0
-        result = build(args.rules, args.config, args.out)
+        result = build(args.rules, args.config, args.out, base_artifacts=args.base_artifacts)
         print(json.dumps({"status": "complete", **asdict(result)}, ensure_ascii=True))
         return 0
     except Exception as exc:

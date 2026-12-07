@@ -5,12 +5,15 @@ capabilities/streams close. Input authorization binds the current file, not a
 previously approved content digest. No A1 integration or hash implementation.
 """
 import ctypes as C
-from ctypes import wintypes as W
 import os
 import re
+import stat
 import threading
 from dataclasses import dataclass, field
 from typing import Literal
+
+if os.name == "nt":
+    from ctypes import wintypes as W
 
 
 class PathPolicyError(ValueError):
@@ -63,36 +66,37 @@ def _relative(value):
     return parts
 
 
-class _Unicode(C.Structure):
-    _fields_ = [("Length", W.USHORT), ("MaximumLength", W.USHORT),
-                ("Buffer", W.LPWSTR)]
+if os.name == "nt":
+    class _Unicode(C.Structure):
+        _fields_ = [("Length", W.USHORT), ("MaximumLength", W.USHORT),
+                    ("Buffer", W.LPWSTR)]
 
 
-class _Attributes(C.Structure):
-    _fields_ = [("Length", W.ULONG), ("RootDirectory", W.HANDLE),
-                ("ObjectName", C.POINTER(_Unicode)), ("Attributes", W.ULONG),
-                ("SecurityDescriptor", C.c_void_p),
-                ("SecurityQualityOfService", C.c_void_p)]
+    class _Attributes(C.Structure):
+        _fields_ = [("Length", W.ULONG), ("RootDirectory", W.HANDLE),
+                    ("ObjectName", C.POINTER(_Unicode)), ("Attributes", W.ULONG),
+                    ("SecurityDescriptor", C.c_void_p),
+                    ("SecurityQualityOfService", C.c_void_p)]
 
 
-class _Status(C.Structure):
-    _fields_ = [("Status", C.c_void_p), ("Information", C.c_size_t)]
+    class _Status(C.Structure):
+        _fields_ = [("Status", C.c_void_p), ("Information", C.c_size_t)]
 
 
-class _Info(C.Structure):
-    _fields_ = [("attributes", W.DWORD), ("creation", W.FILETIME),
-                ("access", W.FILETIME), ("write", W.FILETIME),
-                ("volume", W.DWORD), ("size_high", W.DWORD),
-                ("size_low", W.DWORD), ("links", W.DWORD),
-                ("id_high", W.DWORD), ("id_low", W.DWORD)]
+    class _Info(C.Structure):
+        _fields_ = [("attributes", W.DWORD), ("creation", W.FILETIME),
+                    ("access", W.FILETIME), ("write", W.FILETIME),
+                    ("volume", W.DWORD), ("size_high", W.DWORD),
+                    ("size_low", W.DWORD), ("links", W.DWORD),
+                    ("id_high", W.DWORD), ("id_low", W.DWORD)]
 
 
-class _FileId128(C.Structure):
-    _fields_ = [("identifier", C.c_ubyte * 16)]
+    class _FileId128(C.Structure):
+        _fields_ = [("identifier", C.c_ubyte * 16)]
 
 
-class _FileIdInfo(C.Structure):
-    _fields_ = [("volume_serial_number", C.c_ulonglong), ("file_id", _FileId128)]
+    class _FileIdInfo(C.Structure):
+        _fields_ = [("volume_serial_number", C.c_ulonglong), ("file_id", _FileId128)]
 
 
 if os.name == "nt":
@@ -142,11 +146,83 @@ class _Handle:
 
     def close(self):
         if self.value is not None:
-            _k.CloseHandle(self.value)
+            if os.name == "nt":
+                _k.CloseHandle(self.value)
+            else:
+                os.close(self.value)
             self.value = None
 
     def __del__(self):
         self.close()
+
+
+def _posix_inspect(handle, *, directory, expected=None, identity=None, limit=None):
+    if handle.value is None:
+        raise PathAccessError("Handle is closed")
+    st = os.fstat(handle.value)
+    if stat.S_ISLNK(st.st_mode):
+        raise PathLinkError("Symlinks are forbidden")
+    if bool(stat.S_ISDIR(st.st_mode)) != directory:
+        raise PathTypeError("Unexpected file/directory type")
+    if not directory:
+        if not stat.S_ISREG(st.st_mode):
+            raise PathTypeError("Only regular disk files are supported")
+        if st.st_nlink != 1:
+            raise PathLinkError("Hard-linked input/output files are forbidden")
+    current_id = (st.st_dev, st.st_ino)
+    if identity is not None and current_id != identity:
+        raise PathAccessError("File identity changed")
+    if limit is not None and st.st_size > limit:
+        raise PathResourceError("File exceeds policy byte limit")
+    return expected or "", current_id, st.st_size
+
+
+def _posix_child(parent, name, directory, *, create=False, limit=None):
+    flags = getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    if directory:
+        flags |= os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+    elif create:
+        flags |= os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    else:
+        flags |= os.O_RDONLY
+    try:
+        fd = os.open(name, flags, 0o600, dir_fd=parent.value)
+    except FileExistsError as exc:
+        raise PathExistsError(f"open({name}): {exc}") from exc
+    except OSError as exc:
+        raise PathAccessError(f"open({name}): {exc}") from exc
+    handle = _Handle(fd)
+    try:
+        details = _posix_inspect(handle, directory=directory, expected=name, limit=limit)
+        return handle, details
+    except BaseException:
+        handle.close()
+        raise
+
+
+def _posix_root(path):
+    value = os.fspath(path)
+    if not isinstance(value, str) or not value.startswith("/") or "\x00" in value:
+        raise PathPolicyError("Root must be an explicit absolute POSIX path")
+    parts = [p for p in value.split("/") if p]
+    if not parts or any(p in (".", "..") for p in parts):
+        raise PathPolicyError("Root path cannot be filesystem root or contain relative components")
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+    handles = []
+    identities = []
+    try:
+        root_fd = os.open("/", flags)
+        handles.append(_Handle(root_fd))
+        parent = handles[-1]
+        for part in parts:
+            parent, (_, identity, _) = _posix_child(parent, part, True)
+            handles.append(parent)
+            identities.append(identity)
+        return handles, tuple(identities)
+    except BaseException:
+        for item in reversed(handles):
+            item.close()
+        raise
 
 
 def _open(parent, name, *, create=False):
@@ -266,8 +342,6 @@ class PathPolicy:
     _state: dict = field(default_factory=dict, init=False, repr=False, compare=False)
 
     def __post_init__(self):
-        if os.name != "nt":
-            raise PathPolicyError("Windows required; no insecure portable fallback")
         for limit in (self.max_input_bytes, self.max_output_bytes):
             if type(limit) is not int or limit < 0:
                 raise PathPolicyError("Byte limits must be nonnegative integers")
@@ -277,10 +351,11 @@ class PathPolicy:
         for name in allowed:
             _relative(name)
         object.__setattr__(self, "allowed_inputs", allowed)
-        inputs, input_ids = _root(self.input_root)
+        root_fn = _root if os.name == "nt" else _posix_root
+        inputs, input_ids = root_fn(self.input_root)
         outputs = []
         try:
-            outputs, output_ids = _root(self.output_root)
+            outputs, output_ids = root_fn(self.output_root)
             if input_ids[-1] in output_ids or output_ids[-1] in input_ids:
                 raise PathPolicyError("Input/output roots must be disjoint, not nested")
             self._state.update(inputs=inputs, outputs=outputs, active=0, closed=False)
@@ -353,14 +428,15 @@ def _authorize(policy, relative_path, mode):
             raise PathNotAllowedError("File is not in the exact input allowlist")
         parent = policy._state["inputs" if mode == "r" else "outputs"][-1]
         handles = []
+        child_fn = _child if os.name == "nt" else _posix_child
         try:
             for part in parts[:-1]:
-                parent, _ = _child(parent, part, True)
+                parent, _ = child_fn(parent, part, True)
                 handles.append(parent)
             details = None
             if mode == "r":
-                handle, details = _child(parent, parts[-1], False,
-                                         limit=policy.max_input_bytes)
+                handle, details = child_fn(parent, parts[-1], False,
+                                           limit=policy.max_input_bytes)
                 handles.append(handle)
             return _Authorized(_KEY, policy, handles, parts[-1], mode, details)
         except BaseException:
@@ -389,8 +465,9 @@ def _consume(token, mode):
         if mode == "w":
             parent = (token._handles[-1] if token._handles
                       else token._policy._state["outputs"][-1])
-            handle, details = _child(parent, token._name, False, create=True,
-                                     limit=token._policy.max_output_bytes)
+            child_fn = _child if os.name == "nt" else _posix_child
+            handle, details = child_fn(parent, token._name, False, create=True,
+                                       limit=token._policy.max_output_bytes)
             token._handles.append(handle)
             token._details = details
         token._used = True
@@ -424,8 +501,9 @@ class _Stream:
             raise PathAccessError("Closed stream or operation forbidden by access mode")
         limit = (t._policy.max_input_bytes if mode == "r"
                  else t._policy.max_output_bytes)
-        _inspect(t._handles[-1], directory=False, expected=t._details[0],
-                 identity=t._details[1], limit=limit)
+        inspect_fn = _inspect if os.name == "nt" else _posix_inspect
+        inspect_fn(t._handles[-1], directory=False, expected=t._details[0],
+                   identity=t._details[1], limit=limit)
         return t._handles[-1].value, limit
 
     def read(self, size=-1):
@@ -438,16 +516,20 @@ class _Stream:
             chunks = []
             while wanted:
                 amount = min(wanted, 65536)
-                buf, count = C.create_string_buffer(amount), W.DWORD()
-                if not _k.ReadFile(handle, buf, amount, C.byref(count), None):
-                    _failure(C.get_last_error(), "ReadFile")
-                self._count += count.value
+                if os.name == "nt":
+                    buf, count = C.create_string_buffer(amount), W.DWORD()
+                    if not _k.ReadFile(handle, buf, amount, C.byref(count), None):
+                        _failure(C.get_last_error(), "ReadFile")
+                    chunk = buf.raw[:count.value]
+                else:
+                    chunk = os.read(handle, amount)
+                self._count += len(chunk)
                 if self._count > limit:
                     raise PathResourceError("Input byte budget exceeded")
-                if not count.value:
+                if not chunk:
                     break
-                chunks.append(buf.raw[:count.value])
-                wanted -= count.value
+                chunks.append(chunk)
+                wanted -= len(chunk)
             return b"".join(chunks)
 
     def write(self, data):
@@ -460,20 +542,27 @@ class _Stream:
             offset = 0
             while offset < len(data):
                 chunk = data[offset:offset + 65536]
-                buf, count = C.create_string_buffer(chunk), W.DWORD()
-                if not _k.WriteFile(handle, buf, len(chunk), C.byref(count), None):
-                    _failure(C.get_last_error(), "WriteFile")
-                if not count.value:
+                if os.name == "nt":
+                    buf, count = C.create_string_buffer(chunk), W.DWORD()
+                    if not _k.WriteFile(handle, buf, len(chunk), C.byref(count), None):
+                        _failure(C.get_last_error(), "WriteFile")
+                    written = count.value
+                else:
+                    written = os.write(handle, chunk)
+                if not written:
                     raise PathAccessError("WriteFile made no progress")
-                offset += count.value
-                self._count += count.value
+                offset += written
+                self._count += written
             return offset
 
     def flush(self):
         with self._token._policy._lock:
             handle, _ = self._checked("w")
-            if not _k.FlushFileBuffers(handle):
-                _failure(C.get_last_error(), "FlushFileBuffers")
+            if os.name == "nt":
+                if not _k.FlushFileBuffers(handle):
+                    _failure(C.get_last_error(), "FlushFileBuffers")
+            else:
+                os.fsync(handle)
 
     def close(self):
         with self._token._policy._lock:

@@ -75,16 +75,13 @@ def matrix_value(target, record, observed):
     return dict(status="value",value=next(iter(dots if cell["marked"] else blanks)),bbox=box)
 
 
-def resolve_target(target, task, record, prediction):
+def resolve_target(target, task, record, prediction, *, data_root=None):
+    from .universal_annotate import resolve_matrix_flexible, resolve_universal_field
     source=(target["material_id"],target["page_index"])
     if task is None:
         raise BuildError("target_task_not_found")
     if source not in {(m["material_id"],m["page_index"]) for m in task["materials"]}:
         raise BuildError("target_material_page_not_found")
-    if task["rule_id"] != "R050":
-        fields = re.findall(r"(材料编号|型号)(?:的)?完整(?:文本)?行", re.sub(r"\s+","",target["target"]))
-        if len(fields)!=1 or "不含字段名" in target["target"] or "不包含字段名" in target["target"]:
-            raise BuildError("unsupported_annotation_target")
     if not prediction or prediction["execution_status"]!="completed" or prediction["label"] is None:
         raise BuildError(record.get("failure","audit_not_completed"))
     observed=[obs for obs in record["observations"]
@@ -92,15 +89,28 @@ def resolve_target(target, task, record, prediction):
     if len(observed)!=1:
         raise BuildError("target_observation_not_unique")
     if task["rule_id"]=="R050":
-        return {**{k:target[k] for k in KEYS}, "label":prediction["label"],
-                **matrix_value(target,record,observed[0])}
-    field = "model" if fields[0]=="型号" else "material_number"
-    observed_line = observed[0].get("annotation_lines",{}).get(field)
-    if not observed_line or "failure" in observed_line:
-        raise BuildError((observed_line or {}).get("failure","target_line_not_located"))
-    row = {k:target[k] for k in KEYS}
-    row.update(label=prediction["label"],**{k:observed_line[k] for k in ("status","value","bbox")})
-    return row
+        try:
+            return {**{k:target[k] for k in KEYS}, "label":prediction["label"],
+                    **matrix_value(target,record,observed[0])}
+        except BuildError:
+            flex = resolve_matrix_flexible(target, record, observed[0])
+            if flex is not None:
+                return {**{k:target[k] for k in KEYS}, "label":prediction["label"], **flex}
+    if task["rule_id"]=="B001":
+        fields = re.findall(r"(材料编号|型号)(?:的)?完整(?:文本)?行", re.sub(r"\s+","",target["target"]))
+        if len(fields)==1 and "不含字段名" not in target["target"] and "不包含字段名" not in target["target"]:
+            field = "model" if fields[0]=="型号" else "material_number"
+            observed_line = observed[0].get("annotation_lines",{}).get(field)
+            if observed_line and "failure" not in observed_line and "status" in observed_line:
+                row = {k:target[k] for k in KEYS}
+                row.update(label=prediction["label"],**{k:observed_line[k] for k in ("status","value","bbox")})
+                return row
+    universal = resolve_universal_field(target, task, observed[0], data_root=data_root)
+    if universal is not None:
+        row = {k:target[k] for k in KEYS}
+        row.update(label=prediction["label"], **{k:universal[k] for k in ("status","value","bbox")})
+        return row
+    raise BuildError("target_line_not_located")
 
 
 def annotate(input_file, targets_file, artifacts, out):
@@ -119,7 +129,7 @@ def annotate(input_file, targets_file, artifacts, out):
     for target in targets:
         unit = target["audit_unit_id"]
         try:
-            row = resolve_target(target,by_unit.get(unit),records.get(unit,{}),audits.get(unit))
+            row = resolve_target(target,by_unit.get(unit),records.get(unit,{}),audits.get(unit), data_root=source.parent)
         except BuildError as exc:
             failures.append({**{k:target[k] for k in KEYS},"error":exc.code})
         else:

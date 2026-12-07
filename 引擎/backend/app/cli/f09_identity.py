@@ -7,10 +7,10 @@ from .b001_extract import ADMIN, encloses, normalize, number_reading, pixel_rows
 from .count_geometry import align_text
 from .f06_warn import TITLE as PACKAGE
 from .f08_fields import compact, field_lines, first_page, flat_frames, glyph_value, sheet_bounds, title
-from .r008 import clear_panel
+from .r008 import clear_panel, jpeg_panel_clear
 from .r021 import clear_face
 from .r026 import INK, bounds, components, is_ring
-from .r035 import opaque_patch, panels
+from .r035 import jpeg_surface_clear, opaque_patch, panels
 from .r041 import glyphs
 
 ANNEX=re.compile(r"^(?:证明文件|证明书|证书|证明)(?:[/：: -])?(?:包装)?附图(?:页|[0-9]{1,3})?(?:[/：:（( -].*)?$")
@@ -136,6 +136,52 @@ def inspect_page(data,material,log,*,number_only=False):
         found=certified_number(data,material,page,rows,lines,common,log)
         if found is not None:
             return found
+    if number_only and material["role"]=="package_photos" and material["media_type"]=="image/jpeg":
+        from .f04_geometry import graphic_package_face
+        card = graphic_package_face(data, rows)
+        if card and lines and all(encloses(card, bx) for bx, _, _ in lines):
+            if not any(re.search(r"说明卡|说明书|附件|附签|证明|证书|样例|草稿|作废|背面|侧面", compact(s)) for _, s, _ in lines):
+                # Locate the exact 材料编号 token cluster even when printed beside a product title.
+                num_hits = []
+                for ln in page["lines"]:
+                    ws = ln["words"]
+                    full = "".join(wd["text"] for wd in ws)
+                    pos = full.find("材料编号")
+                    if pos < 0:
+                        continue
+                    acc = 0
+                    kept = []
+                    for wd in ws:
+                        if acc + len(wd["text"]) > pos:
+                            kept.append(wd)
+                        acc += len(wd["text"])
+                    if kept:
+                        rx0 = min(round(wd["rect"][0]) for wd in kept)
+                        ry0 = min(round(wd["rect"][1]) for wd in kept)
+                        rx1 = max(round(wd["rect"][0] + wd["rect"][2]) for wd in kept)
+                        ry1 = max(round(wd["rect"][1] + wd["rect"][3]) for wd in kept)
+                        txt = "".join(wd["text"] for wd in kept)
+                        m = FIELD.fullmatch(compact(txt))
+                        if m and m[1] == "材料编号" and m[2]:
+                            num_hits.append(([rx0, ry0, rx1, ry1], m[2]))
+                if len(num_hits) == 1:
+                    nbox, nval = num_hits[0]
+                    pad = max(10, round((nbox[3] - nbox[1]) * 0.7))
+                    crop_box = [max(card[0] + 2, nbox[0] - pad), max(card[1] + 2, nbox[1] - pad),
+                                min(card[2] - 2, nbox[2] + pad), min(card[3] - 2, nbox[3] + pad)]
+                    local = field_lines(recognize(data, material, crop_box))
+                    if len(local) == 1 and (om := FIELD.fullmatch(compact(local[0][1]))) and om[1] == "材料编号":
+                        audit = log["package_number_row"] = {"region": crop_box}
+                        val = read_anchor("number", (nval, om[2]), rows, nbox, w, h, audit)
+                        if val:
+                            def ref_g(bounds):
+                                return dict(source, bbox=normalize(bounds, w, h))
+                            return IdentityPage(
+                                kind="package",
+                                basis="完整平面包装卡面及材料编号行经局部复读与原图分隔符核对。",
+                                **{**common, "source": ref_g(card), "complete": True,
+                                   "anchors": [Anchor(key="number", value=val, source=ref_g(nbox))]},
+                            )
     heads=[(heading(compact(s).upper()),box) for box,s,_ in lines if heading(compact(s).upper())]
     kinds={kind for kind,_ in heads}
     inset=None
@@ -156,7 +202,8 @@ def inspect_page(data,material,log,*,number_only=False):
         return unknown("材料角色与可见标题不一致。")
     def ref(box):
         return dict(source,bbox=normalize(box,w,h))
-    nested=list(panels(rows))
+    jpeg=material["media_type"]=="image/jpeg"
+    nested=list(panels(rows,jpeg=jpeg))
     if inset:
         frame=inset
         complete=True
@@ -164,7 +211,7 @@ def inspect_page(data,material,log,*,number_only=False):
         if len(nested)!=1:
             return unknown("多块独立记录面未建立唯一归属。")
         frame,(face,shade)=nested[0]
-        complete=clear_face(rows,face,shade,[frame])
+        complete=clear_face(rows,face,shade,[frame]) or (jpeg and jpeg_surface_clear(data,rows,face,shade,[frame]))
     else:
         frames=list(flat_frames(rows))
         if len(frames)>1:
@@ -244,7 +291,7 @@ def inspect_page(data,material,log,*,number_only=False):
             value=None
         complete &= value is not None
         anchors.append(Anchor(source=ref(box),key=key,value=value))
-    complete=bool(complete and clear_panel(rows,frame,explained))
+    complete=bool(complete and jpeg_panel_clear(data,rows,frame,explained))
     first=flags[0][0] if len({v for v,_ in flags})==1 else None
     voided=statuses[0][0] if len({v for v,_ in statuses})==1 else None
     status_ref=statuses[0][1] if voided is not None else None

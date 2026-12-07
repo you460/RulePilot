@@ -21,17 +21,28 @@ class ExtractionFailure(Exception):
 
 
 def recognize(data, material, region=None, *, scale=2):
-    exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
-    script = Path(__file__).with_name("windows_ocr.ps1")
+    if os.name == "nt" and os.environ.get("SystemRoot"):
+        exe = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+        script = Path(__file__).with_name("windows_ocr.ps1")
+        if exe.is_file() and script.is_file():
+            try:
+                command = [str(exe), "-NoProfile", "-NonInteractive", "-File", str(script)]
+                if region:
+                    x, y, right, bottom = region
+                    command += [str(n) for n in (x, y, right-x, bottom-y, scale)]
+                result = subprocess.run(command,
+                                        input=data, capture_output=True, check=True, timeout=30)
+                return json.loads(result.stdout.decode("utf-8"))
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                try:
+                    from .media_loader import portable_ocr
+                    return portable_ocr(data, region=region, scale=scale)
+                except Exception:
+                    raise ExtractionFailure("image_decode_or_ocr_failed", material) from exc
     try:
-        command = [str(exe), "-NoProfile", "-NonInteractive", "-File", str(script)]
-        if region:
-            x, y, right, bottom = region
-            command += [str(n) for n in (x, y, right-x, bottom-y, scale)]
-        result = subprocess.run(command,
-                                input=data, capture_output=True, check=True, timeout=30)
-        return json.loads(result.stdout.decode("utf-8"))
-    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        from .media_loader import portable_ocr
+        return portable_ocr(data, region=region, scale=scale)
+    except Exception as exc:
         raise ExtractionFailure("image_decode_or_ocr_failed", material) from exc
 
 
@@ -234,14 +245,19 @@ def extract(task, input_root, output_root, observations, *, annotation_pages=(),
         except (PathPolicyError, OSError) as exc:
             raise ExtractionFailure("material_access_error", material) from exc
         observation["sha256"] = hashlib.sha256(data).hexdigest()
-        if material["media_type"] not in ("image/png", "image/jpeg"):
-            raise ExtractionFailure("unsupported_material_format", material)
+        from .media_loader import prepare_material_image
+        try:
+            data, effective_media_type = prepare_material_image(data, material)
+        except ValueError as exc:
+            raise ExtractionFailure(str(exc), material) from exc
+        if material["media_type"] == "application/pdf":
+            observation["pdf_rendered_sha256"] = hashlib.sha256(data).hexdigest()
         if ocr_cache is None:
             ocr = recognize(data, material)
         else:
             if not artifact_version:
                 raise ValueError("OCR reuse requires a verified artifact version")
-            key = (artifact_version, observation["sha256"], material["media_type"])
+            key = (artifact_version, observation.get("pdf_rendered_sha256", observation["sha256"]), effective_media_type)
             hit = key in ocr_cache
             if not hit:
                 ocr = recognize(data, material)
@@ -491,6 +507,11 @@ def connection_profile(rows, start, end, top, bottom, tag_caption):
         background = rows[top][start+a:start+b]
         clear_gap = b>a and len(set(background))==1 and background[0]>=220 and all(
             row[start+a:start+b]==background for row in rows[top:bottom])
+        if not clear_gap and b > a:
+            # Allow bounded JPEG ringing in an otherwise clean bright open gap.
+            gap_min = min(min(row[start+a:start+b]) for row in rows[top:bottom])
+            gap_max = max(max(row[start+a:start+b]) for row in rows[top:bottom])
+            clear_gap = gap_min >= 235 and (gap_max - gap_min) <= 20
         if (tag_caption and clear_gap and b-a>=2*stroke and not any(heights[a:b])
                 and capped(heights[:a]) and capped(heights[b:][::-1])
                 and abs(centers[a-1]-centers[b]) < 2*stroke):

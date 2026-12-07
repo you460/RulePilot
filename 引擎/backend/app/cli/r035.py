@@ -12,17 +12,31 @@ from .r021 import clear_face, face_around, jpeg_face
 def panels(rows, *, jpeg=False):
     """Closed rectangular panels on a separately visible flat supporting surface."""
     spans={}
+    limit = 180 if jpeg else 168
+    pat = rb"[\x00-\xb4]{40,}" if jpeg else rb"[\x00-\xa8]{40,}"
+    emitted = set()
     for y,row in enumerate(rows):
-        for match in re.finditer(rb"[\x00-\xa8]{40,}",row):
+        for match in re.finditer(pat,row):
             l,r=match.span()
-            start=spans.get((l,r))
+            key = (l, r)
+            start = spans.get(key)
+            if start is None and jpeg:
+                for (sl, sr), sy in spans.items():
+                    if abs(sl - l) <= 2 and abs(sr - r) <= 2:
+                        l, r, start = max(l, sl), min(r, sr), sy
+                        key = (sl, sr)
+                        break
             if start is not None and y-start>12 and all(
-                    line[l+1]<=168 and line[r-2]<=168 for line in rows[start:y+1]):
+                    min(line[max(0,l):l+3])<=limit and min(line[max(0,r-3):r])<=limit
+                    for line in rows[start:y+1]):
                 frame=[l,start,r,y+1]
-                surface=jpeg_face(rows,frame) if jpeg else face_around(rows,frame)
-                if surface:
-                    yield frame,surface
-            spans[l,r]=y
+                if not any(abs(frame[i]-e[i])<=3 for e in emitted for i in range(4)) or not emitted:
+                    if not any(all(abs(frame[i]-e[i])<=3 for i in range(4)) for e in emitted):
+                        surface=jpeg_face(rows,frame) if jpeg else face_around(rows,frame)
+                        if surface:
+                            emitted.add(tuple(frame))
+                            yield frame,surface
+            spans[key]=y
 
 
 def transcriptions(ocr, region=None):

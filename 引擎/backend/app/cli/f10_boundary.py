@@ -7,7 +7,7 @@ from .f04_geometry import inspect_carrier
 from .f05_shapes import dark_silhouette,square
 from .f06_steps import thin_frame
 from .f09_spec import reading
-from .r008 import clear_panel
+from .r008 import clear_panel, jpeg_panel_clear
 from .r026 import bounds,components,is_disk,is_ring
 
 TITLES={"包装正面":("package","front"),"外包装正面":("package","front"),"外包装/正面":("package","front"),
@@ -23,7 +23,7 @@ def field_text(value):
     return re.sub(r"^(材料编号|批次号?|型号|商品名称|品名|生产地)[:·.。]",r"\1",value)
 
 
-def content(rows,frame,text_boxes,ref):
+def content(data,rows,frame,text_boxes,ref):
     l,t,r,b=frame
     patch=[row[l+4:r-4] for row in rows[t+4:b-4]]
     rings=[]
@@ -44,7 +44,7 @@ def content(rows,frame,text_boxes,ref):
         elif not (is_disk(ink,shape) or square(ink,shape)):
             continue
         accounted.append(box)
-    return rings,clear_panel(rows,frame,accounted)
+    return rings,jpeg_panel_clear(data,rows,frame,accounted)
 
 def inspect_page(data,material,log):
     src={k:material[k] for k in ("material_id","page_index")}
@@ -104,7 +104,7 @@ def inspect_page(data,material,log):
                 surface["number"]="present"
                 surface["number_region"]=ref(bb)
             text_boxes.append(align_text(rows,bb) or bb)
-        surface["rings"],surface["marks_complete"]=content(rows,frame,text_boxes,ref)
+        surface["rings"],surface["marks_complete"]=content(data,rows,frame,text_boxes,ref)
         if surface["number"]!="present" and surface["marks_complete"]:
             surface["number"]="absent"
         by_frame[frame]=surface

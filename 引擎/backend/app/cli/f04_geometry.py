@@ -50,36 +50,128 @@ def inspect_carrier(data, material, log):
                        carrier=kind, regions=regions)
 
 
-def single_flat_face(rows):
+def single_flat_face(rows, *, jpeg=False):
     background = rows[0][:1]
-    if rows[0].strip(background) or rows[-1].strip(background):
+    bg_val = background[0]
+    if not jpeg:
+        if rows[0].strip(background) or rows[-1].strip(background):
+            return None
+        bands = [(y, len(row)-len(row.lstrip(background)), len(row.rstrip(background)))
+                 for y, row in enumerate(rows) if row.strip(background)]
+        if not bands:
+            return None
+        top, left, right = bands[0]
+        bottom = bands[-1][0]+1
+        if left == 0 or right == len(rows[0]) or len(bands) != bottom-top:
+            return None
+        if any((start, end) != (left, right) for _, start, end in bands):
+            return None
+        if any(all(row[x] == bg_val for row in rows[top:bottom]) for x in range(left, right)):
+            return None
+        return left, top, right, bottom
+    tol = 8
+    if any(abs(v - bg_val) > tol for v in rows[0]) or any(abs(v - bg_val) > tol for v in rows[-1]):
         return None
-    bands = [(y, len(row)-len(row.lstrip(background)), len(row.rstrip(background)))
-             for y, row in enumerate(rows) if row.strip(background)]
+    w = len(rows[0])
+    bands = []
+    for y, row in enumerate(rows):
+        xs = [x for x, v in enumerate(row) if abs(v - bg_val) > tol]
+        if xs and xs[-1] + 1 - xs[0] >= 40:
+            bands.append((y, xs[0], xs[-1] + 1))
     if not bands:
         return None
-    top, left, right = bands[0]
-    bottom = bands[-1][0]+1
-    if left == 0 or right == len(rows[0]) or len(bands) != bottom-top:
+    top, bottom = bands[0][0], bands[-1][0] + 1
+    if len(bands) != bottom - top:
         return None
-    if any((start, end) != (left, right) for _, start, end in bands):
+    ls = sorted(a for _, a, _ in bands)
+    rs = sorted(b for _, _, b in bands)
+    left, right = ls[len(ls)//2], rs[len(rs)//2]
+    if left <= 1 or right >= w - 1 or right - left < 60 or bottom - top < 60:
         return None
-    if any(all(row[x] == background[0] for row in rows[top:bottom]) for x in range(left, right)):
+    if sum(abs(a - left) > 4 or abs(b - right) > 4 for _, a, b in bands[2:-2]) > max(4, len(bands) // 50):
+        return None
+    if any(all(abs(row[x] - bg_val) <= tol for row in rows[top+2:bottom-2]) for x in range(left+2, right-2)):
         return None
     return left, top, right, bottom
 
 
-def badge_component(rows, face, seed):
+def graphic_package_face(data, rows):
+    """Locate one clean uncropped rectangular packaging card on a uniform solid backdrop."""
+    h, w = len(rows), len(rows[0])
+    face = single_flat_face(rows, jpeg=True)
+    if face is not None:
+        l, t, r, b = face
+        if min(l, t, w - r, h - b) >= 16 and (r - l) * (b - t) >= 0.35 * w * h:
+            return face
+    if not data:
+        return None
+    try:
+        import io
+        from PIL import Image
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        if im.size != (w, h):
+            return None
+        px = im.tobytes()
+    except Exception:
+        return None
+    bg = (px[0], px[1], px[2])
+    tol = 12
+    # All four outer margins must be uniform backdrop (rules out cropped photos).
+    for x in range(0, w, 4):
+        for y in (0, 4, h - 5, h - 1):
+            off = (y * w + x) * 3
+            if max(abs(px[off] - bg[0]), abs(px[off + 1] - bg[1]), abs(px[off + 2] - bg[2])) > tol:
+                return None
+    for y in range(0, h, 4):
+        for x in (0, 4, w - 5, w - 1):
+            off = (y * w + x) * 3
+            if max(abs(px[off] - bg[0]), abs(px[off + 1] - bg[1]), abs(px[off + 2] - bg[2])) > tol:
+                return None
+    bands = []
+    for y in range(h):
+        row_off = y * w * 3
+        first = last = -1
+        for x in range(w):
+            off = row_off + x * 3
+            if max(abs(px[off] - bg[0]), abs(px[off + 1] - bg[1]), abs(px[off + 2] - bg[2])) > tol:
+                first = x
+                break
+        if first < 0:
+            continue
+        for x in range(w - 1, first - 1, -1):
+            off = row_off + x * 3
+            if max(abs(px[off] - bg[0]), abs(px[off + 1] - bg[1]), abs(px[off + 2] - bg[2])) > tol:
+                last = x + 1
+                break
+        if last - first >= 40:
+            bands.append((y, first, last))
+    if not bands:
+        return None
+    top, bottom = bands[0][0], bands[-1][0] + 1
+    if len(bands) != bottom - top:
+        return None
+    ls = sorted(a for _, a, _ in bands)
+    rs = sorted(b for _, _, b in bands)
+    left, right = ls[len(ls) // 2], rs[len(rs) // 2]
+    if min(left, top, w - right, h - bottom) < 16 or (right - left) * (bottom - top) < 0.35 * w * h:
+        return None
+    if sum(abs(a - left) > 5 or abs(b - right) > 5 for _, a, b in bands[2:-2]) > max(4, len(bands) // 50):
+        return None
+    return left, top, right, bottom
+
+
+def badge_component(rows, face, seed, *, jpeg=False):
     """Follow the connected fill surrounding the title, within the face."""
     left, top, right, bottom = face
     limit = min(200_000, (right-left)*(bottom-top)//3)
     shade = rows[seed[1]][seed[0]]
+    tol = 8 if jpeg else 0
     seen, pending = {seed}, [seed]
     while pending:
         x, y = pending.pop()
         for xx, yy in ((x-1, y), (x+1, y), (x, y-1), (x, y+1)):
             if (left <= xx < right and top <= yy < bottom and
-                    rows[yy][xx] == shade and (xx, yy) not in seen):
+                    abs(rows[yy][xx] - shade) <= tol and (xx, yy) not in seen):
                 seen.add((xx, yy))
                 pending.append((xx, yy))
         if len(seen) > limit:
@@ -87,16 +179,23 @@ def badge_component(rows, face, seed):
     return seen
 
 
-def inset_carrier(rows, face, badge):
+def inset_carrier(rows, face, badge, *, jpeg=False):
     left, top, right, bottom = face
     x0, y0, x1, y1 = badge
     mid = (x0+x1)//2
-    for y in (y0-1, y1):
+    tol = 8 if jpeg else 0
+    for y in (y0-2 if jpeg else y0-1, y1+1 if jpeg else y1):
+        if not (top <= y < bottom):
+            continue
         row = rows[y]
-        shade = row[mid:mid+1]
-        start = len(row[:mid].rstrip(shade))
-        end = len(row)-len(row[mid:].lstrip(shade))
-        if left < start <= x0 and x1 <= end < right and all(rows[i][mid] != shade[0] for i in (top, bottom-1)):
+        shade_val = row[mid]
+        start = mid
+        while start > left and abs(row[start-1] - shade_val) <= tol:
+            start -= 1
+        end = mid + 1
+        while end < right and abs(row[end] - shade_val) <= tol:
+            end += 1
+        if left < start <= x0 and x1 <= end < right and all(abs(rows[i][mid] - shade_val) > tol for i in (top+2, bottom-3)):
             return True
     return False
 
@@ -108,7 +207,8 @@ def flat_badge(material, rows, lines, crop_lines):
     excluded = ("说明卡", "说明书", "附件", "背面", "反面", "侧面")
     if len(titles) != 1 or any(word in name for name, _ in lines for word in excluded):
         return None
-    face = single_flat_face(rows)
+    jpeg = material.get("media_type") == "image/jpeg"
+    face = single_flat_face(rows) or (jpeg and single_flat_face(rows, jpeg=True))
     if not face:
         return None
     left, top, right, bottom = face
@@ -120,9 +220,13 @@ def flat_badge(material, rows, lines, crop_lines):
         above, below = y0-offset, y1+offset
         if above <= top or below >= bottom:
             break
-        if len(set(rows[above][x0:x1]+rows[below][x0:x1])) != 1:
+        band_vals = rows[above][x0:x1] + rows[below][x0:x1]
+        if jpeg:
+            if max(band_vals) - min(band_vals) > 10:
+                continue
+        elif len(set(band_vals)) != 1:
             continue
-        fill = badge_component(rows, face, (mid, above))
+        fill = badge_component(rows, face, (mid, above), jpeg=jpeg)
         if fill is None:
             return None
         if (mid, below) not in fill:
@@ -130,30 +234,42 @@ def flat_badge(material, rows, lines, crop_lines):
         a, b = min(x for x, _ in fill), min(y for _, y in fill)
         c, d = max(x for x, _ in fill)+1, max(y for _, y in fill)+1
         badge = (a, b, c, d)
-        if not (left < a < x0 < x1 < c < right and top < b < y0 < y1 < d < bottom) or inset_carrier(rows, face, badge):
+        if not (left < a < x0 < x1 < c < right and top < b < y0 < y1 < d < bottom) or inset_carrier(rows, face, badge, jpeg=jpeg):
             continue
         if [compact(s) for s, _ in crop_lines(badge)] == ["练习标志"]:
             return face, badge
     return None
 
 
-def framed_badge(rows, lines, crop_lines):
+def framed_badge(data, material, rows, lines, crop_lines):
     h = len(rows)
+    jpeg = material.get("media_type") == "image/jpeg"
     titles = [box for name, box in lines if name.startswith("练习")]
     if len(titles) == 1:
         frame = enclosing_frame(rows, titles)
-        surface = face_around(rows, frame) if frame else None
+        if frame:
+            from .r021 import jpeg_face
+            from .r008 import jpeg_panel_clear
+            surface = jpeg_face(rows, frame) if jpeg else face_around(rows, frame)
+        else:
+            surface = None
         if surface:
             local = crop_lines(frame)
             if len(local) != 1 or compact(local[0][0]) != "练习标志":
                 return None
             text_box = page_box(local[0][1], frame)
-            if not clear_panel(rows, frame, [text_box]):
+            if not jpeg_panel_clear(data, rows, frame, [text_box]):
                 return None
             face, shade = surface
             # Verify both horizontal transitions across the whole face.
             l, t, r, b = face
-            if (0 < t < b < h and all(shade not in rows[y][l:r] for y in (t-1, b))
+            if jpeg:
+                if (2 < t < b < h - 2
+                        and all(sum(abs(v - shade) <= 8 for v in rows[y][l+4:r-4]) > .92*(r-l-8) for y in (t+2, b-3))
+                        and all(sum(abs(v - shade) >= 12 for v in rows[y][l+4:r-4]) > .92*(r-l-8) for y in (t-2, b+1))
+                        and sum(encloses(frame, box) for _, box in lines) == 1):
+                    return face, frame
+            elif (0 < t < b < h and all(shade not in rows[y][l:r] for y in (t-1, b))
                     and all(rows[y][l:r].count(shade) == r-l for y in (t, b-1))
                     and sum(encloses(frame, box) for _, box in lines) == 1):
                 return face, frame
@@ -177,7 +293,7 @@ def inspect_badge(data, material, log):
         log["badge_crop_lines"], local_lines = crops[key]
         return local_lines
 
-    geometry = framed_badge(rows, lines, crop_lines) or flat_badge(material, rows, lines, crop_lines)
+    geometry = framed_badge(data, material, rows, lines, crop_lines) or flat_badge(material, rows, lines, crop_lines)
     if not geometry:
         return BadgePage(source=source)
     face, badge = geometry

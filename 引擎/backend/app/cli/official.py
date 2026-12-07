@@ -42,8 +42,13 @@ PINS = {
 HASH_PATH = "02_协议与评分/校验工具/artifact_hash.py"
 
 def official_root():
+    import os
+    env_root = os.environ.get("RULEPILOT_OFFICIAL_ROOT")
     config = json.loads(read_bytes(ROOT / "docs/a1-official-files.json"))
-    return Path(config["official_root"])
+    raw = config["official_root"]
+    if raw == "__SET_BY_SETUP_PROJECT__" and env_root:
+        return Path(env_root)
+    return Path(raw)
 
 def sources():
     root = official_root()

@@ -5,7 +5,7 @@ from app.rules.f09_spec import Entry,SpecPage
 from .annotation_lines import page_box
 from .b001_extract import encloses,lines_by_row,normalize,pixel_rows,pixels,recognize
 from .f06_steps import thin_frame
-from .r008 import clear_panel
+from .r008 import clear_panel, jpeg_panel_clear
 from .r035 import opaque_patch
 from .r041 import glyphs
 from .r050 import decode
@@ -300,5 +300,5 @@ def inspect_page(data,material,log):
             clear=False
         explained.append(box)
     return SpecPage(source=dict(src,bbox=normalize(panel,w,h)),kind=kind,entries=entries,
-                    complete=bool(clear and len(explained)==len(local) and clear_panel(rows,panel,explained)),
+                    complete=bool(clear and len(explained)==len(local) and jpeg_panel_clear(data,rows,panel,explained)),
                     basis="核对了载体标题、同页行位置和独立局部读数。")

@@ -64,6 +64,36 @@ def jpeg_list_panel_clear(rows, frame, words):
         previous=current
     return True
 
+
+def jpeg_panel_clear(data, rows, frame, words, background=None):
+    """Verify no unexplained interior marks on PNG (exact) or JPEG (bounded MCU edge noise)."""
+    if clear_panel(rows, frame, words):
+        return True
+    if not data or not data.startswith(b"\xff\xd8\xff"):
+        return False
+    if background is None and jpeg_list_panel_clear(rows, frame, words):
+        return True
+    from .r026 import clear_jpeg_edge_noise
+    l, t, r, b = frame
+    inner = [l + 5, t + 5, r - 5, b - 5]
+    if inner[2] <= inner[0] or inner[3] <= inner[1]:
+        return False
+    if background is None:
+        samples = list(rows[inner[1]][inner[0]:inner[2]]) + list(rows[inner[3] - 1][inner[0]:inner[2]])
+        background = round(median(samples)) if samples else 255
+    fill = bytes([background])
+    residual = [bytearray(row[inner[0]:inner[2]]) for row in rows[inner[1]:inner[3]]]
+    for x0, y0, x1, y1 in words:
+        for y in range(max(inner[1], y0 - 4), min(inner[3], y1 + 4)):
+            a = max(0, x0 - 4 - inner[0])
+            end = min(inner[2] - inner[0], x1 + 4 - inner[0])
+            if end > a:
+                residual[y - inner[1]][a:end] = fill * (end - a)
+    if background >= 245 and all(not row or min(row) >= 242 for row in residual):
+        return True
+    return clear_jpeg_edge_noise(data, rows, residual, inner, frame, background, True)
+
+
 def jpeg_caption_face(rows, caption):
     """Find a flat package face, requiring the same four stock-to-face transitions."""
     x0,y0,x1,y1=caption

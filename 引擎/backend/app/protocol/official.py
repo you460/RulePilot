@@ -16,8 +16,12 @@ def _read_original(relative):
     # Fixed file allowlist, not a general-purpose file reader or A2 sandbox.
     if relative not in (*SCHEMAS.values(), CONTRACTS):
         raise ProtocolError("source", "Official file is not allowlisted")
+    import os
     record = json.loads((PROJECT / "docs/a1-official-files.json").read_text(encoding="utf-8"))
-    path = Path(record["official_root"]) / relative
+    raw_root = record["official_root"]
+    if raw_root == "__SET_BY_SETUP_PROJECT__" and os.environ.get("RULEPILOT_OFFICIAL_ROOT"):
+        raw_root = os.environ["RULEPILOT_OFFICIAL_ROOT"]
+    path = Path(raw_root) / relative
     try:
         data = path.read_bytes()
     except OSError as exc:

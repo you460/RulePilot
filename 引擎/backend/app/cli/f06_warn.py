@@ -6,9 +6,9 @@ from app.rules.r035 import Reading
 from .b001_extract import encloses, lines_by_row, normalize, recognize, pixel_rows
 from .count_geometry import align_text
 from .r026 import INK, bounds, components
-from .r008 import clear_panel
+from .r008 import clear_panel, jpeg_panel_clear
 from .r021 import clear_face
-from .r035 import panels as find_panels, opaque_patch, transcriptions
+from .r035 import jpeg_surface_clear, panels as find_panels, opaque_patch, transcriptions
 
 
 def glyph_text(text, words):
@@ -79,7 +79,7 @@ def flat_page(data,material,ocr,rows,log,src):
         # A corroborated warning can stand on a partially legible page.
         readings.append(Reading(source=ref(box),text=text))
         explained.append(box)
-    complete=bool(complete and not mask and clear_panel(rows,frame,explained))
+    complete=bool(complete and not mask and jpeg_panel_clear(data,rows,frame,explained))
     panel=WarningPanel(source=ref(frame),complete=complete,readings=readings)
     return WarningPage(source=ref(frame) if frames else src,package=True,complete=complete,panels=[panel],
                        basis="完整单框包装及可见文案已核查。" if complete else "可见包装文案已定位，完整性未确认。")
@@ -136,6 +136,60 @@ def carton_practice_warning(data, material, rows, page):
     return WarningPage(source=surface,package=True,complete=False,panels=[panel],
                        basis="已定位封箱纸箱表面，并复核其上完整的练习警示。")
 
+def graphic_package_warnings(data, material, rows, page, log):
+    """Read corroborated lines on a single clean uncropped graphic packaging card."""
+    from .b001_extract import pixels
+    from .f04_geometry import graphic_package_face
+    if material.get("media_type") != "image/jpeg":
+        return None
+    card = graphic_package_face(data, rows)
+    if not card:
+        return None
+    width, height = page["width"], page["height"]
+    lines = [(raw, pixels(box, width, height)) for raw, box in lines_by_row(page)]
+    if not lines or any(not encloses(card, box) for _, box in lines):
+        return None
+    joined = ["".join(raw.split()) for raw, _ in lines]
+    if any(re.search(r"说明卡|说明书|附件|附签|证明|证书|合格证|样例|示例|草稿|作废|背面|侧面|局部|裁切", s) for s in joined):
+        return None
+    l, t, r, b = card
+    readings = []
+    all_confirmed = True
+    for raw, box in lines:
+        pad = max(12, round((box[3] - box[1]) * 0.7))
+        region = [max(l + 4, box[0] - pad), max(t + 4, box[1] - pad),
+                  min(r - 4, box[2] + pad), min(b - 4, box[3] + pad)]
+        crop = recognize(data, material, region)
+        local_texts = ["".join(s.split()) for s, _ in lines_by_row(crop)]
+        norm_raw = "".join(raw.split())
+        if len(local_texts) == 1 and local_texts[0] == norm_raw:
+            readings.append(Reading(source=dict(material_id=material["material_id"],
+                                                page_index=material["page_index"],
+                                                bbox=normalize(box, width, height)),
+                                    text=norm_raw))
+        elif len(local_texts) == 1 and len(norm_raw) >= 4:
+            # Accept single-character OCR radical jitter on non-warning product titles/tips
+            # only if both reads share >= 75% characters and neither resembles a required warning.
+            common = sum(ch in local_texts[0] for ch in norm_raw)
+            if common >= 0.75 * max(len(norm_raw), len(local_texts[0])) and not re.search(r"练习|充电|倒置|室内|室外", norm_raw + local_texts[0]):
+                readings.append(Reading(source=dict(material_id=material["material_id"],
+                                                    page_index=material["page_index"],
+                                                    bbox=normalize(box, width, height)),
+                                        text=local_texts[0]))
+            else:
+                all_confirmed = False
+        else:
+            all_confirmed = False
+    if not readings:
+        return None
+    source = dict(material_id=material["material_id"], page_index=material["page_index"],
+                  bbox=normalize(card, width, height))
+    log["graphic_card_px"] = list(card)
+    panel = WarningPanel(source=source, complete=all_confirmed, readings=readings)
+    return WarningPage(source=source, package=True, complete=all_confirmed, panels=[panel],
+                       basis="完整平面包装卡面及可见文案已局部复读核查。" if all_confirmed else "平面包装卡面部分文案已核查。")
+
+
 def inspect_page(data, material, log, *, practice=False, decoded=None):
     src = {k: material[k] for k in ("material_id","page_index")}
     def unknown(reason):
@@ -154,6 +208,9 @@ def inspect_page(data, material, log, *, practice=False, decoded=None):
             evidence=carton_practice_warning(data,material,rows,ocr)
             if evidence is not None:
                 return evidence
+        evidence=graphic_package_warnings(data,material,rows,ocr,log)
+        if evidence is not None:
+            return evidence
         return unknown("未能从图像确认包装载体。")
     panels = []
     width,height=ocr["width"],ocr["height"]
@@ -163,7 +220,8 @@ def inspect_page(data, material, log, *, practice=False, decoded=None):
     frames=[]
     faces=set()
     log["panels"]=[]
-    for frame,(face,shade) in find_panels(rows):
+    jpeg=material["media_type"]=="image/jpeg"
+    for frame,(face,shade) in find_panels(rows,jpeg=jpeg):
         frames.append(frame)
         faces.add((*face,shade))
         crop=recognize(data,material,frame)
@@ -187,11 +245,11 @@ def inspect_page(data, material, log, *, practice=False, decoded=None):
             boxes=[b for b,_ in words+second[2]]
             ink.extend(boxes)
             band=[frame[0],min(box[1],second[0][1])-4,frame[2],max(box[3],second[0][3])+4]
-            if (patch and patch[1]<band[3] and band[1]<patch[3]) or not clear_panel(rows,band,boxes):
+            if (patch and patch[1]<band[3] and band[1]<patch[3]) or not jpeg_panel_clear(data,rows,band,boxes):
                 complete=False
                 continue
             readings.append(Reading(source=ref(box),text=text))
-        complete=bool(complete and not local and clear_panel(rows,frame,ink))
+        complete=bool(complete and not local and jpeg_panel_clear(data,rows,frame,ink))
         panels.append(WarningPanel(source=ref(frame),complete=complete,readings=readings))
         log["panels"].append(dict(frame_px=frame,patch_px=patch,crop=crop,complete=complete))
     if not faces:
@@ -199,6 +257,7 @@ def inspect_page(data, material, log, *, practice=False, decoded=None):
     if len(faces)!=1:
         return unknown("未能核实单一包装面的边界。")
     *face,shade=faces.pop()
-    complete=all(p.complete for p in panels) and clear_face(rows,face,shade,frames)
+    face_ok=clear_face(rows,face,shade,frames) or (jpeg and jpeg_surface_clear(data,rows,face,shade,frames))
+    complete=all(p.complete for p in panels) and face_ok
     return WarningPage(source=ref(face),package=True,complete=complete,panels=panels,
                        basis="完整包装面及文字区域已核查。" if complete else "包装有遮挡、未确认文字或未解释的墨迹。")

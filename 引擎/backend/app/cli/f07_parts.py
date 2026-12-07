@@ -7,7 +7,7 @@ from .b001_extract import number_reading
 from .r041 import glyphs,printed_value
 from .b001_extract import compact,encloses,lines_by_row,normalize,pixel_rows,pixels,recognize
 from .f06_steps import thin_frame
-from .r008 import clear_panel
+from .r008 import clear_panel, jpeg_panel_clear
 from .r035 import opaque_patch
 
 FILL="(?:练习)?填充(?:物|料)"
@@ -22,8 +22,8 @@ DAY=re.compile(r"^生产(?:日期|日)[:：]?([0-9]{4}-[0-9]{2}-[0-9]{2})$")
 def reading(raw):
     s=compact(unicodedata.normalize("NFKC",raw))
     s=re.sub(r":一(?=[0-9])",":-",s)
-    # OCR frequently renders the colon as a period or omits it.
-    return re.sub(r"(?<=[A-Za-z\u3400-\u9fff])[:.。·](?=[+0-9%-]|$)","",s)
+    # OCR frequently renders the colon as a period, comma or omits it.
+    return re.sub(r"(?<=[A-Za-z\u3400-\u9fff])[:.,。·](?=[+0-9%-]|$)","",s)
 
 
 def inspect_page(data,material,log):
@@ -161,7 +161,7 @@ def inspect_page(data,material,log):
         if claim and not visible(claim):
             claim=None
     complete=bool((named_section or parts) and known and not patch and len(accounted)==len(local)
-                  and clear_panel(rows,panel,accounted))
+                  and jpeg_panel_clear(data,rows,panel,accounted))
     if not explicit_fields and not named_section and not any(s.startswith(("包装","外包装")) for s,_ in titles):
         parts,complete=[],False
     production,date_ref=date_rows[0] if len(date_rows)==1 else (None,ref(panel) if date_rows else None)

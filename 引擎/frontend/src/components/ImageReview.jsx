@@ -406,9 +406,22 @@ export default function ImageReview({ restore }) {
   const [ruleQuery, setRuleQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [busy, setBusy] = useState('');
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [error, setError] = useState('');
   const [saved, save] = useState(null);
   const [resetKey, setResetKey] = useState(0);
+
+  useEffect(() => {
+    if (busy !== '正在审核') {
+      setElapsedSec(0);
+      return;
+    }
+    const startedAt = Date.now();
+    const id = setInterval(() => {
+      setElapsedSec((Date.now() - startedAt) / 1000);
+    }, 200);
+    return () => clearInterval(id);
+  }, [busy]);
 
   useEffect(() => {
     let active = true;
@@ -1053,7 +1066,11 @@ export default function ImageReview({ restore }) {
               className="primary"
               disabled={!!busy || !pages.length || !currentRule.supported}
             >
-              {busy ? busy + '…' : '开始审核'}
+              {busy
+                ? busy === '正在审核' && elapsedSec > 0
+                  ? `${busy}（已耗时 ${elapsedSec.toFixed(1)}s）…`
+                  : busy + '…'
+                : '开始审核'}
             </button>
             <button
               type="button"

@@ -99,8 +99,12 @@ def verified_attempt(member, attempt, release, tool):
                     or job["manifest_sha256"] != sha256(manifest).hexdigest()):
                 raise ValueError("构建结果、清单或文件摘要发生变化")
             files = json.loads((folder / entry["path"] / "shared/runtime.json").read_bytes())["files"]
-            if release_digest({k[8:]: v for k, v in files.items() if k.startswith("project/")}) != release:
-                raise ValueError("构建所用源码与批次创建时不一致")
+            from app.cli.dependency_graph import rule_project_files
+            expected_files = {name: sha256((runtime.ROOT / name).read_bytes()).hexdigest()
+                              for name in rule_project_files(member["rule"])}
+            actual_files = {k[8:]: v for k, v in files.items() if k.startswith("project/")}
+            if actual_files != expected_files:
+                raise ValueError("构建所用源码与当前规则依赖不一致")
             result.update(status="complete", root_sha256=job["root_sha256"], artifact_version=entry["artifact_version"])
         elif job["status"] == "failed":
             result.update(status="failed", error=job["error"], retry_id=job["retry_id"])

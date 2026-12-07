@@ -89,11 +89,14 @@ def inspect_label(data, material, rows, inside, shade, lines, title_height, grou
     return True,only_print,True
 
 
-def smooth_background(rows, frame):
+def smooth_background(rows, frame, *, jpeg=False):
     """Check the visible exterior for additional objects, allowing gradual shading."""
     l,t,r,b = frame
-    for left,top,right,bottom in ((0,0,len(rows[0]),t),(0,b,len(rows[0]),len(rows)),
-                                  (0,t,l,b),(r,t,len(rows[0]),b)):
+    pad = 4 if jpeg else 0
+    step = 16 if jpeg else 4
+    w, h = len(rows[0]), len(rows)
+    for left,top,right,bottom in ((0,0,w,max(0,t-pad)),(0,min(h,b+pad),w,h),
+                                  (0,t,max(0,l-pad),b),(min(w,r+pad),t,w,b)):
         if right<=left or bottom<=top:
             continue
         previous = None
@@ -102,13 +105,13 @@ def smooth_background(rows, frame):
             if strip == previous:
                 continue
             flat = not strip.strip(strip[:1])
-            if not flat and any(abs(a-z)>4 for a,z in zip(strip,strip[1:])):
+            if not flat and any(abs(a-z)>step for a,z in zip(strip,strip[1:])):
                 return False
             if previous is not None:
                 if flat:
-                    if max(previous)>strip[0]+4 or min(previous)<strip[0]-4:
+                    if max(previous)>strip[0]+step or min(previous)<strip[0]-step:
                         return False
-                elif any(abs(a-z)>4 for a,z in zip(previous,strip)):
+                elif any(abs(a-z)>step for a,z in zip(previous,strip)):
                     return False
             previous = strip
     return True
@@ -207,7 +210,7 @@ def panel_view(data, material, rows, lines):
         return None
     if field_bands is not None and not accounted:
         return None
-    single_view = only_print and smooth_background(rows,frame)
+    single_view = only_print and smooth_background(rows,frame,jpeg=material.get("media_type")=="image/jpeg")
     return dict(face=FACE_NAMES[match[1]],raw=raw,title=cap,frame=[l,t,r,b],edges=edges,
                 label=inside,single_view=single_view,exhaustive=all(edges.values()) and single_view and accounted)
 
@@ -236,23 +239,30 @@ def inspect(data, material, log, observer):
             else:
                 status,basis = "complete","主面标题与包装面已绑定，四条连续外轮廓及外侧背景完整。"
     else:
-        status,basis,boxes = observer(rows,lines,log)
+        status,basis,boxes = observer(rows,lines,log,data=data,material=material)
     source = {k:material[k] for k in ("material_id","page_index")}
     return Scene(source=source,status=status,basis=basis,regions={
         key:dict(source,bbox=normalize(box,w,h)) for key,box in boxes.items()})
 
 
-def main_face(rows, lines, log):
+def main_face(rows, lines, log, *, data=None, material=None):
     if any(FOREIGN_SOURCE.search(s) for s,_ in lines) or sum(bool(FACE_CAPTION.fullmatch(s)) for s,_ in lines)>1:
         return "unknown","画面有独立来源或多个面标题，主面归属未获独立确认。",{}
     fronts = [b for s,b in lines if s in ("包装资料/正面","包装主面","外包装正面")]
     sides = [b for s,b in lines if s in ("包装资料/侧面","包装资料/背面","包装资料/左面","包装资料/右面")]
     regions = {}
+    jpeg = bool(data and data.startswith(b"\xff\xd8\xff"))
     # Only a single bounded view establishes a definite other-face finding.
     if len(sides)==1 and not fronts:
         frame=enclosing_frame(rows,sides)
         if frame and clear_face(rows,[0,0,len(rows[0]),len(rows)],255,[frame]):
             return "other","可辨且独立的非主面包装视图。",{"面标题":sides[0],"包装区域":frame}
+        if frame and jpeg:
+            from .f02_identity import jpeg_clear_face
+            from .r035 import jpeg_surface_clear
+            if (jpeg_clear_face(rows,[0,0,len(rows[0]),len(rows)],255,[frame])
+                    or jpeg_surface_clear(data,rows,[0,0,len(rows[0]),len(rows)],255,[frame])):
+                return "other","可辨且独立的非主面包装视图。",{"面标题":sides[0],"包装区域":frame}
     if len(fronts)!=1 or sides:
         return "unknown","未唯一确认包装主面。",regions
     regions["主面标题"] = fronts[0]
@@ -310,7 +320,7 @@ def main_face(rows, lines, log):
     return "unknown","已定位主面，但存在未获核实的外轮廓。",regions
 
 
-def tag_connection(rows, lines, log):
+def tag_connection(rows, lines, log, *, data=None, material=None):
     labels={"附签":"tag","HANGTAG":"tag","商品本体":"object","外包装":"object","OUTERPACKAGE":"object","PRODUCT":"object","CONNECTOR":"connector"}
     frames={}
     for s,b in lines:
@@ -321,8 +331,18 @@ def tag_connection(rows, lines, log):
                 return "unknown","标签或对象边界未唯一定位。",{}
             frames[key]=frame
     h,w=len(rows),len(rows[0])
+    jpeg = bool(data and data.startswith(b"\xff\xd8\xff"))
+    def sheet_clear(ignored):
+        if clear_face(rows,[0,0,w,h],255,ignored):
+            return True
+        if not jpeg:
+            return False
+        from .f02_identity import jpeg_clear_face
+        from .r035 import jpeg_surface_clear
+        return (jpeg_clear_face(rows,[0,0,w,h],255,ignored)
+                or jpeg_surface_clear(data,rows,[0,0,w,h],255,ignored))
     bounded=all(3<l<r<w-3 and 3<t<b<h-3 for l,t,r,b in frames.values())
-    clean=bounded and clear_face(rows,[0,0,w,h],255,list(frames.values()))
+    clean=bounded and sheet_clear(list(frames.values()))
     if set(frames)=={"tag","object"}:
         a,b=sorted(frames.values(),key=lambda x:x[0])
         if a[2]>=b[0]:
@@ -335,7 +355,7 @@ def tag_connection(rows, lines, log):
                 return "linked","同帧连续线触及附签及对象两个轮廓。",frames
             if link.get("occlusion_px"):
                 frames["遮挡"]=link["occlusion_px"]
-            if link.get("gap_px") and bounded and clear_face(rows,[0,0,w,h],255,
+            if link.get("gap_px") and bounded and sheet_clear(
                     [a,b,*([x,y,x+1,end] for x,y,end in stroke)]):
                 return "detached","两端可见且中间有完整间隙。",frames
         if clean:

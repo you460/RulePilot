@@ -10,7 +10,7 @@ from .certificate_pages import certificate_title
 from .b001_extract import ADMIN
 from .r026 import bounds,components
 from .f06_steps import thin_frame
-from .r008 import clear_panel
+from .r008 import clear_panel, jpeg_panel_clear
 from .r035 import opaque_patch
 from .r041 import glyphs
 
@@ -107,9 +107,16 @@ def inspect_page(data,material,log):
     inner=[panel[0]+4,panel[1]+4,panel[2]-4,panel[3]-4]
     l,t,r,bottom=inner
     stock=rows[t][l]
+    panel_bg=None
     if 175<=stock<250 and all(rows[y][l:r].count(stock)>.95*(r-l) for y in (t,bottom-1)):
         table=bytes(255 if i==stock else i for i in range(256))
         rows=[row.translate(table) for row in rows]
+    elif data.startswith(b"\xff\xd8\xff"):
+        from statistics import median
+        samples=list(rows[t][l:r])+list(rows[bottom-1][l:r])
+        med=round(median(samples)) if samples else 255
+        if 210<=med<=255 and sum(abs(v-med)<=5 for v in samples)>.92*len(samples):
+            panel_bg=med
     patch=opaque_patch(rows,inner)
     if patch:
         log["mask_px"]=patch
@@ -212,6 +219,6 @@ def inspect_page(data,material,log):
         accounted_ink=[*ink_masks,*aligned]
     else:
         accounted_ink=ink_masks
-    complete=bool(clear and len(accounted)==len(local) and clear_panel(rows,panel,accounted_ink))
+    complete=bool(clear and len(accounted)==len(local) and jpeg_panel_clear(data,rows,panel,accounted_ink,background=panel_bg))
     return StatusPage(source=ref(panel),identified=True,complete=complete,dates=dates,marks=marks,
                       basis="完整证件区域已检查。" if complete else "已定位证件，但局部读数或可见范围仍不完整。")

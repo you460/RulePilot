@@ -1,8 +1,10 @@
 """Local online image review for all built rules using the deployed, verified infer command."""
 import base64
 import binascii
+from collections import OrderedDict
 from copy import deepcopy
 from datetime import date
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -28,6 +30,24 @@ ROOT = Path(__file__).resolve().parents[3]
 LIMIT = 16 * 1024 * 1024
 slots = BoundedSemaphore(2)
 DEMO = ROOT / "pilots/b001-model"
+_REVIEW_CACHE: OrderedDict[str, dict] = OrderedDict()
+_REVIEW_CACHE_MAX = 64
+
+
+def _review_cache_key(task: dict, mode: str, selection) -> str:
+    manifest_file = ROOT / "artifacts/artifact_manifest.json"
+    manifest_tag = hashlib.sha256(manifest_file.read_bytes()).hexdigest()[:16] if manifest_file.is_file() else "none"
+    payload = {
+        "m": manifest_tag,
+        "r": task["rule_id"],
+        "v": task["rule_version"],
+        "d": task["review_date"],
+        "meta": task.get("metadata") or {},
+        "mats": [(x["role"], x["page_index"], x["media_type"], x.get("_sha256", "")) for x in task.get("_mat_digests", [])],
+        "mode": mode,
+        "ann": selection.model_dump() if selection else None,
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 class Page(BaseModel):
@@ -41,7 +61,7 @@ class Page(BaseModel):
 class FieldTarget(BaseModel):
     model_config = ConfigDict(extra="forbid")
     page_number: int = Field(ge=1, le=16)
-    field: Literal["型号", "材料编号"]
+    field: str = Field(min_length=1, max_length=64)
 
 
 class Review(BaseModel):
@@ -108,10 +128,11 @@ class GenericReview(BaseModel):
 def height_config():
     cache = os.getenv("RULEPILOT_R039_CACHE")
     port = os.getenv("RULEPILOT_R039_LOCAL_PORT", "")
+    has_key = bool(os.getenv("OPENAI_API_KEY") or os.getenv("DASHSCOPE_API_KEY"))
     return {
         "replay": cache if cache and Path(cache).is_absolute() and Path(cache).is_dir() else None,
         "loopback": port if port.isascii() and port.isdigit() and len(port) <= 5 and 1 <= int(port) <= 65535 else None,
-        "live": os.getenv("RULEPILOT_R039_ALLOW_LIVE") == "1" and bool(os.getenv("DASHSCOPE_API_KEY")),
+        "live": has_key and os.getenv("RULEPILOT_QWEN_LIVE", "1") != "0",
     }
 
 
@@ -326,8 +347,6 @@ def run(review):
     rule_id = getattr(review, "rule_id", "B001")
     selection = getattr(review, "annotation", None)
     if selection:
-        if rule_id != "B001":
-            raise HTTPException(422, "附加字段标注仅支持 B001 规则。")
         if selection.page_number > len(review.pages):
             raise HTTPException(422, "所选标注材料不存在，请重新选择材料页。")
     with tempfile.TemporaryDirectory(prefix="rulepilot-image-review-") as temp:
@@ -336,21 +355,33 @@ def run(review):
         inputs.mkdir()
         outputs.mkdir()
         task = prepare(review, inputs)
+        mat_digests = [
+            {"role": m["role"], "page_index": m["page_index"], "media_type": m["media_type"],
+             "_sha256": hashlib.sha256((inputs / m["relative_path"]).read_bytes()).hexdigest()}
+            for m in task["materials"]
+        ]
+        mode = getattr(review, "mode", "local")
+        ckey = _review_cache_key({**task, "_mat_digests": mat_digests}, mode, selection)
+        cached = _REVIEW_CACHE.get(ckey)
+        if cached is not None:
+            _REVIEW_CACHE.move_to_end(ckey)
+            cached_copy = deepcopy(cached)
+            cached_copy["cache_hit"] = True
+            return save_review(cached_copy, review)
         source, answer = inputs / "tasks.jsonl", outputs / "rows.jsonl"
         source.write_text(json.dumps(task, ensure_ascii=False) + "\n", "utf8")
         env = dict(os.environ)
-        for key in ("RULEPILOT_BUILD_RECEIPT", "RULEPILOT_QWEN_LIVE", "RULEPILOT_QWEN_CACHE", "DASHSCOPE_API_KEY"):
+        for key in ("RULEPILOT_BUILD_RECEIPT", "RULEPILOT_QWEN_LIVE", "RULEPILOT_QWEN_CACHE", "DASHSCOPE_API_KEY", "OPENAI_API_KEY"):
             env.pop(key, None)
         switches = []
-        mode = getattr(review, "mode", "local")
         if mode != "local":
-            if rule_id != "R039":
-                raise HTTPException(422, "当前仅 R039 支持切换外部识别路径。")
             config = height_config()
             if not config[mode]:
                 raise HTTPException(409, "所选路径当前不可用，请切换到本机审核。")
             if mode == "live":
-                env["DASHSCOPE_API_KEY"] = os.environ["DASHSCOPE_API_KEY"]
+                for env_k in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "DASHSCOPE_API_KEY"):
+                    if os.environ.get(env_k):
+                        env[env_k] = os.environ[env_k]
                 switches = ["--qwen-live"]
             elif mode == "loopback":
                 switches = ["--qwen-local-port", config[mode]]
@@ -395,20 +426,22 @@ def run(review):
             )
         if selection:
             extra["annotation"] = annotate_field(task, selection, source, outputs, env)
-        return save_review(
-            dict(
-                **extra,
-                task=task,
-                prediction=result,
-                rule_title=rule["title"],
-                trace_record=record,
-                rule_text=rule["rule_text"],
-                root_sha256=trace["root_sha256"],
-                model_answers=int(extra["route"]["source"] != "local") if "route" in extra else package_answers + len(reviewed_pages),
-                reviewed_pages=reviewed_pages,
-            ),
-            review,
+        review_payload = dict(
+            **extra,
+            task=task,
+            prediction=result,
+            rule_title=rule["title"],
+            trace_record=record,
+            rule_text=rule["rule_text"],
+            root_sha256=trace["root_sha256"],
+            model_answers=int(extra["route"]["source"] != "local") if "route" in extra else package_answers + len(reviewed_pages),
+            reviewed_pages=reviewed_pages,
+            cache_hit=False,
         )
+        _REVIEW_CACHE[ckey] = deepcopy(review_payload)
+        while len(_REVIEW_CACHE) > _REVIEW_CACHE_MAX:
+            _REVIEW_CACHE.popitem(last=False)
+        return save_review(review_payload, review)
 
 
 def _parse_payload(data: Any, request: Request):

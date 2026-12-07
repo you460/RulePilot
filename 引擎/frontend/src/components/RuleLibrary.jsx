@@ -107,7 +107,8 @@ export default function RuleLibrary({ batchId }) {
     [q, search] = useState(''),
     [key, select] = useState('B001@3.1');
   const [batch, setBatch] = useState(null),
-    [source, choose] = useState('built');
+    [source, choose] = useState('built'),
+    [panel, setPanel] = useState(batchId ? 'batches' : 'catalog');
   useEffect(() => {
     let active = true;
     request('/workbench/rules')
@@ -154,6 +155,50 @@ export default function RuleLibrary({ batchId }) {
   const selected = visible.find((x) => id(x.record) === key) || visible[0];
   return (
     <>
+      <nav className="tabs" aria-label="规则库功能">
+        {[
+          ['catalog', '规则目录'],
+          ['import', '导入规则包'],
+          ['build', '单条规则构建'],
+          ['batches', '批量构建（60条）'],
+        ].map(([k, label]) => (
+          <a
+            key={k}
+            href={'#/rules' + (k === 'catalog' ? '' : '/' + k)}
+            aria-current={panel === k ? 'page' : undefined}
+            onClick={(e) => {
+              e.preventDefault();
+              setPanel(k);
+            }}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+      {panel === 'import' && (
+        <section className="sheet pad">
+          <RuleImport
+            onImported={(b) => {
+              setBatch(b);
+              choose('imported');
+              search('');
+              select('');
+            }}
+          />
+        </section>
+      )}
+      {panel === 'build' && (
+        <section className="sheet pad">
+          <SingleBuild key={selected ? selected.record.rule_id + selected.record.version : 'default'} selected={selected?.record} />
+        </section>
+      )}
+      {panel === 'batches' && (
+        <section className="sheet pad">
+          <RuleBatches batchId={batchId} />
+        </section>
+      )}
+      {panel === 'catalog' && (
+      <>
       <div className="toolbar">
         <label className="search">
           <Icon name="search" />
@@ -194,17 +239,6 @@ export default function RuleLibrary({ batchId }) {
               </button>
             ))}
           </div>
-          <details className="inset">
-            <summary>导入规则包</summary>
-            <RuleImport
-              onImported={(b) => {
-                setBatch(b);
-                choose('imported');
-                search('');
-                select('');
-              }}
-            />
-          </details>
         </aside>
         {selected ? (
           <Detail item={selected} batchId={batchId} />
@@ -214,6 +248,8 @@ export default function RuleLibrary({ batchId }) {
           </div>
         )}
       </div>
+      </>
+      )}
     </>
   );
 }

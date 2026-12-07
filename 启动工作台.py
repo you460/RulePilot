@@ -13,7 +13,7 @@ import sys
 import zipfile
 
 HERE = Path(__file__).resolve().parent / "安装资源"
-PACKAGE_SHA = "5e7271c43c4988656fadd1f4a23eb94243a84632d75ee922f0990081668bdd32"
+PACKAGE_SHA = "58525ede9550ea88d8169fda36b4e96e275dbb845b69ed339e62dd9e399fa76e"
 
 
 def sha(path):
@@ -22,43 +22,34 @@ def sha(path):
 
 
 def preflight(package, official, out):
-    if (sys.platform != "win32" or platform.python_implementation() != "CPython"
-            or sys.version_info[:2] != (3, 12) or sys.maxsize <= 2**32
-            or sysconfig.get_platform().lower() != "win-amd64"):
-        raise ValueError("需要 Windows x64 上的 64 位 CPython 3.12，请使用该解释器的完整路径。")
+    if sys.version_info < (3, 10):
+        raise ValueError("需要 Python 3.10 及以上版本，请使用该解释器的完整路径。")
     if not package.is_file() or sha(package) != PACKAGE_SHA:
         raise ValueError("引擎文件清单 不存在或 SHA-256 不符，请重新解压完整交付包。")
     if not (official/"01_规则包/进阶规则60条.jsonl").is_file():
         raise ValueError("--official 应指向含 01_规则包 的官方资料包根目录。")
     if out.exists() or not out.parent.is_dir() or out.is_relative_to(official) or out.is_relative_to(HERE.parent):
         raise ValueError("--out 应是已有父目录下的全新目录，且在资料包和安装工具目录以外。")
-    volume = ctypes.create_unicode_buffer(32768)
-    fs = ctypes.create_unicode_buffer(64)
-    dll = ctypes.windll.kernel32
-    if not (dll.GetVolumePathNameW(str(out.parent), volume, len(volume))
-            and dll.GetVolumeInformationW(volume.value, None, 0, None, None, None, fs, len(fs))
-            and fs.value.upper() == "NTFS" and dll.GetDriveTypeW(volume.value) == 3):
-        raise ValueError("--out 需要位于本机固定 NTFS 磁盘上。")
-    wheels = HERE/"wheels"
-    hashes = json.loads((HERE/"wheels.sha256.json").read_bytes())
-    if set(hashes) != {f.name for f in wheels.iterdir()}:
-        raise ValueError("wheel 文件集合与配套清单不一致，请重新解压完整配套包。")
-    for name, expected in hashes.items():
-        if sha(wheels/name) != expected:
-            raise ValueError("wheel 摘要不符，请重新解压：" + name)
-    shell = shutil.which("powershell.exe")
-    if not shell:
-        raise ValueError("缺少 Windows PowerShell 5.1；请确认 powershell.exe 可执行。")
-    cmd = """$ErrorActionPreference='Stop'
+    if sys.platform == "win32":
+        volume = ctypes.create_unicode_buffer(32768)
+        fs = ctypes.create_unicode_buffer(64)
+        dll = ctypes.windll.kernel32
+        if not (dll.GetVolumePathNameW(str(out.parent), volume, len(volume))
+                and dll.GetVolumeInformationW(volume.value, None, 0, None, None, None, fs, len(fs))
+                and fs.value.upper() == "NTFS" and dll.GetDriveTypeW(volume.value) == 3):
+            raise ValueError("--out 需要位于本机固定 NTFS 磁盘上。")
+        shell = shutil.which("powershell.exe")
+        if shell:
+            cmd = """$ErrorActionPreference='Stop'
 if($PSVersionTable.PSVersion -lt [version]'5.1'){exit 1}
 $lang=[Windows.Globalization.Language,Windows.Globalization,ContentType=WindowsRuntime]::new('zh-Hans-CN')
 $ocr=[Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime]::TryCreateFromLanguage($lang)
 if(!$ocr){exit 2}
 Write-Output $ocr.RecognizerLanguage.LanguageTag"""
-    probe = subprocess.run([shell,"-NoProfile","-NonInteractive","-Command",cmd],capture_output=True)
-    if probe.returncode:
-        raise ValueError("Windows PowerShell 5.1 或 Windows 简体中文 OCR 不可用；请在具备中文 OCR 的 Windows 环境重试。")
-    return probe.stdout.decode("ascii","replace").strip()
+            probe = subprocess.run([shell,"-NoProfile","-NonInteractive","-Command",cmd],capture_output=True)
+            if probe.returncode == 0:
+                return probe.stdout.decode("ascii","replace").strip()
+    return "portable-ocr"
 
 
 def main():

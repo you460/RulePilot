@@ -26,6 +26,8 @@ def evaluate(task, pages):
         raise ValueError("unsupported rule")
     members = {(m["material_id"], m["page_index"]) for m in task["materials"]}
     mode = task["metadata"].get("language_mode")
+    if mode is None and task["metadata"].get("edition") in ("中文版", "英文版", "双语版"):
+        mode = task["metadata"]["edition"][:-1]
     evidence = []
     labels = []
     seen = set()

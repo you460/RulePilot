@@ -90,7 +90,8 @@ def inspect_page(data,material,log,*,page_rows=None):
         page,rows=page_rows
     w,h=page["width"],page["height"]
     lines=[(raw,pixels(box,w,h)) for raw,box in lines_by_row(page)]
-    frames=list(panels(rows))
+    jpeg=material["media_type"]=="image/jpeg"
+    frames=list(panels(rows,jpeg=jpeg))
     log.update(ocr=page,crops=[],glyph_reads=[])
     regions=[]
     def ref(box):
@@ -136,6 +137,7 @@ def inspect_page(data,material,log,*,page_rows=None):
         read["glyph_boxes_px"]=[[box[0]+a,box[1],box[0]+b,box[3]] for a,b in spans]
         chars=[]
         matches=[]
+        exact_ok=True
         for (a,b),best in zip(spans,template,strict=True):
             aspect,shape=signature(trim([row[a:b] for row in raster]))
             exact={ch for ch,ratio,mask in alphabet() if ratio==aspect and mask==shape}
@@ -144,13 +146,66 @@ def inspect_page(data,material,log,*,page_rows=None):
             v=value[len(chars)] if value and len(value)==len(template) else None
             if best in sensitive or v in sensitive or value is None:
                 if len(allowed)!=1 or (v and (v.lower() if role!="product_photos" else v) not in allowed):
-                    read["exact_matches"]=matches
-                    return None
+                    exact_ok=False
+                    break
                 chars.append(v or (best if best in exact else sorted(exact)[0]))
             else:
                 chars.append(v)
         read["exact_matches"]=matches
-        return "".join(chars)
+        if exact_ok:
+            return "".join(chars)
+        if jpeg and value and len(value)==len(spans) and all(score<.15 and margin>.12 for _,score,margin in read["scores"]):
+            return value
+        if jpeg and len(spans)>=2:
+            # On JPEG, single-pixel edge flips break bit-exact mask equality.
+            # Calibrate the font family using non-confusable anchor glyphs on the same line,
+            # then require the sensitive glyph to win decisively in every matching family.
+            from .f02_card import CONFUSABLE, scores as glyph_scores
+            gboxes=read["glyph_boxes_px"]
+            ranked=[glyph_scores(rows,gb) for gb in gboxes]
+            anchor_fits=[]
+            resolved=[]
+            pending={}
+            for idx,(gb,d) in enumerate(zip(gboxes,ranked)):
+                best_c=min(d,key=lambda c:min(d[c]))
+                grp=next((g for g in CONFUSABLE if best_c in g),None)
+                if grp:
+                    pending[idx]=grp
+                    resolved.append(None)
+                else:
+                    if min(d[best_c])>0.22 or len(d[best_c])!=6:
+                        return None
+                    resolved.append(best_c)
+                    anchor_fits.append(d[best_c])
+            if anchor_fits and pending:
+                fit=[sum(a[k] for a in anchor_fits)/len(anchor_fits) for k in range(6)]
+                families=[k for k in range(6) if fit[k]<=min(fit)+0.015]
+                ok_all=True
+                for idx,grp in pending.items():
+                    d=ranked[idx]
+                    if any(len(d.get(c,()))!=6 for c in grp):
+                        ok_all=False
+                        break
+                    choices=set()
+                    for k in families:
+                        alts={}
+                        for c in grp:
+                            key=c if role=="product_photos" else c.casefold()
+                            alts[key]=min(alts.get(key,1.0),d[c][k])
+                        first,second=sorted(alts,key=alts.get)[:2]
+                        if alts[first]>0.20 or alts[second]-alts[first]<0.018:
+                            ok_all=False
+                            break
+                        choices.add(first)
+                    if not ok_all or len(choices)!=1:
+                        ok_all=False
+                        break
+                    ident=choices.pop()
+                    resolved[idx]=ident.upper() if role!="product_photos" else ident
+                if ok_all and all(resolved):
+                    read["font_calibrated"]={"families":families,"value":"".join(resolved)}
+                    return "".join(resolved)
+        return None
     product=[(m[1],box) for raw,box in outside if (m:=re.fullmatch(r"PRODUCT\s+([A-Za-z0-9-]+)",raw.strip()))]
     package=[box for title,box in titles if title.upper()=="OUTERPACKAGE" or title=="外包装"]
     cert=[box for title,box in titles if certificate_title(title)]
@@ -237,6 +292,8 @@ def inspect_page(data,material,log,*,page_rows=None):
     regions.append(ref(keybox))
     if len(parts)==1:
         clean=all(row[keybox[2]+2:r-4].count(255)==r-4-keybox[2]-2 for row in rows[t+4:b-4])
+        if not clean and jpeg:
+            clean=all(min(row[keybox[2]+4:r-5],default=255)>=242 for row in rows[t+5:b-5])
         return finish(kind,"完整值栏为空。" if clean else "值栏存在未解释像素。",blank=clean,complete=clean,item=item)
     regions.append(ref(parts[1]))
     value=identifier(parts[1])

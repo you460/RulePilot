@@ -105,7 +105,8 @@ def observe(data,m):
         if ink is None:
             low=min(min(r[lane[0]:lane[2]]) for r in pixels[lane[1]:lane[3]])
             field['min_brightness']=low
-            if low>=240 and not any(reads):field.update(state='empty',basis='完整栏名右侧为连续亮底且双读无词')
+            floor=232 if m.get("media_type")=="image/jpeg" else 240
+            if low>=floor and not any(reads):field.update(state='empty',basis='完整栏名右侧为连续亮底且双读无词')
             continue
         patch=occlusion(pixels,ink)
         if patch:

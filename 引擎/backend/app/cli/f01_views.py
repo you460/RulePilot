@@ -44,7 +44,13 @@ def inspect_page(data, material, log):
     faces, fields = [], []
     # On this supported layout every view is independently outlined on a
     # clean sheet. Unexplained marks preclude an exhaustive negative finding.
+    jpeg = material["media_type"] == "image/jpeg"
     complete = bool(frames) and clear_face(rows,[0,0,w,h],255,list(frames))
+    if not complete and frames and jpeg:
+        from .f02_identity import jpeg_clear_face
+        from .r035 import jpeg_surface_clear
+        complete = (jpeg_clear_face(rows,[0,0,w,h],255,list(frames))
+                    or jpeg_surface_clear(data,rows,[0,0,w,h],255,list(frames)))
     face_complete = field_complete = complete
     for frame, lines in frames.items():
         l,t,r,b = frame
@@ -91,6 +97,9 @@ def inspect_page(data, material, log):
                     min(inside[2],box[2]+pad),min(inside[3],box[3]+pad)]
         known_boxes = [padded(box,.35) for _,box in lines]
         explained = clear_face(rows,inside,255,known_boxes)
+        if not explained and jpeg:
+            from .r008 import jpeg_panel_clear
+            explained = jpeg_panel_clear(data,rows,frame,known_boxes)
         field_complete &= explained
         face_complete &= explained
         for raw, box in lines:

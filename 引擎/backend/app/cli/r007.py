@@ -135,6 +135,23 @@ def flat_package(data, material, log, page, rows, fact):
     if from_board or physical:
         top_face=carton_top(rows,face)
         if not top_face:
+            if physical and material.get("media_type") == "image/jpeg":
+                from .f04_geometry import graphic_package_face
+                card = graphic_package_face(data, rows)
+                if (card and all(encloses(card, b) for _, b in primary)
+                        and any(b[3] < anchor[1] and len(printed(t)) >= 2 for t, b in primary)):
+                    fh = anchor[3] - anchor[1]
+                    win = [max(card[0] + 4, anchor[0] - fh), max(card[1] + 4, anchor[1] - fh),
+                           min(card[2] - 4, anchor[2] + fh), min(card[3] - 4, anchor[3] + fh)]
+                    band_ocr = recognize(data, material, win)
+                    page_m = model_lines(page)
+                    crop_m = model_lines(band_ocr)
+                    if (len(page_m) == 1 and len(crop_m) == 1
+                            and page_m[0][0] and normalize_model(page_m[0][0]) == normalize_model(crop_m[0][0])):
+                        log["package_px"] = list(card)
+                        log["carrier_basis"] = "graphic_package_card_corroborated_model"
+                        log["field_crop_px"] = win
+                        return fact("ok", "包装型号", "complete", anchor, [page_m[0][0]])
             return fact("carton_seams_unconfirmed",box=face)
         log["carton_rim_px"]=top_face
         if physical:
@@ -724,8 +741,13 @@ def inspect_task(task, job, trace, artifact_version):
         except (OSError, PathPolicyError) as exc:
             raise ExtractionFailure("material_access_error", material) from exc
         log["sha256"] = sha(data)
-        if material["media_type"] not in ("image/png", "image/jpeg"):
-            raise ExtractionFailure("unsupported_material_format", material)
+        from .media_loader import prepare_material_image
+        try:
+            data, _effective_mime = prepare_material_image(data, material)
+        except ValueError as exc:
+            raise ExtractionFailure(str(exc), material) from exc
+        if material["media_type"] == "application/pdf":
+            log["pdf_rendered_sha256"] = sha(data)
         from .qwen_units import supported
         if (job.get("vision_model") and task["rule_id"] in job["vision_rules"]
                 and (task["rule_id"] != "R039" or supported(task))):

@@ -105,7 +105,8 @@ def inspect_page(data,material,log):
                           basis=basis,**extra)
     if len(captions)>1:
         return result("包装页出现冲突面标题。")
-    frames=[f for f,_ in panels(rows)]
+    jpeg = material["media_type"] == "image/jpeg"
+    frames=[f for f,_ in panels(rows, jpeg=jpeg)]
     entries=[(raw,box,f) for raw,box in lines if KEY.match(raw) for f in frames if encloses(f,box)]
     if not entries and not any(KEY.match(raw) for raw,_ in lines):
         # Reuse the existing two-read text/coverage proof only for proving absence.

@@ -13,7 +13,7 @@ from app.rules.r050 import ComponentTable, Pair
 from .b001_extract import ExtractionFailure, lines_by_row, normalize, pixel_rows, pixels, recognize
 from .certificate_pages import certificate_title, printed_pairs
 from .r026 import components, bounds, is_disk
-from .r035 import opaque_patch, panels
+from .r035 import jpeg_surface_clear, opaque_patch, panels
 from .r021 import clear_face
 
 
@@ -208,7 +208,7 @@ def sampled_disk(spans,box):
     return disagreement<=.055*count
 
 
-def confirmed_resampled_dot(rows,box):
+def confirmed_resampled_dot(rows,box,*,jpeg=False):
     """Check that the dark core and antialiased contour describe the same isolated disk."""
     l,t,r,b=box
     area=[row[l:r] for row in rows[t:b]]
@@ -229,14 +229,18 @@ def confirmed_resampled_dot(rows,box):
     x0,y0,x1,y1=outlines[-1]
     if min(x0,y0,r-l-x1,b-t-y1)<3:
         return False
+    tol=12 if jpeg else 0
     for y,row in enumerate(area):
         outside=row[:x0-2]+row[x1+2:] if y0-2<=y<y1+2 else row
-        if outside.count(shade)!=len(outside):
+        if tol:
+            if any(abs(v-shade)>tol for v in outside):
+                return False
+        elif outside.count(shade)!=len(outside):
             return False
     return True
 
 
-def cell_state(rows,box):
+def cell_state(rows,box,*,jpeg=False):
     l,t,r,b=box
     area=[row[l:r] for row in rows[t:b]]
     shade=area[0][0]
@@ -244,15 +248,21 @@ def cell_state(rows,box):
         return None
     if all(row.count(shade)==len(row) for row in area):
         return False
+    if jpeg and all(min(row)>=max(215,shade-10) and max(row)<=min(255,shade+10) for row in area):
+        return False
     dark=components(area,re.compile(rb"[\x00-\x78]+"))
     if len(dark)!=1 or not is_disk(dark[0],bounds(dark[0])):
         return None
     x0,y0,x1,y1=bounds(dark[0])
     if min(x0,y0,len(area[0])-x1,len(area)-y1)<2:
         return None
+    tol=12 if jpeg else 0
     for y,row in enumerate(area):
         rest=row[:max(0,x0-1)]+row[x1+1:] if y0-1<=y<=y1 else row
-        if rest.count(shade)!=len(rest):
+        if tol:
+            if any(abs(v-shade)>tol for v in rest):
+                return None
+        elif rest.count(shade)!=len(rest):
             return None
     return True
 
@@ -339,6 +349,7 @@ def inspect_page(data,material,log):
         if value and not re.search(r"[A-Za-z0-9]",value):
             value=None
         return value,ref(ink_box(rows,box) or box)
+    jpeg=material["media_type"]=="image/jpeg"
     grids=grid(rows)
     interpolated=not grids
     if interpolated:
@@ -396,8 +407,8 @@ def inspect_page(data,material,log):
             for j,(xa,xb) in enumerate(zip(xs,xs[1:])):
                 box=[xa[1],ya[1],xb[0],yb[0]]
                 interior=ruling_interior(rows,box) if interpolated else box
-                state=cell_state(rows,interior)
-                if state is None and interpolated and confirmed_resampled_dot(rows,interior):
+                state=cell_state(rows,interior,jpeg=jpeg)
+                if state is None and (interpolated or jpeg) and confirmed_resampled_dot(rows,interior,jpeg=jpeg):
                     state=True
                 l,t,r,b=interior
                 shade=rows[t][l]
@@ -409,7 +420,7 @@ def inspect_page(data,material,log):
         return ComponentTable(source=ref([left,top,right,bottom]),identified=True,complete=bool(complete),
                               layout="行组件、列型号的点标矩阵",complete_axes=bool(unique_axes),cells=cells,**pagination)
 
-    frames=list(panels(rows))
+    frames=list(panels(rows,jpeg=jpeg))
     if len(frames)!=1:
         return unknown("未定位唯一完整箭头表")
     frame,(face,shade)=frames[0]
@@ -442,5 +453,6 @@ def inspect_page(data,material,log):
                           model=v,model_source=vr,marked=True))
         complete=complete and bool(k and v)
     admin=[box for s,box in lines if re.fullmatch(r"运输记录[0-9]+批次备注[A-Za-z0-9]+",s)]
-    complete=complete and clear_face(rows,face,shade,[frame,*admin])
+    face_ok=clear_face(rows,face,shade,[frame,*admin]) or (jpeg and jpeg_surface_clear(data,rows,face,shade,[frame,*admin]))
+    complete=complete and face_ok
     return ComponentTable(source=ref(frame),identified=bool(cells),complete=bool(complete),layout="左侧组件 ID → 右侧型号",cells=cells,**pagination)

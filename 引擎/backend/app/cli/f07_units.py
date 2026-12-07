@@ -235,7 +235,7 @@ def inspect_page(data, material, log, *, height=False, capacity=False):
         rows = pixel_rows(ocr)
         decoded = ocr, rows
     page = read_package(data, material, log, decoded=decoded)
-    if height and decoded is not None and not page.package:
+    if height and decoded is not None and (not page.package or "graphic_card_px" in log):
         fallback = flat_height(data, material, log, page, ocr, rows)
         if fallback:
             return fallback
@@ -372,9 +372,10 @@ def height_interval(ocr):
     return matches[0] if len(matches) == 1 else None
 
 
-def on_outer_stock(rows, bounds):
+def on_outer_stock(rows, bounds, *, data=None, jpeg=False):
     """Require the field's stock to reach the face edge on both axes."""
-    face = single_flat_face(rows)
+    from .f04_geometry import graphic_package_face
+    face = single_flat_face(rows) or (jpeg and graphic_package_face(data, rows))
     if not face:
         return False
     left, top, right, bottom = face
@@ -386,11 +387,12 @@ def on_outer_stock(rows, bounds):
     left, top, right, bottom = left + 3, top + 3, right - 3, bottom - 3
     corners = [(x, y) for x in (x0, x1) for y in (y0, y1)]
     shade = rows[y0][x0]
-    if any(rows[y][x] != shade for x, y in corners):
+    tol = 10 if jpeg else 0
+    if any(abs(rows[y][x] - shade) > tol for x, y in corners):
         return False
 
     def has_side_stroke(columns):
-        return any(sum(rows[y][x] != shade for y in range(y0, y1 + 1)) >= .9 * (y1 - y0 + 1)
+        return any(sum(abs(rows[y][x] - shade) > tol for y in range(y0, y1 + 1)) >= .9 * (y1 - y0 + 1)
                    for x in columns)
 
     if has_side_stroke(range(left + 1, x0)) and has_side_stroke(range(x1 + 1, right - 1)):
@@ -408,7 +410,10 @@ def on_outer_stock(rows, bounds):
             continue
         visited.add((col, row))
         x, y = left + col * size, top + row * size
-        if any(line[x:x + size].count(shade) != size for line in rows[y:y + size]):
+        if jpeg:
+            if any(abs(v - shade) > tol for line in rows[y:y + size] for v in line[x:x + size]):
+                continue
+        elif any(line[x:x + size].count(shade) != size for line in rows[y:y + size]):
             continue
         pending_corners.discard((col, row))
         side |= col in (0, width - 1)
@@ -430,7 +435,8 @@ def flat_height(data, material, log, page, ocr, rows):
         return None
     value, bounds = field
     x, y, right, bottom = bounds
-    if not on_outer_stock(rows, (x - 6, y - 6, right + 6, bottom + 6)):
+    jpeg = material.get("media_type") == "image/jpeg"
+    if not on_outer_stock(rows, (x - 6, y - 6, right + 6, bottom + 6), data=data, jpeg=jpeg):
         return None
     crop_box = [max(0, x - 20), max(0, y - 15), min(width, right + 20), min(height, bottom + 15)]
     crop = recognize(data, material, crop_box)
