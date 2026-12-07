@@ -1,0 +1,228 @@
+"""B001 batch adapter. The launcher selects a previously captured build receipt."""
+from dataclasses import asdict
+import io
+import os
+from pathlib import Path
+from time import perf_counter
+from uuid import uuid4
+
+from app.protocol.io import dumps, loads, read_jsonl, write_jsonl
+from app.protocol.validation import validate_semantics
+from app.security.path_policy import PathPolicy, authorize_output, create_output
+from .official import official_root
+from .runtime import ARTIFACT_KEYS, RULE_FACTS_CONTRACTS, BuildError, MAX_BYTES, read_bytes, safe_path, sha
+
+
+def tasks_from(data):
+    def check(row, line):
+        validate_semantics("input", row, line=line)
+    tasks = read_jsonl(io.BytesIO(data), check=check)
+    if len({t["audit_unit_id"] for t in tasks}) != len(tasks):
+        raise BuildError("duplicate_input_unit")
+    return tasks
+
+
+def evaluate(task, facts, versions, trace_id):
+    from app.rules.b001 import evaluate_b001
+    return evaluate_b001(task, facts, artifact_version=versions[task["rule_version"]], trace_id=trace_id)
+
+
+def execute_tasks(job, versions):
+    """Invoked by the verified child inside its runtime locks and import guard."""
+    from .b001_extract import extract, ExtractionFailure
+    data = read_bytes(job["input"])
+    if sha(data) != job["input_sha256"]:
+        raise BuildError("input_changed")
+    selected = None
+    if "targets" in job:
+        from .annotate import targets_from
+        target_bytes = read_bytes(job["targets"])
+        if sha(target_bytes) != job["targets_sha256"]:
+            raise BuildError("targets_changed")
+        selected = {}
+        for target in targets_from(target_bytes):
+            selected.setdefault(target["audit_unit_id"], set()).add((target["material_id"], target["page_index"]))
+    records = []
+    ocr_cache = {}
+    answer_cache = {}
+    glyph_cache = {}
+    for task in tasks_from(data):
+        if selected is not None and task["audit_unit_id"] not in selected:
+            continue
+        version = task["rule_version"]
+        trace = dict(audit_unit_id=task["audit_unit_id"], rule_id=task["rule_id"],
+                     rule_version=version, trace_id=uuid4().hex, observations=[])
+        records.append(trace)
+        key = ARTIFACT_KEYS.get((task["rule_id"], version))
+        if key not in versions or (selected is not None and task["rule_id"] not in {"B001","R050"}):
+            trace["failure"] = "no_executed_manifest_entry"
+            continue
+        started = perf_counter()
+        try:
+            if task["rule_id"] in RULE_FACTS_CONTRACTS or task["rule_id"] in {"R019", "R020", "R013", "R015", "R016", "R017", "R018", "R005", "R007", "R008", "R010", "R014", "R021", "R026", "R035", "R041", "R048", "R009", "R011", "R012", "R001", "R004", "R002", "R006", "R003", "R050", "R060","R022","R023","R024"}:
+                from .r007 import inspect_task
+                row = inspect_task(task, job, trace, versions[key])
+            else:
+                options = {"review_evidence": True} if version in job.get("b001_review_versions", ()) else {}
+                from app.rules.b001_requirements import THRESHOLDS
+                trace["threshold_mm"] = THRESHOLDS[version]
+                facts = extract(task, Path(job["input"]).parent, job["output_root"], trace["observations"],
+                            annotation_pages=selected[task["audit_unit_id"]] if selected is not None else (),
+                            ocr_cache=ocr_cache, artifact_version=versions[key], **options)
+                report = evaluate(task, facts, versions, trace["trace_id"])
+                if "package_replay" in job:
+                    from .b001_model_fields import review_package
+                    trace["local_label"] = report.prediction["label"]
+                    report, facts, trace["package_replay"] = review_package(
+                        task, facts, trace["observations"], report, job, answer_cache, versions)
+                from .b001_proof_glyph import recheck
+                report, facts, glyph_event = recheck(task, facts, trace["observations"], report, job, versions, glyph_cache)
+                if glyph_event is not None:
+                    trace["proof_glyph_review"] = glyph_event
+                if (selected is None and report.prediction["label"] == "ambiguous"
+                        and "B001" in job.get("vision_rules", ()) and (job.get("qwen_cache") or job.get("qwen_spool"))):
+                    from .b001_visual_review import corroborate
+                    visual = corroborate(task, facts, trace["observations"], job)
+                    if visual is not None:
+                        candidate = evaluate(task, visual, versions, trace["trace_id"])
+                        if candidate.prediction["label"] in ("pass","reject"):
+                            report, facts = candidate, visual
+                            trace["b001_visual_review"] = True
+                trace["facts"] = facts
+                diagnostic = asdict(report)
+                row = diagnostic.pop("prediction")
+                trace["diagnostic"] = diagnostic
+            row["latency_ms"] = (perf_counter() - started) * 1000
+            validate_semantics("output", row, task=task, expected_artifact_version=versions[key])
+        except BuildError:
+            raise
+        except Exception as exc:
+            if selected is not None and not isinstance(exc, ExtractionFailure):
+                trace.update(failure="annotation_executor_failed", failure_type=type(exc).__name__)
+                continue
+            if not isinstance(exc, ExtractionFailure):
+                trace["failure_type"] = type(exc).__name__
+                source = task["materials"][0] if task["materials"] else {"material_id": None, "page_index": None}
+                exc = ExtractionFailure("unit_execution_failed", source)
+            trace.update(failure=exc.code, failure_source=exc.source)
+            row = {key: task[key] for key in ("audit_unit_id", "rule_id", "rule_version")}
+            row.update(execution_status="error", label=None, applicability=None, evidence=[],
+                       reason_code="execution_error", reason=exc.code, error_code=exc.code,
+                       artifact_version=versions[key], trace_id=trace["trace_id"], cost_units=None)
+            row["latency_ms"] = (perf_counter() - started) * 1000
+            validate_semantics("output", row, task=task, expected_artifact_version=versions[key])
+        trace["prediction"] = row
+    return records
+
+
+def write_result(policy, name, data):
+    with authorize_output(policy, name) as token, create_output(token) as stream:
+        stream.write(data)
+
+
+def verified_batch(input_file, artifacts, out, targets_file=None, *, receipt_path=None, qwen_cache=None, qwen_live=False, qwen_local_port=None, package_replay=None):
+    from .build import run_verified_build
+    selected = receipt_path or os.environ.get("RULEPILOT_BUILD_RECEIPT")
+    if not selected:
+        raise BuildError("trusted_build_receipt_required")
+    receipt_path = safe_path(selected)
+    source = safe_path(input_file)
+    root = safe_path(artifacts)
+    output = Path(os.path.abspath(out))
+    target = safe_path(output.parent)
+    # Use disjoint host-controlled directories. Never publish in inputs, trust or artifacts.
+    protected = (source.parent, root, receipt_path.parent, official_root())
+    targets_path = safe_path(targets_file) if targets_file is not None else None
+    if targets_path is not None:
+        protected += (targets_path.parent,)
+    if any(target.is_relative_to(p) or p.is_relative_to(target) for p in protected):
+        raise BuildError("output_root_not_independent")
+    if any(receipt_path.is_relative_to(p) for p in (source.parent, root) + ((targets_path.parent,) if targets_path else ())):
+        raise BuildError("external_receipt_required")
+    receipt = loads(read_bytes(receipt_path))
+    if not isinstance(receipt, dict) or receipt.get("status") != "complete":
+        raise BuildError("invalid_build_receipt")
+    data = read_bytes(source)
+    tasks = tasks_from(data)
+    job = dict(input=str(source), input_sha256=sha(data), output_root=str(target))
+    if package_replay:
+        from .b001_model_fields import verified_receipt
+        folder, receipt_file, digest, mode = package_replay
+        folder, receipt_file = safe_path(folder), safe_path(receipt_file)
+        if (mode not in {"all", "demand"} or not folder.is_dir()
+                or any(folder.is_relative_to(p) or p.is_relative_to(folder) for p in (*protected, target))
+                or any(receipt_file.is_relative_to(p) for p in (source.parent, root, target))):
+            raise BuildError("invalid_model_replay_root")
+        job["package_replay"] = dict(answers=str(folder), mode=mode, receipt=verified_receipt(receipt_file, digest, sha(data)))
+    if qwen_cache:
+        cache = safe_path(qwen_cache)
+        if not cache.is_dir() or any(cache.is_relative_to(p) or p.is_relative_to(cache) for p in (*protected, target)):
+            raise BuildError("invalid_vision_cache_root")
+        job["qwen_cache"] = str(cache)
+    job["qwen_live"] = qwen_live
+    if qwen_local_port is not None:
+        job["qwen_local_port"] = qwen_local_port
+    targets = None
+    if targets_path:
+        from .annotate import targets_from
+        target_bytes = read_bytes(targets_path)
+        targets = targets_from(target_bytes)
+        job.update(targets=str(targets_path), targets_sha256=sha(target_bytes))
+        units = {t["audit_unit_id"] for t in targets}
+        tasks = [task for task in tasks if task["audit_unit_id"] in units]
+    loaded, result = run_verified_build(root, config=receipt_path.with_name("config.json"),
+                                        expected_root_sha256=receipt.get("root_sha256"), job=job)
+    versions = dict(loaded.artifact_versions)
+    records = result["records"]
+    rows = []
+    for task, trace in zip(tasks, records, strict=True):
+        if trace["audit_unit_id"] != task["audit_unit_id"]:
+            raise BuildError("worker_unit_mismatch")
+        if "prediction" in trace:
+            row = trace.pop("prediction")
+            if row["audit_unit_id"] != task["audit_unit_id"] or row["trace_id"] != trace["trace_id"]:
+                raise BuildError("worker_prediction_mismatch")
+            rows.append(row)
+        elif ARTIFACT_KEYS.get((task["rule_id"], task["rule_version"])) in versions and not (targets is not None and trace.get("failure")):
+            raise BuildError("worker_prediction_missing")
+
+    trace_data = dict(root_sha256=loaded.root_sha256, artifact_versions=versions,
+                      input_sha256=job["input_sha256"], verified=result["verified"],
+                      loaded_modules=result["loaded_modules"], records=records, model_calls=result.get("model_calls", []))
+    if targets is not None:
+        trace_data["targets_sha256"] = job["targets_sha256"]
+    return source, target, output, tasks, targets, rows, trace_data
+
+
+def infer(input_file, artifacts, out, *, qwen_cache=None, qwen_live=False, qwen_local_port=None, package_replay=None):
+    started = perf_counter()
+    source, target, output, tasks, _, rows, trace = verified_batch(input_file, artifacts, out, qwen_cache=qwen_cache, qwen_live=qwen_live, qwen_local_port=qwen_local_port, package_replay=package_replay)
+    trace["resources"] = dict(scope="verified_batch", elapsed_ms=(perf_counter()-started)*1000,
+                              scheduled_units=len(tasks), model_calls=len(trace["model_calls"]),
+                              cache_replay_observations=sum(o.get("vision", {}).get("mode")=="replay"
+                                  for record in trace["records"] for o in record["observations"]),
+                              cost_usd=None)
+    records = {r["audit_unit_id"]: r for r in trace["records"]}
+    for record in records.values():
+        record["model_call_count"] = 0
+        record["model_call_keys"] = []
+    for event in trace["model_calls"]:
+        records[event["consumers"][0]["audit_unit_id"]]["model_call_count"] += 1
+        for unit in {item["audit_unit_id"] for item in event["consumers"]}:
+            records[unit]["model_call_keys"].append(event["cache_key"])
+    original = {task["audit_unit_id"]: task for task in tasks}
+    versions = trace["artifact_versions"]
+
+    def check(row, line):
+        task = original[row["audit_unit_id"]]
+        validate_semantics("output", row, task=task, expected_artifact_version=versions[ARTIFACT_KEYS[task["rule_id"], task["rule_version"]]], line=line)
+
+    predictions = io.BytesIO()
+    write_jsonl(predictions, rows, check=check)
+    trace_name = output.name + "." + uuid4().hex + ".trace.json"
+    trace_data = dumps(trace)
+    with PathPolicy(source.parent, target, (), MAX_BYTES, MAX_BYTES) as policy:
+        write_result(policy, trace_name, trace_data)
+        write_result(policy, output.name, predictions.getvalue())
+    return dict(predictions=len(rows), missing=len(tasks)-len(rows),
+                errors=sum(r["execution_status"] == "error" for r in rows), trace=str(target / trace_name))

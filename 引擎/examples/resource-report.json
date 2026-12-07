@@ -1,0 +1,8 @@
+{
+  "scope": "verified_batch",
+  "elapsed_ms": 151790.92859999946,
+  "scheduled_units": 64,
+  "model_calls": 0,
+  "cache_replay_observations": 4,
+  "cost_usd": null
+}

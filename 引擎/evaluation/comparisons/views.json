@@ -1,0 +1,243 @@
+{
+  "paired": {
+    "scope_count": 4,
+    "baseline_versions": {
+      "TEST@1.0": "synthetic-base-1.0",
+      "TEST@2.0": "synthetic-base-2.0"
+    },
+    "candidate_versions": {
+      "TEST@1.0": "synthetic-next-1.0",
+      "TEST@2.0": "synthetic-next-2.0"
+    },
+    "rows": [
+      {
+        "id": "synthetic-0",
+        "baseline": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "1.0",
+            "artifact_version": "synthetic-base-1.0",
+            "label": "reject",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "1.0",
+            "artifact_version": "synthetic-next-1.0",
+            "label": "pass",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [],
+        "group": "fixed",
+        "decision_changed": true
+      },
+      {
+        "id": "synthetic-1",
+        "baseline": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "1.0",
+            "artifact_version": "synthetic-base-1.0",
+            "label": "reject",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "1.0",
+            "artifact_version": "synthetic-next-1.0",
+            "label": "pass",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [],
+        "group": "new_error",
+        "decision_changed": true
+      },
+      {
+        "id": "synthetic-2",
+        "baseline": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "2.0",
+            "artifact_version": "synthetic-base-2.0",
+            "label": "pass",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "2.0",
+            "artifact_version": "synthetic-next-2.0",
+            "label": "pass",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [],
+        "group": "unchanged",
+        "decision_changed": false
+      },
+      {
+        "id": "synthetic-3",
+        "baseline": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "2.0",
+            "artifact_version": "synthetic-base-2.0",
+            "label": "pass",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "2.0",
+            "artifact_version": "synthetic-next-2.0",
+            "label": "ambiguous",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [],
+        "group": "unchanged",
+        "decision_changed": true
+      }
+    ]
+  },
+  "incomplete": {
+    "scope_count": 4,
+    "baseline_versions": {
+      "TEST@1.0": "synthetic-base-1.0",
+      "TEST@2.0": "synthetic-base-2.0"
+    },
+    "candidate_versions": {
+      "TEST@1.0": "synthetic-next-1.0",
+      "TEST@2.0": "synthetic-next-2.0"
+    },
+    "rows": [
+      {
+        "id": "synthetic-0",
+        "baseline": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "1.0",
+            "artifact_version": "synthetic-base-1.0",
+            "label": "reject",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "1.0",
+            "artifact_version": "synthetic-next-1.0",
+            "label": "pass",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [],
+        "group": "fixed",
+        "decision_changed": true
+      },
+      {
+        "id": "synthetic-1",
+        "baseline": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "1.0",
+            "artifact_version": "synthetic-base-1.0",
+            "label": "reject",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "1.0",
+            "artifact_version": "synthetic-base-1.0",
+            "label": "pass",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [
+          "candidate/artifact_version_not_executed"
+        ],
+        "group": "new_error",
+        "decision_changed": null
+      },
+      {
+        "id": "synthetic-2",
+        "baseline": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "2.0",
+            "artifact_version": "synthetic-base-2.0",
+            "label": "pass",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [],
+        "issues": [
+          "candidate/missing"
+        ],
+        "group": "new_error",
+        "decision_changed": null
+      },
+      {
+        "id": "synthetic-3",
+        "baseline": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "2.0",
+            "artifact_version": "synthetic-base-2.0",
+            "label": "pass",
+            "applicability": "applicable"
+          }
+        ],
+        "candidate": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "2.0",
+            "artifact_version": "synthetic-next-2.0",
+            "label": "ambiguous",
+            "applicability": "applicable"
+          },
+          {
+            "rule_id": "TEST",
+            "rule_version": "2.0",
+            "artifact_version": "synthetic-next-2.0",
+            "label": "ambiguous",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [
+          "candidate/duplicate_output"
+        ],
+        "group": "unchanged",
+        "decision_changed": null
+      },
+      {
+        "id": "synthetic-extra",
+        "baseline": [],
+        "candidate": [
+          {
+            "rule_id": "TEST",
+            "rule_version": "1.0",
+            "artifact_version": "synthetic-next-1.0",
+            "label": "pass",
+            "applicability": "applicable"
+          }
+        ],
+        "issues": [
+          "outside_scope"
+        ],
+        "group": "excluded",
+        "decision_changed": null
+      }
+    ]
+  }
+}

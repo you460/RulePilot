@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.3.1",
+  "feedback_id": "narrow",
+  "base_artifact_sha256": "ebe2a4aa07e3d96d1e99da5a7c3ae544dc8c03b8e82b37007c7dc5140de432ae",
+  "items": [
+    {
+      "packet_id": "review-3.0",
+      "audit_unit_id": "independent-closed-3.0",
+      "teacher_proposal": "复核包装标签的型号缺失与作废状态",
+      "teacher_source": "local_synthetic_review"
+    }
+  ]
+}

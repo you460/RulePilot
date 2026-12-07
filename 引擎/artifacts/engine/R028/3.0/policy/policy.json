@@ -1,0 +1,1 @@
+{"dependency_policy":"exact installed payload and verified source bytes","fact_input":"local Windows OCR zh-Hans-CN","facts_contract":"list[MeasurePage]","failure_policy":"fail closed; no implicit fallback","profile":"r028-fixed-runtime-v1","rollout":"no activation or rollback implemented in CLI-1","unresolved_boundary":"unknown or incomplete target region"}
