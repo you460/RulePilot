@@ -748,8 +748,10 @@ def inspect_task(task, job, trace, artifact_version):
             raise ExtractionFailure(str(exc), material) from exc
         if material["media_type"] == "application/pdf":
             log["pdf_rendered_sha256"] = sha(data)
+        from .qwen_generic import DEDICATED_VISION_RULES
         from .qwen_units import supported
         if (job.get("vision_model") and task["rule_id"] in job["vision_rules"]
+                and task["rule_id"] in DEDICATED_VISION_RULES
                 and (task["rule_id"] != "R039" or supported(task))):
             from .qwen import visual_fact
             try:
@@ -766,6 +768,18 @@ def inspect_task(task, job, trace, artifact_version):
             facts.append(reader(data, material, log))
     trace["facts"] = [f.model_dump(exclude_none=True) for f in facts]
     row = prediction(task, facts, artifact_version, trace["trace_id"])
+    if (row.get("label") == "ambiguous"
+            and job.get("vision_model")
+            and task["rule_id"] in job.get("vision_rules", ())
+            and (job.get("qwen_cache") or job.get("qwen_spool"))):
+        from .qwen_generic import corroborate_generic
+        corroborated = corroborate_generic(task, facts, row, trace["observations"], job, artifact_version, trace["trace_id"])
+        if corroborated is not None:
+            new_row, new_facts, review_mode = corroborated
+            row = new_row
+            trace["generic_visual_review"] = review_mode
+            if new_facts is not None:
+                trace["facts"] = [f.model_dump(exclude_none=True) for f in new_facts]
     if task["rule_id"] == "R027" and facts and not row["evidence"]:
         from app.rules.r027 import QUOTE
         material = task["materials"][0]

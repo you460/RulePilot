@@ -80,6 +80,69 @@ def test_artifacts_manifest_integrity():
     print(f"[PASS] artifacts manifest verified ({len(entries)}/62 entries)")
 
 
+def test_generic_vlm_fallback_all_51_rules():
+    import hashlib
+    import tempfile
+    from app.cli.qwen_gateway import cache_name
+    from app.cli.qwen_generic import DEDICATED_VISION_RULES, corroborate_generic
+    from app.cli.runtime import RULE_PAIRS
+
+    all_rules = sorted({r for r, _ in RULE_PAIRS.values()})
+    generic_rules = [r for r in all_rules if r not in DEDICATED_VISION_RULES]
+    assert len(DEDICATED_VISION_RULES) == 10 and len(generic_rules) == 51
+    model = "qwen3.6-plus"
+    img_sha = hashlib.sha256(b"acceptance-test-image").hexdigest()
+    mat = {"material_id": "m1", "page_index": 1, "role": "package_photos", "relative_path": "a.png", "media_type": "image/png"}
+    local_amb = {"label": "ambiguous", "reason_code": "ambiguous"}
+
+    with tempfile.TemporaryDirectory() as td:
+        job = {"vision_model": model, "vision_rules": all_rules, "qwen_cache": td}
+
+        def put(rule, ans):
+            fn = cache_name(model, prompt_for(rule), img_sha)
+            rec = {
+                "model": model,
+                "image_sha256": img_sha,
+                "response": {
+                    "id": "req-acc",
+                    "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(ans, ensure_ascii=False)}}],
+                },
+            }
+            (Path(td) / fn).write_text(json.dumps(rec, ensure_ascii=False), encoding="utf-8")
+
+        put("R008", {
+            "carrier": "outer_package", "complete": True, "occluded": False,
+            "fields": [{"name": "组件型号", "value": "A-1", "box": [100, 100, 300, 150]}],
+            "warnings": [], "symbols": [], "verdict_hint": "ambiguous", "reason": "可见组件型号A-1",
+        })
+        t_r008 = {"audit_unit_id": "u-r008", "sample_id": "s1", "rule_id": "R008", "rule_version": "3.0",
+                  "review_date": "2026-01-01", "metadata": {"declared_component_models": ["A-1"]}, "materials": [mat]}
+        res = corroborate_generic(t_r008, [], local_amb, [{"sha256": img_sha}], job, "v1", "tr-r008")
+        assert res is not None and res[0]["label"] == "pass" and res[2] == "structured_fact_reeval"
+
+        for r in generic_rules:
+            put(r, {
+                "carrier": "outer_package", "complete": True, "occluded": False,
+                "fields": [{"name": "核验要素", "value": "完整清晰", "box": [10, 10, 500, 200]}],
+                "warnings": [], "symbols": ["外包装正视图完整"],
+                "verdict_hint": "pass", "reason": "完整且清晰满足规则要求",
+            })
+            t = {"audit_unit_id": f"u-{r}", "sample_id": "s1", "rule_id": r, "rule_version": "3.0",
+                 "review_date": "2026-01-01", "metadata": {}, "materials": [mat]}
+            out = corroborate_generic(t, [], local_amb, [{"sha256": img_sha}], job, "v1", f"tr-{r}")
+            assert out is not None and out[0]["label"] in ("pass", "reject"), f"Failed generic VLM fallback for {r}"
+
+        put("R019", {
+            "carrier": "outer_package", "complete": True, "occluded": True,
+            "fields": [{"name": "正面", "value": "被遮挡"}], "warnings": [], "symbols": [],
+            "verdict_hint": "reject", "reason": "遮挡",
+        })
+        t_occ = {"audit_unit_id": "u-occ", "sample_id": "s1", "rule_id": "R019", "rule_version": "3.0",
+                 "review_date": "2026-01-01", "metadata": {}, "materials": [mat]}
+        assert corroborate_generic(t_occ, [], local_amb, [{"sha256": img_sha}], job, "v1", "tr-occ") is None
+    print(f"[PASS] Generic VLM fallback & occlusion guard verified for all {len(generic_rules)}/51 rules")
+
+
 def main():
     test_catalog_covers_all_61_rules()
     test_vlm_prompts_and_params_all_61_rules()
@@ -87,6 +150,7 @@ def main():
     test_annotation_and_modes_generalized()
     test_frontend_dist_built()
     test_artifacts_manifest_integrity()
+    test_generic_vlm_fallback_all_51_rules()
     print("ALL 61-RULE ACCEPTANCE CHECKS PASSED!")
 
 

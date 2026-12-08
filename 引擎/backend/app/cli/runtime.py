@@ -171,7 +171,7 @@ PROJECT_FILES = (
     "backend/app/cli/r021.py", "backend/app/rules/r021.py",
     "backend/app/cli/r014.py", "backend/app/rules/r014.py",
     "backend/app/cli/r010.py", "backend/app/rules/r010.py",
-    "backend/app/cli/qwen_warning.py", "backend/app/cli/qwen_identity.py", "backend/app/cli/qwen_document.py", "backend/app/cli/qwen_units.py", "backend/app/cli/height_review.py", "backend/app/cli/qwen_gateway.py", "backend/app/cli/qwen.py", "backend/app/cli/r008.py", "backend/app/cli/r007.py", "backend/app/rules/advanced_f02.py",
+    "backend/app/cli/qwen_warning.py", "backend/app/cli/qwen_identity.py", "backend/app/cli/qwen_document.py", "backend/app/cli/qwen_units.py", "backend/app/cli/height_review.py", "backend/app/cli/qwen_gateway.py", "backend/app/cli/qwen_generic.py", "backend/app/cli/qwen.py", "backend/app/cli/r008.py", "backend/app/cli/r007.py", "backend/app/rules/advanced_f02.py",
     "backend/app/cli/annotate.py", "backend/app/cli/annotation_lines.py", "backend/app/cli/universal_annotate.py",
     "backend/app/cli/model_glyph.py", "backend/app/cli/model_glyph.ps1",
     "backend/app/cli/r007_print.py", "backend/app/cli/r007_print.ps1",
