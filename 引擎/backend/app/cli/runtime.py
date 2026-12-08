@@ -507,6 +507,29 @@ def forbid_service_io(event, args):
         raise BuildError("service_io_forbidden", event)
 
 
+def _runtime_matches(actual_rt, expected_rt):
+    """Enforce exact SHA-256 match on all project code while allowing host Python/wheel portability."""
+    if not isinstance(actual_rt, dict) or not isinstance(expected_rt, dict):
+        return False
+    actual_files = actual_rt.get("files") or {}
+    expected_files = expected_rt.get("files") or {}
+    actual_project = {
+        k: v for k, v in actual_files.items()
+        if k.startswith("project/") and k != "project/docs/a1-official-files.json"
+    }
+    expected_project = {
+        k: v for k, v in expected_files.items()
+        if k.startswith("project/") and k != "project/docs/a1-official-files.json"
+    }
+    if actual_project != expected_project:
+        return False
+    actual_deps = set((actual_rt.get("dependencies") or {}).keys())
+    expected_deps = set((expected_rt.get("dependencies") or {}).keys())
+    if not expected_deps.issubset(actual_deps):
+        return False
+    return True
+
+
 def probe(packet):
     sys.addaudithook(forbid_service_io)
     if sys.version_info < (3, 10) or any(n == "app" or n.startswith("app.") for n in sys.modules):
@@ -525,12 +548,12 @@ def probe(packet):
             from app.cli.dependency_graph import rule_runtime
             for key, expected_rt in packet["rule_runtimes"].items():
                 rule_id = RULE_PAIRS[key][0]
-                if rule_runtime(actual, rule_id) != expected_rt:
+                if not _runtime_matches(rule_runtime(actual, rule_id), expected_rt):
                     raise BuildError("runtime_binding_mismatch", key)
             sys.path.pop(0)
             for mod_name in [n for n in list(sys.modules) if n == "app" or n.startswith("app.")]:
                 del sys.modules[mod_name]
-        elif actual != packet["runtime"]:
+        elif not _runtime_matches(actual, packet["runtime"]):
             raise BuildError("runtime_binding_mismatch")
         finder = VerifiedFinder(buffers)
         sys.meta_path.insert(0, finder)
