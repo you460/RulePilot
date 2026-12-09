@@ -3,7 +3,7 @@
   "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
   "clock": "perf_counter_ns",
   "scope": "rule plan + eight exclusive file writes including fsync",
-  "source_build_info": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts\\build_info.json",
+  "source_build_info": "引擎/artifacts/build_info.json",
   "baseline": null,
   "measured_rules": [
     "R001",
@@ -78,7 +78,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.049183200",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -146,7 +146,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.050271100",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -214,7 +214,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.047949300",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -282,7 +282,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.050135100",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -350,7 +350,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.049695300",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -418,7 +418,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.071500000",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -486,7 +486,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.047950600",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -554,7 +554,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.048069800",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -622,7 +622,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.050074500",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -690,7 +690,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.051723500",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -758,7 +758,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.050258000",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -826,7 +826,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.049998000",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -894,7 +894,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.053315500",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -962,7 +962,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.053785500",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1030,7 +1030,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.052876000",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1098,7 +1098,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.057300900",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1166,7 +1166,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.057458200",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1234,7 +1234,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.051428800",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1302,7 +1302,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.048513200",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1370,7 +1370,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.050071600",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1438,7 +1438,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.050457500",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1506,7 +1506,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.046896500",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1574,7 +1574,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.049652600",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1642,7 +1642,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.048360600",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1710,7 +1710,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.048107300",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1778,7 +1778,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.053044800",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1846,7 +1846,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.051664200",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1914,7 +1914,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.054529100",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -1982,7 +1982,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.057060000",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2050,7 +2050,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.052418400",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2118,7 +2118,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.052137300",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2186,7 +2186,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.047921300",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2254,7 +2254,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.054563900",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2322,7 +2322,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.047571700",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2390,7 +2390,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.053210600",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2458,7 +2458,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.049949400",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2526,7 +2526,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.052178100",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2594,7 +2594,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.051953400",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2662,7 +2662,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.050132600",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2730,7 +2730,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.052745000",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2798,7 +2798,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.052065200",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2866,7 +2866,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.046265400",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -2934,7 +2934,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.051936100",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3002,7 +3002,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.058481600",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3070,7 +3070,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.053525600",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3138,7 +3138,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.049381300",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3206,7 +3206,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.052174700",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3274,7 +3274,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.048769100",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3342,7 +3342,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.054645100",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3410,7 +3410,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.047350100",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3478,7 +3478,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.049592600",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3546,7 +3546,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.047601400",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3614,7 +3614,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.050078000",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3682,7 +3682,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.051169700",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3750,7 +3750,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.048778400",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3818,7 +3818,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.048703500",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3886,7 +3886,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.046958100",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -3954,7 +3954,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.047758900",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -4022,7 +4022,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.047312500",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",
@@ -4090,7 +4090,7 @@
       "rule_version": "3.0",
       "build_seconds": "0.046466600",
       "root_sha256": "aa95cf213bd6f21fd770a55df3057166ed4edb123196cdada102db459b2367e4",
-      "source_artifacts": "C:\\Users\\lenovo\\.codex\\visualizations\\2026\\12\\07\\01a24e61-2289-74f2-9dc8-b1bdec34e694\\repair-review\\第四轮最终\\work\\artifacts",
+      "source_artifacts": "引擎/artifacts",
       "intervals_ns": [
         [
           "plan",

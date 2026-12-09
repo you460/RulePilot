@@ -1,5 +1,5 @@
 {
-  "先读我.md": "472e9067d60a0ab12fda74c3e5adf38ee74fbc1ae04490b55eea875d9327d4f2",
+  "先读我.md": "02398b6fdbc46fad1f69f1b72f098ac50b824057696a6525d3f11dfc0cc2c13f",
   "启动工作台.py": "83966081a0a6b941a27339e331be32c6b1811ff3329a98a6dc55d6756ea2ab2f",
   "复现公开样例.py": "938a9b113ec382a76f3b57e3386ff954a0f89a358e7243dedb8d03adcb5c32e1",
   "复现反馈.py": "8b09d1defbbad5265c5cede76e648178f70c5484c49ac68fdc8fde411b9b134e",
@@ -875,7 +875,7 @@
   "运行样例/公开标注.jsonl.dd394b3a73544e3a9b4e3711b1c535e5.trace.json": "6bedd31b29a29506308f4e8cf2cab05f144f958c8270930ab628f3de46bbfef8",
   "运行样例/本机审核.jsonl": "9ae4e72628713b98a589c7f0949e2f81512cc75289c3276a7099d83338eb482b",
   "运行样例/本机审核.jsonl.02afa1de04e1493584a6bc3eccda3944.trace.json": "b9cdb2d409bb838bc4b08fb42b3e6839801289a13da57c13fc907eff00a14779",
-  "运行样例/构建计时/build_info.json": "a69f7cb4a3f32f432f81358f0b0976aa18f56fd3cec0f06622edeb7910351a17",
+  "运行样例/构建计时/build_info.json": "a319dfb8c0d6bb387ae9ad146e61ea0c0c2786d6c4feea759cad67bada98a584",
   "运行样例/构建计时/ledger.csv": "37ee1e3cd2730478adca1d369df786049eceeb29d3aec69505226e99540db0db",
   "运行样例/构建资源.json": "3fa0668de6d4c9ef722a2245c231ef116990eaa44c53bb42812e3ba9e71a151c",
   "遮挡保护样例/narrow.json": "f8ec2fbb10f25d6cf12e9e2dd503c5bd5c97ddce03d2e81ecc9245663b434138",
